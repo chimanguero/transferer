@@ -1,0 +1,147 @@
+# Restricciones
+
+Cada restricción indica el límite y por qué existe. Las que dependen de una decisión
+técnica remiten al ADR correspondiente en `docs/adr/`.
+
+## Del entorno
+
+**R1. Conectividad intermitente.** Gran parte de los recorridos pasa por zonas sin señal o
+con señal débil (Ruta 3, Paso Garibaldi, camino a Río Grande y a la frontera). La
+aplicación del chofer debe funcionar completa sin conexión. Lee siempre de la tablet y
+sincroniza en segundo plano. Esta es la condición que da origen al sistema, así que entra
+desde la primera versión.
+
+**R2. Tablets Android de la empresa.** La aplicación del chofer corre en tablets Android
+con chip de datos (LTE con banda 28, la de mayor alcance en las rutas de la zona), fijas en
+el vehículo y alimentadas por él. No se da soporte a iOS ni a celulares personales de los
+choferes. La instalación no pasa por tiendas, la hace el administrador. Las tablets usan
+solo datos móviles. Lo chico y crítico (la aplicación, el WebView, Chrome y los parches de
+seguridad) se actualiza por datos, y las actualizaciones grandes de Android se hacen a
+mano, cada tanto, con Wi-Fi.
+
+**R3. Alimentación y temperatura.** La tablet queda fija en el vehículo, se carga con el
+vehículo en contacto y pasa la noche con su propia batería. En invierno puede no cargar
+hasta que el habitáculo se calienta, y si la batería se agota se apaga sin aviso. Por eso
+la aplicación guarda todo en la tablet al momento de registrarlo, se abre sola al encender
+y retoma la sincronización donde quedó, sin perder nada.
+
+**R4. Cruce de frontera.** Los traslados a Punta Arenas cruzan a Chile. El chofer nunca
+cobra en la frontera. Esas reservas se facturan desde la oficina en Argentina. Para el
+cruce puede hacer falta la lista de pasajeros con sus documentos.
+
+**R5. Zona horaria.** Argentina y la región de Magallanes (Chile) usan UTC-3 todo el año.
+Todos los instantes se guardan en UTC y se muestran en la zona de la operación
+(`America/Argentina/Ushuaia`), sin desplazamientos fijos escritos a mano.
+
+## Del negocio
+
+**R6. Autoridad única de la manager.** Solo la manager decide quién hace qué. El chofer
+registra hechos, nunca cambia una reserva, una asignación ni el estado de un servicio. Si
+en la calle pasa algo distinto de lo planeado (otro chofer tomó el vehículo, por ejemplo),
+el sistema lo registra y se lo muestra a la manager; no lo corrige solo.
+
+**R7. Rastreo solo durante el turno.** La posición del vehículo se registra únicamente
+mientras hay un chofer en turno, y la tablet lo indica en pantalla. Fuera del turno no se
+registra nada. Las posiciones son datos personales, porque permiten saber dónde estuvo una
+persona, y su tratamiento se rige por la Ley 25.326 de protección de datos personales. El
+comitente informa a los choferes personalmente, al enseñarles el sistema, y la tablet
+registra la conformidad de cada chofer la primera vez que toma turno. El recorrido
+completo se conserva 12 meses. Después, una tarea programada lo reduce a la posición
+inicial y final de cada turno y de cada servicio, más una posición cada 5 minutos, que se
+conservan junto con los kilómetros y las horas calculados.
+
+**R8. La posición no decide.** Ni la posición ni los avisos cambian el estado de un
+servicio. Un aviso del tipo "está llegando a la parada" es una sugerencia para la manager;
+el hecho lo marca el chofer.
+
+**R9. Lo registrado no se borra.** Los hechos de los servicios nunca se modifican ni se
+eliminan; los errores se corrigen con un hecho nuevo. La base de datos lo garantiza. Es lo
+que hace confiable la auditoría de cobros.
+
+**R10. Todo monto lleva su moneda.** La operación cobra en ARS, CLP y USD. Ningún importe
+existe sin moneda, y el monto original nunca se reemplaza por su conversión. Para totales,
+cuentas corrientes y estadísticas, los montos se consolidan en pesos argentinos con la
+cotización oficial del Banco Central (BCRA) del día del cobro, que se guarda junto con el
+cálculo para que un reporte viejo no cambie cuando cambia la cotización. Si ese día no
+hubo cotización (fin de semana o feriado), se usa la del último día hábil anterior.
+
+**R11. El sistema registra cobros, no los procesa.** No cobra con tarjeta, no genera links
+de pago ni se conecta con bancos o billeteras. Registra lo que el chofer o la oficina
+cobraron y por qué medio.
+
+**R12. La planilla se mantiene.** La exportación de la hoja de ruta a PDF y Excel no se
+elimina en ninguna versión. Es la vía de adopción y el respaldo cuando falla una tablet en
+la ruta.
+
+**R13. Montos visibles solo a quien cobra.** En la tablet, el chofer ve el monto de una
+reserva únicamente cuando le toca cobrarla. La tablet es compartida entre choferes, así que
+al cerrar el turno no queda información del chofer anterior en pantalla.
+
+## Del alcance
+
+**R14. Sin cuentas para externos.** Clientes, proveedores y guías no tienen usuario en la
+primera versión. Se comunican por los canales habituales; los proveedores reciben la
+información del servicio exportada.
+
+**R15. Sin facturación electrónica.** La emisión de comprobantes ante ARCA queda fuera de la
+primera versión. Los datos fiscales de los clientes se guardan desde el inicio.
+
+**R16. Sin cálculo de rutas.** La hora estimada de llegada con un motor de rutas queda
+fuera de la primera versión. Los avisos se calculan con horarios y distancias simples. La
+navegación se delega en la aplicación de mapas de la tablet.
+
+**R17. Sin rastreo permanente.** No se instalan rastreadores GPS dedicados. La posición la
+reporta la tablet durante el turno, así que un vehículo estacionado fuera de turno no se
+ve en el mapa.
+
+**R18. Sin mensajería en la primera versión.** No hay mensajes entre la oficina y los
+choferes. La comunicación urgente sigue siendo por teléfono; el sistema comunica los
+cambios a través de las publicaciones. La mensajería queda planteada como expansión futura
+(ver `03-descripcion-general.md`).
+
+## Técnicas y de mantenimiento
+
+**R19. Un solo desarrollador.** El sistema lo desarrolla, despliega y mantiene una persona.
+Por eso el stack usa pocas tecnologías, interfaz generada en el servidor, un solo servidor
+y nada que requiera un equipo de operaciones (ver `docs/adr/`).
+
+**R20. Infraestructura acotada.** Un servidor virtual propio con Docker Compose, PostgreSQL
+con PostGIS, la aplicación Django y Caddy con HTTPS automático. Copia diaria de la base de
+datos fuera del servidor, con prueba de restauración antes de la puesta en marcha.
+
+**R21. Escala.** El diseño apunta a 6 vehículos, 6 choferes, una manager y hasta 60
+reservas por día, con margen para crecer al doble sin cambios de arquitectura. No se
+optimiza para volúmenes que la operación no tiene.
+
+**R22. Uso de la tablet con el vehículo detenido.** Ninguna función de la aplicación del
+chofer requiere interacción mientras el vehículo está en movimiento. Los controles son
+grandes, legibles al sol y utilizables con guantes.
+
+**R23. Seguridad básica.** Contraseñas con hash, verificación en dos pasos obligatoria para
+la manager, el dueño y el administrador (llave de acceso o códigos de recuperación), límite
+de intentos de ingreso, bloqueo de direcciones atacantes, HTTPS obligatorio, protección
+contra CSRF y XSS, y tablets autenticadas con una credencial propia que el administrador
+puede revocar. Los secretos (claves, contraseñas) viven solo en el `.env` del servidor y
+en el gestor de contraseñas del administrador, nunca en el repositorio, que incluye un
+`.env.example` sin valores reales.
+
+**R24. Código abierto, datos privados.** El código del sistema es libre. Los datos de la
+empresa (clientes, tarifas, choferes, recorridos) nunca forman parte del repositorio. Las
+demostraciones y pruebas usan datos inventados.
+
+**R25. Acceso en dos niveles.** La aplicación web para la manager y el dueño se publica en
+internet, con dominio propio, certificado de Let's Encrypt y la verificación en dos pasos de
+R23, para que puedan entrar desde cualquier equipo sin configurar nada. Todo lo demás vive
+en una red privada virtual propia con WireGuard, administrada desde el mismo servidor. Ahí
+quedan las tablets (como candado adicional a su credencial), el panel de administración,
+la base de datos y el acceso SSH. Un equipo robado o dado de baja se excluye borrando su
+clave de la red privada y revocando su credencial en el sistema. Todo el software
+involucrado es libre.
+
+**R26. El acceso de administración nunca se pierde.** El administrador accede al servidor
+por SSH dentro de la red privada, solo con claves (una principal y una de respaldo guardada
+aparte). Como camino de emergencia independiente de la red, se usa la consola web del
+proveedor del servidor, probada antes de cerrar cualquier acceso. Los cambios de firewall o
+de la red privada se aplican con reversión automática y nunca junto con cambios de SSH. La
+configuración del servidor se versiona en el repositorio, sin secretos, para poder
+reconstruirlo desde cero.

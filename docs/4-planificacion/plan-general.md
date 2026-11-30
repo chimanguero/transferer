@@ -1,0 +1,115 @@
+# Plan de trabajo general
+
+El plan lleva a Transferer de cero a producción en siete fases, con la misma lógica que
+Huella Urbana. Primero van los cimientos, después la documentación como fuente de verdad,
+después la base técnica y recién entonces los casos de uso, en entregas. Suma dos cosas que
+Huella no tenía, la infraestructura con red privada y una prueba temprana de la tablet.
+
+La guía detallada de cada paso se escribe al llegar a cada fase.
+
+## Fase 0 - Cimientos: cuentas, repo e infraestructura
+
+- **0.1 Cuentas y llaves personales.** Verificación en dos pasos en GitHub; KeePassXC; dos
+  claves SSH (principal y de respaldo, guardada aparte).
+- **0.2 Crear el repo `transferer`.** Público, licencia AGPL-3.0, README, `.gitignore`,
+  estructura de `docs/` y la rama `main` protegida.
+- **0.3 Escribir y volcar la documentación.** La especificación; `metodologia.md`
+  (adaptada de Huella a una persona, con la prueba de campo como parte de "terminado");
+  las guías de revisión adaptadas a Transferer.
+- **0.4 Contratar el VPS.** Consola web de emergencia, 2 GB de RAM como mínimo, snapshots,
+  IPv4, centro de datos cercano; Debian.
+- **0.5 Dominio y DNS.** `byjulito.alope.ar` en Cloudflare, sin proxy.
+- **0.6 Endurecer el servidor.** Usuario propio, SSH solo con claves, parches automáticos,
+  firewall con reversión automática, consola de emergencia probada; `infra/` en el repo.
+- **0.7 Red privada.** WireGuard nativo; SSH solo dentro de la VPN; desde internet, solo el
+  túnel y el HTTPS de la webapp.
+- **0.8 Preparar las copias.** restic y rclone hacia el Drive de la empresa, con ensayo de
+  restauración. El respaldo real de la base va en 2.5.
+
+## Fase 1 - Análisis y diseño: la fuente de verdad
+
+- **1.1 Requisitos.** Funcionales por módulo y no funcionales, en el formato de Huella.
+- **1.2 Casos de uso.** Tablas por módulo, diagramas de actores y de casos de uso
+  (PlantUML).
+- **1.3 Modelo de datos y estados.** Diagrama entidad-relación por módulo y diagramas de
+  estados de servicio, reserva y turno (Mermaid).
+- **1.4 ADRs técnicos.** Stack; una sola webapp y su empaquetado con Capacitor para las
+  tablets; sincronización sin conexión; PostGIS; acceso en dos niveles; Web Push;
+  cotizaciones del BCRA; retención y simplificación de recorridos.
+- **1.5 Validación.** Casos de uso revisados con el comitente y la manager.
+- **1.6 Planificación.** Estimación en puntos (1 punto = 3 h), entregas con margen y orden
+  de recorte, cronograma tentativo.
+
+## Fase 2 - Base técnica común
+
+- **2.1 Esqueleto del proyecto.** Django con configuración `base`/`dev`/`prod`, zona
+  horaria `America/Argentina/Ushuaia`, apps con sus capas e `import-linter`, Docker Compose
+  con PostGIS y GDAL en la imagen.
+- **2.2 Calidad automática.** ruff, djLint, pre-commit, pytest e integración continua en
+  GitHub Actions con PostGIS y cobertura.
+- **2.3 Base de la interfaz.** Plantillas, Tailwind sin Node, HTMX, Alpine y Leaflet
+  incluidos en el repo; webapp instalable (manifiesto y service worker).
+- **2.4 Datos de demostración.** Un comando reproducible con datos inventados.
+- **2.5 Despliegue continuo.** Caddy con certificado por desafío DNS y Gunicorn; webapp en
+  internet, panel de administración y base solo en la VPN; CrowdSec; secretos con
+  `.env.example`; respaldo real de la base y primera prueba de restauración.
+
+## Fase 3 - Prueba de riesgo: tablet y GPS
+
+Arranca al terminar la Fase 0 y corre en paralelo con la Fase 1.
+
+- **3.1 Comprar una tablet** con chip, soporte y cargador de 12 V; VPN siempre activa.
+- **3.2 Prototipo mínimo.** GPS cada 30 s, guardado local y subida al servidor; probado como
+  webapp instalada y empaquetado con Capacitor.
+- **3.3 Prueba de campo.** Un turno completo a Tolhuin para medir huecos y precisión del
+  GPS con la pantalla apagada, apagados y reinicios, lectura al sol y frío.
+- **3.4 Decidir, preparar la distribución y comprar.** Confirmar los ADRs; si va
+  empaquetada, APK en la integración continua, clave de firma resguardada, actualizaciones
+  (parte web desde el servidor, envoltorio con Obtainium); comprar las 6 restantes.
+
+## Fase 4 - Desarrollo por entregas (vertical slices)
+
+Cada caso de uso atraviesa modelo, lógica, interfaz y pruebas. Al cerrar cada entrega se
+contrasta con la documentación y se registra en `iteraciones.md`.
+
+- **4.1 Entrega 1 - Oficina.** Cuentas y roles con verificación en dos pasos; seguridad
+  básica; auditoría y parámetros; catálogos y reservas; despacho y publicación; exportación
+  de la planilla.
+- **4.2 Entrega 2 - App del chofer.** Turno con PIN y aviso de rastreo; hoja de ruta,
+  hechos (incluidos los cobros) y sincronización sin conexión; horas reales por chofer.
+- **4.3 Entrega 3 - Seguimiento.** Posiciones, mapa en vivo, recorridos y kilómetros;
+  avisos y Web Push; simplificación nocturna de recorridos de más de 12 meses.
+- **4.4 Entrega 4 - Plata y control.** Cuentas corrientes y cotizaciones del BCRA; horas y
+  kilómetros por chofer; estadísticas y rol de dirección.
+
+## Fase 5 - Puesta en marcha
+
+- **5.1 Instalar las tablets** en los 6 vehículos, más la de repuesto.
+- **5.2 Cargar los datos reales.**
+- **5.3 Capacitar y dar de alta los equipos.** Webapp y llave de acceso de manager y dueño;
+  notificaciones en el celular de la manager; capacitación y aviso verbal del GPS;
+  procedimiento para un cambio de teléfono.
+- **5.4 Marcha en paralelo** con la planilla.
+- **5.5 Salida a producción**, con una nueva prueba de restauración antes.
+
+## Fase 6 - Operación y portfolio
+
+- **6.1 Monitoreo.** Uptime Kuma, disco y verificación de las copias.
+- **6.2 Mantenimiento.** Actualizaciones, soporte e incidencias.
+- **6.3 Portfolio.** Demo pública con datos inventados, separada del servidor del cliente;
+  README con capturas.
+
+## Observaciones
+
+- La Fase 3 necesita la Fase 0 terminada (servidor, dominio y VPN).
+- La Entrega 1 no necesita tablets.
+- Las copias se preparan en 0.8, se activan en 2.5 y se vuelven a probar antes de 5.5.
+- Las fases 0 y 3 tienen costos (VPS, dominio, tablets y chips).
+
+## Fuera de este plan
+
+Las expansiones futuras definidas en
+[03-descripcion-general.md](../1-especificacion/03-descripcion-general.md#expansiones-futuras):
+mantenimiento de vehículos, liquidación de sueldos, facturación electrónica ante ARCA, hora
+estimada de llegada con cálculo de rutas, acceso para proveedores y mensajería entre la
+manager y los choferes.
