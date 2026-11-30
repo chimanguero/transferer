@@ -17,6 +17,8 @@ viven en KeePassXC.
 | Puerto SSH | `5893` (lo define DonWeb en `/etc/ssh/sshd_config`) |
 | Consola de emergencia | VNC desde el panel de DonWeb (entra como root con contraseña) |
 | DNS | `byjulito.alope.ar` (A y AAAA) y `admin.byjulito.alope.ar`, que apunta a `10.8.0.1`, en Cloudflare, sin proxy |
+| Firewall del panel | Propio de DonWeb, bloquea todo por defecto. Reglas en "Firewall del panel de DonWeb", abajo |
+| VPN | WireGuard nativo, red `10.8.0.0/24`, servidor en `10.8.0.1`. Ver [wireguard.md](wireguard.md) |
 
 ## 2026-11-29 - Fase 0, pasos 0.4 a 0.6
 
@@ -136,7 +138,7 @@ sudo atq && sudo atrm <número>
 
 Estado: `deny (incoming)`, `allow (outgoing)`, solo `5893/tcp` permitido en IPv4 e IPv6.
 
-## Estado al cierre del 2026-11-29
+### Estado al cierre del 2026-11-29
 
 | Qué | Estado |
 |---|---|
@@ -146,17 +148,151 @@ Estado: `deny (incoming)`, `allow (outgoing)`, solo `5893/tcp` permitido en IPv4
 | Parches | Automáticos, diarios |
 | Firewall | Todo cerrado salvo 5893/tcp |
 
+## 2026-11-30 - Fase 0, paso 0.7
+
+### Consola de emergencia silenciosa
+
+Con ufw activo, los avisos `[UFW BLOCK]` llenaban la consola VNC y tapaban lo que se
+escribía. Se veían paquetes de descubrimiento de red de DonWeb (UDP 5678, multicast IPv6)
+y consultas SNMP (UDP 161) desde `200.58.112.191`, todos bloqueados. Aplicado desde la
+consola VNC, como root:
+
+```bash
+dmesg -n 1
+echo 'kernel.printk = 3 4 1 3' > /etc/sysctl.d/10-consola-silenciosa.conf
+```
+
+Los bloqueos siguen registrados en `journalctl -k`.
+
+### Firewall del panel de DonWeb
+
+Además de ufw, el panel de DonWeb tiene un firewall propio delante del servidor. Bloquea
+todo el tráfico entrante que no tenga una regla (Drop) y solo admite reglas de entrada.
+Para que un puerto responda tiene que estar abierto en los dos lugares. Reglas cargadas en
+el panel, cada una para IPv4 `0.0.0.0/0` e IPv6 `::/0`:
+
+| Protocolo | Puerto | Descripción en el panel |
+|---|---|---|
+| TCP | 80 | HTTP, redirige a HTTPS |
+| TCP | 443 | Webapp HTTPS |
+| UDP | 443 | Webapp HTTP/3 |
+| TCP | 5893 | SSH Emergencia |
+| UDP | 51820 | Wireguard |
+
+Los puertos 80 y 443 se usan desde la Fase 2.
+
+**Decisión: el 5893 queda abierto en el panel.** Desde el 0.7, el SSH público lo cierra
+ufw dentro del servidor. Si se perdiera la VPN, alcanza con volver a abrirlo con ufw desde
+la consola VNC, sin tener que acordarse de tocar también el panel.
+
+### WireGuard en el servidor (como root)
+
+```bash
+apt install -y wireguard qrencode
+cd /etc/wireguard && umask 077
+wg genkey | tee servidor.key | wg pubkey > servidor.pub
+printf '[Interface]\nAddress = 10.8.0.1/24\nListenPort = 51820\nPrivateKey = %s\n' "$(cat servidor.key)" > wg0.conf
+ufw allow 51820/udp
+systemctl enable --now wg-quick@wg0
+```
+
+Quedan `servidor.key`, `servidor.pub` y `wg0.conf` en `/etc/wireguard/`, los tres
+`-rw------- root root`. La clave privada está en KeePassXC. La pública es
+`XvFHSRzc5+tLYUkOdizyNyCVod3ptNALJfx2Ov0ogEk=`.
+
+El `cd` es obligatorio, porque `sudo -i` deja en `/root`. En el primer intento se creó por
+error `/root/wg0.conf` con la clave vacía, y se borró.
+
+No se activa el reenvío de paquetes. Los equipos solo hablan con el servidor, no entre
+ellos ni hacia internet a través de él.
+
+### WireGuard en la PC de administración (asus, como root)
+
+```bash
+apt install -y wireguard-tools
+cd /etc/wireguard && umask 077
+wg genkey | tee pc.key | wg pubkey > pc.pub
+printf '[Interface]\nAddress = 10.8.0.2/32\nPrivateKey = %s\n\n[Peer]\nPublicKey = XvFHSRzc5+tLYUkOdizyNyCVod3ptNALJfx2Ov0ogEk=\nEndpoint = byjulito.alope.ar:51820\nAllowedIPs = 10.8.0.0/24\nPersistentKeepalive = 25\n' "$(cat pc.key)" > transferer.conf
+systemctl enable wg-quick@transferer
+```
+
+La interfaz de la PC se llama `transferer` (`/etc/wireguard/transferer.conf`). `pc.key`
+está en KeePassXC. La pública es `8h4VJprYU7ktzlBKRhKFn/IDRlc7QpRxAy84u2t5plw=`. Con
+`AllowedIPs = 10.8.0.0/24`, solo el tráfico hacia la red privada pasa por el túnel.
+
+### Alta de la PC en el servidor (como root)
+
+```bash
+printf '\n[Peer]\n# pc-chimango\nPublicKey = 8h4VJprYU7ktzlBKRhKFn/IDRlc7QpRxAy84u2t5plw=\nAllowedIPs = 10.8.0.2/32\n' >> /etc/wireguard/wg0.conf
+systemctl restart wg-quick@wg0
+```
+
+### Verificación desde la PC
+
+```bash
+sudo wg-quick up transferer
+ping -c 3 10.8.0.1            # 3 recibidos; el primero tarda más mientras se arma el túnel
+sudo wg show                  # latest handshake reciente y tráfico en ambos sentidos
+ssh -p 5893 -i ~/.ssh/transferer_principal chimango@10.8.0.1
+```
+
+La PC se conectó por IPv6 (endpoint `[2800:6c0:6::1016]:51820`). En una red sin IPv6, si
+el túnel no levanta, reiniciarlo con `sudo wg-quick down transferer && sudo wg-quick up
+transferer`.
+
+En el primer SSH por `10.8.0.1`, ssh avisó que la huella ya era conocida con otra
+dirección (la IP pública). Eso confirma que es el mismo servidor.
+
+### SSH solo dentro de la VPN
+
+Desde una sesión abierta por `10.8.0.1`:
+
+```bash
+echo "ufw allow 5893/tcp" | sudo at now + 5 minutes     # red de seguridad
+sudo ufw allow in on wg0 to any port 5893 proto tcp
+sudo ufw delete allow 5893/tcp
+```
+
+Probado desde terminales nuevas. Por `10.8.0.1` entra y por `201.32.135.19` no responde.
+Después se canceló la red de seguridad con `sudo atrm 2`.
+
+Estado final de ufw:
+
+```
+51820/udp                  ALLOW       Anywhere
+5893/tcp on wg0            ALLOW       Anywhere
+51820/udp (v6)             ALLOW       Anywhere (v6)
+5893/tcp (v6) on wg0       ALLOW       Anywhere (v6)
+```
+
+El plan de direcciones, la configuración sin secretos y el alta de equipos nuevos están en
+[wireguard.md](wireguard.md).
+
+## Estado al cierre del 2026-11-30
+
+| Qué | Estado |
+|---|---|
+| Usuario | `chimango`, con `sudo` |
+| SSH | Solo clave (principal o respaldo), solo `chimango`, puerto 5893, solo por `wg0` |
+| Acceso habitual | `ssh -p 5893 -i ~/.ssh/transferer_principal chimango@10.8.0.1`, por la VPN |
+| Root | Sin SSH (ni con certificado de DonWeb); solo consola VNC |
+| Parches | Automáticos, diarios |
+| Firewall (ufw) | Todo cerrado salvo 51820/udp; 5893/tcp solo en `wg0` |
+| Consola VNC | Sin avisos del kernel (`kernel.printk = 3 4 1 3`) |
+
 ## Si perdés el acceso por SSH
 
 1. Entrar por la consola VNC del panel de DonWeb como root (contraseña en KeePassXC).
-2. Si el problema es el firewall, correr `ufw disable`, arreglar y volver a activar.
-3. Si el problema es SSH, revisar `/etc/ssh/sshd_config.d/10-transferer.conf`, probar con
-   `sshd -t` y aplicar con `systemctl reload ssh`.
+2. Abrir el SSH público: `ufw allow 5893/tcp`.
+3. Entrar por la IP pública
+   (`ssh -p 5893 -i ~/.ssh/transferer_principal chimango@201.32.135.19`) y arreglar
+   WireGuard (`systemctl status wg-quick@wg0`, `wg show`). El panel ya permite el 5893,
+   así que no hay que tocarlo. Si el problema es SSH, revisar
+   `/etc/ssh/sshd_config.d/10-transferer.conf`, probar con `sshd -t` y aplicar con
+   `systemctl reload ssh`.
+4. Volver a cerrar el SSH público: `ufw delete allow 5893/tcp`.
 
 ## Pendiente
 
-- **Paso 0.7:** WireGuard nativo y SSH solo dentro de la VPN.
 - **Paso 0.8:** copias con restic y rclone hacia el Drive de la empresa.
-- **Con DonWeb:** confirmar virtualización KVM y ciudad del centro de datos; revisar que el
-  firewall del panel no bloquee lo que se va a abrir (51820/udp en el 0.7, 443/tcp en la
-  Fase 2).
+- **Con DonWeb:** confirmar virtualización KVM y ciudad del centro de datos.
