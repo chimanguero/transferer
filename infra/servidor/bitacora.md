@@ -349,6 +349,10 @@ proveedor y no se usan. Se dejan como están.
 
 ## Pendiente
 
+- **Antes del paso 2.5:** pasar rclone a un `client_id` propio de la cuenta de Google de la
+  empresa. Hoy usa el compartido de rclone, que se retira en 2026. Con `drive.file`, el
+  cliente nuevo no ve lo que creó el anterior, así que se borra el repositorio de prueba y
+  se crea uno nuevo, con su ensayo de restauración.
 - **Paso 2.5:** copia automática nocturna de la base de datos, retención (7 diarias, 4
   semanales, 12 mensuales), prueba de restauración real y procedimiento de copias manuales
   en la PC de administración y en la de la manager.
