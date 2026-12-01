@@ -40,6 +40,8 @@ Compose, Caddy y una red privada WireGuard. Todo software libre.
 | [`docs/3-diseno/`](docs/3-diseno/) | Modelo de datos, estados y arquitectura *(en preparación)* |
 | [`docs/4-planificacion/`](docs/4-planificacion/) | Plan de trabajo y entregas |
 | [`docs/adr/`](docs/adr/) | Decisiones de arquitectura |
+| [`docs/metodologia.md`](docs/metodologia.md) | Cómo se trabaja: entregas, verificación y definición de terminado |
+| [`docs/privacidad-copias.md`](docs/privacidad-copias.md) | Política de privacidad de la app de Google que guarda las copias |
 | [`infra/`](infra/) | Configuración y bitácora del servidor, sin secretos |
 
 ## English summary

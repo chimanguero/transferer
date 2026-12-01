@@ -14,7 +14,7 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 - **0.2 Crear el repo `transferer`.** Público, licencia AGPL-3.0, README, `.gitignore`,
   estructura de `docs/` y la rama `main` protegida.
 - **0.3 Escribir y volcar la documentación.** La especificación; `metodologia.md`
-  (adaptada de Huella a una persona, con la prueba de campo como parte de "terminado");
+  (adaptada de Huella a una persona, con la prueba en tablet real como parte de "terminado");
   las guías de revisión adaptadas a Transferer.
 - **0.4 Contratar el VPS.** Consola web de emergencia, 2 GB de RAM como mínimo, snapshots,
   IPv4, centro de datos cercano; Debian.
@@ -47,7 +47,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   horaria `America/Argentina/Ushuaia`, apps con sus capas e `import-linter`, Docker Compose
   con PostGIS y GDAL en la imagen.
 - **2.2 Calidad automática.** ruff, djLint, pre-commit, pytest e integración continua en
-  GitHub Actions con PostGIS y cobertura.
+  GitHub Actions con PostGIS y cobertura. La rama `main` pasa a exigir las pruebas en
+  verde; desde ahí, cada cambio entra por una rama y un pull request.
 - **2.3 Base de la interfaz.** Plantillas, Tailwind sin Node, HTMX, Alpine y Leaflet
   incluidos en el repo; webapp instalable (manifiesto y service worker).
 - **2.4 Datos de demostración.** Un comando reproducible con datos inventados.
@@ -71,7 +72,7 @@ Arranca al terminar la Fase 0 y corre en paralelo con la Fase 1.
 ## Fase 4 - Desarrollo por entregas (vertical slices)
 
 Cada caso de uso atraviesa modelo, lógica, interfaz y pruebas. Al cerrar cada entrega se
-contrasta con la documentación y se registra en `iteraciones.md`.
+contrasta con la documentación y se registra en `docs/4-planificacion/iteraciones.md`.
 
 - **4.1 Entrega 1 - Oficina.** Cuentas y roles con verificación en dos pasos; seguridad
   básica; auditoría y parámetros; catálogos y reservas; despacho y publicación; exportación
@@ -80,7 +81,7 @@ contrasta con la documentación y se registra en `iteraciones.md`.
   hechos (incluidos los cobros) y sincronización sin conexión; horas reales por chofer.
 - **4.3 Entrega 3 - Seguimiento.** Posiciones, mapa en vivo, recorridos y kilómetros;
   avisos y Web Push; simplificación nocturna de recorridos de más de 12 meses.
-- **4.4 Entrega 4 - Plata y control.** Cuentas corrientes y cotizaciones del BCRA; horas y
+- **4.4 Entrega 4 - Cobros y control.** Cuentas corrientes y cotizaciones del BCRA; horas y
   kilómetros por chofer; estadísticas y rol de dirección.
 
 ## Fase 5 - Puesta en marcha
