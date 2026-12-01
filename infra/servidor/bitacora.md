@@ -19,6 +19,7 @@ viven en KeePassXC.
 | DNS | `byjulito.alope.ar` (A y AAAA) y `admin.byjulito.alope.ar`, que apunta a `10.8.0.1`, en Cloudflare, sin proxy |
 | Firewall del panel | Propio de DonWeb, bloquea todo por defecto. Reglas en "Firewall del panel de DonWeb", abajo |
 | VPN | WireGuard nativo, red `10.8.0.0/24`, servidor en `10.8.0.1`. Ver [wireguard.md](wireguard.md) |
+| Copias | restic con rclone, en la carpeta `transferer-copias` del Drive de la empresa. Contraseña en KeePassXC y en el sobre cerrado del comitente |
 
 ## 2026-11-29 - Fase 0, pasos 0.4 a 0.6
 
@@ -268,6 +269,59 @@ Estado final de ufw:
 El plan de direcciones, la configuración sin secretos y el alta de equipos nuevos están en
 [wireguard.md](wireguard.md).
 
+## 2026-11-30 - Fase 0, paso 0.8
+
+### Instalación
+
+Con `apt`, desde los repositorios de Debian 13: restic `0.18.0-1+b4` y rclone `1.60.1+dfsg-4`.
+En la PC de administración, rclone también se instaló con `apt`, para autorizar el acceso
+al Drive.
+
+### rclone (como root)
+
+El remoto es `drive-byjulito`, de tipo `drive`, con el permiso `drive.file`. Con ese permiso,
+rclone solo ve lo que crea él mismo. Se configuró con `rclone config`, respondiendo "no" a
+la configuración automática, porque el servidor no tiene navegador. La autorización se hizo
+desde la PC de administración con `rclone authorize "drive" "..."` y la cuenta de Google de
+la empresa.
+
+La configuración queda en `/root/.config/rclone/rclone.conf`. Tiene el token, así que hay
+una copia en KeePassXC, en la entrada "Copias restic". Se verificó con `rclone about` y
+`rclone lsd`. El listado vuelve vacío, como corresponde al permiso acotado.
+
+### restic (como root)
+
+```bash
+install -d -m 700 /root/.restic
+nano /root/.restic/password          # contraseña de 32 caracteres, en KeePassXC
+chmod 600 /root/.restic/password
+printf 'RESTIC_REPOSITORY=rclone:drive-byjulito:transferer-copias\nRESTIC_PASSWORD_FILE=/root/.restic/password\n' > /root/.restic/env
+chmod 600 /root/.restic/env
+set -a; . /root/.restic/env; set +a
+restic init                          # repositorio 5b3bb4fc
+```
+
+### Ensayo de restauración
+
+```bash
+restic backup /etc/ssh/sshd_config.d          # snapshot cd85b168
+restic restore latest --target /tmp/prueba
+diff -r /etc/ssh/sshd_config.d /tmp/prueba/etc/ssh/sshd_config.d && echo "Restauración OK"
+```
+
+El `diff` no encontró diferencias.
+
+La contraseña de las copias está en KeePassXC. También está en un sobre cerrado que se
+entregó al comitente el 2026-11-30, junto con las instrucciones para restaurar.
+
+### Scripts de la imagen de DonWeb
+
+En `/root` hay scripts que vienen con la imagen de DonWeb: `blockIP.sh`, `controla-uptime.sh`,
+`controla-uptime3.sh`, `procesos_mysql.sh`, `remove_kernels_viejos.sh` y `uname.sh`. Ninguno
+está programado. Root no tiene crontab, `/etc/cron.d` y `/etc/cron.daily` solo tienen tareas
+de Debian, y ninguna unidad de systemd los menciona. Son herramientas manuales del
+proveedor y no se usan. Se dejan como están.
+
 ## Estado al cierre del 2026-11-30
 
 | Qué | Estado |
@@ -279,6 +333,7 @@ El plan de direcciones, la configuración sin secretos y el alta de equipos nuev
 | Parches | Automáticos, diarios |
 | Firewall (ufw) | Todo cerrado salvo 51820/udp; 5893/tcp solo en `wg0` |
 | Consola VNC | Sin avisos del kernel (`kernel.printk = 3 4 1 3`) |
+| Copias | restic hacia el Drive de la empresa, con ensayo de restauración OK; todavía manuales |
 
 ## Si perdés el acceso por SSH
 
@@ -294,5 +349,7 @@ El plan de direcciones, la configuración sin secretos y el alta de equipos nuev
 
 ## Pendiente
 
-- **Paso 0.8:** copias con restic y rclone hacia el Drive de la empresa.
+- **Paso 2.5:** copia automática nocturna de la base de datos, retención (7 diarias, 4
+  semanales, 12 mensuales), prueba de restauración real y procedimiento de copias manuales
+  en la PC de administración y en la de la manager.
 - **Con DonWeb:** confirmar virtualización KVM y ciudad del centro de datos.
