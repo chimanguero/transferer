@@ -39,7 +39,7 @@ Compose, Caddy y una red privada WireGuard. Todo software libre.
 | [`docs/2-analisis/`](docs/2-analisis/) | Requisitos y casos de uso *(en preparación)* |
 | [`docs/3-diseno/`](docs/3-diseno/) | Modelo de datos, estados y arquitectura *(en preparación)* |
 | [`docs/4-planificacion/`](docs/4-planificacion/) | Plan de trabajo y entregas |
-| [`docs/adr/`](docs/adr/) | Decisiones de arquitectura *(en preparación)* |
+| [`docs/adr/`](docs/adr/) | Decisiones de arquitectura |
 | [`infra/`](infra/) | Configuración y bitácora del servidor, sin secretos |
 
 ## English summary

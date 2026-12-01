@@ -19,7 +19,7 @@ viven en KeePassXC.
 | DNS | `byjulito.alope.ar` (A y AAAA) y `admin.byjulito.alope.ar`, que apunta a `10.8.0.1`, en Cloudflare, sin proxy |
 | Firewall del panel | Propio de DonWeb, bloquea todo por defecto. Reglas en "Firewall del panel de DonWeb", abajo |
 | VPN | WireGuard nativo, red `10.8.0.0/24`, servidor en `10.8.0.1`. Ver [wireguard.md](wireguard.md) |
-| Copias | restic con rclone, en la carpeta `transferer-copias` del Drive de la empresa. Contraseña en KeePassXC y en el sobre cerrado del comitente |
+| Copias | restic con rclone, en la carpeta `transferer-copias` del Drive de la empresa, con un cliente de Google propio (ADR 0001). Contraseña, ID y secreto del cliente en KeePassXC y en el sobre cerrado del comitente |
 
 ## 2026-11-29 - Fase 0, pasos 0.4 a 0.6
 
@@ -322,6 +322,61 @@ está programado. Root no tiene crontab, `/etc/cron.d` y `/etc/cron.daily` solo 
 de Debian, y ninguna unidad de systemd los menciona. Son herramientas manuales del
 proveedor y no se usan. Se dejan como están.
 
+## 2026-11-30 - Fase 0, paso 0.8: cliente propio de Google
+
+El remoto de rclone usaba el identificador de Google compartido de rclone, que se retira
+en 2026. Se pasó a un cliente propio y, como el repositorio solo tenía el ensayo, se
+rehízo desde cero.
+
+### Cliente en Google Cloud (cuenta de la empresa)
+
+Proyecto `transferer-copias` con la Google Drive API habilitada. En Google Auth Platform,
+la app "Transferer copias" es externa y está **en producción**, así que el token no vence
+por tiempo. Tiene un solo permiso, `drive.file`, que queda entre los no sensibles y no
+requiere verificación de Google. La página principal es el sitio de la empresa y la
+política de privacidad es [docs/privacidad-copias.md](../../docs/privacidad-copias.md).
+El cliente es de tipo "App de escritorio", con el nombre `rclone-servidor`. El ID y el
+secreto están en KeePassXC, en la entrada "Copias restic".
+
+### Baja del remoto anterior
+
+`rclone purge drive-byjulito:transferer-copias` falló con `appNotAuthorizedToChild`. La
+carpeta tenía un archivo agregado a mano desde el Drive, y con `drive.file` rclone no
+puede tocar lo que no creó. Se sacó el archivo y se borró la carpeta desde la web del
+Drive. Después, `rclone config delete drive-byjulito`.
+
+En la carpeta de las copias no va nada más que el repositorio de restic.
+
+También se quitó el acceso del cliente compartido de rclone a la cuenta de Google de la
+empresa, desde Seguridad, Conexiones con terceros.
+
+### Remoto nuevo (como root)
+
+Un remoto nuevo con el mismo nombre, `drive-byjulito`, así que `/root/.restic/env` no
+cambia. Se creó con `rclone config`, igual que en el paso 0.8, pero cargando el `client_id` y el
+`client_secret` propios. La autorización se hizo otra vez desde la PC de administración
+con `rclone authorize "drive" "..."` y la cuenta de la empresa. El token nuevo está en
+KeePassXC. Verificado con `rclone about`, `rclone lsd` (vacío) y
+`grep -E '^(client_id|scope)' /root/.config/rclone/rclone.conf`.
+
+### restic y ensayo de restauración
+
+El archivo `/root/.restic/env` no cambió.
+
+```bash
+set -a; . /root/.restic/env; set +a
+restic init                                   # repositorio ac2b4737
+restic backup /etc/ssh/sshd_config.d          # snapshot 5221e95f
+restic restore latest --target /tmp/prueba
+diff -r /etc/ssh/sshd_config.d /tmp/prueba/etc/ssh/sshd_config.d && echo "Restauración OK"
+rm -rf /tmp/prueba
+```
+
+El `diff` no encontró diferencias.
+
+La contraseña de las copias no cambió. El sobre cerrado del comitente se reimprimió con el
+ID y el secreto del cliente, que hacen falta para conectar rclone al restaurar.
+
 ## Estado al cierre del 2026-11-30
 
 | Qué | Estado |
@@ -349,11 +404,9 @@ proveedor y no se usan. Se dejan como están.
 
 ## Pendiente
 
-- **Antes del paso 2.5:** pasar rclone a un `client_id` propio de la cuenta de Google de la
-  empresa. Hoy usa el compartido de rclone, que se retira en 2026. Con `drive.file`, el
-  cliente nuevo no ve lo que creó el anterior, así que se borra el repositorio de prueba y
-  se crea uno nuevo, con su ensayo de restauración.
 - **Paso 2.5:** copia automática nocturna de la base de datos, retención (7 diarias, 4
   semanales, 12 mensuales), prueba de restauración real y procedimiento de copias manuales
   en la PC de administración y en la de la manager.
+- **Hasta el paso 2.5:** usar rclone al menos una vez cada pocos meses (por ejemplo,
+  `rclone about drive-byjulito:`). Google invalida el token si pasan 6 meses sin uso.
 - **Con DonWeb:** confirmar virtualización KVM y ciudad del centro de datos.

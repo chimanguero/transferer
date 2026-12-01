@@ -24,7 +24,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 - **0.7 Red privada.** WireGuard nativo; SSH solo dentro de la VPN; desde internet, solo el
   túnel y el HTTPS de la webapp.
 - **0.8 Preparar las copias.** restic y rclone hacia el Drive de la empresa, con ensayo de
-  restauración. El respaldo real de la base va en 2.5.
+  restauración. El acceso al Drive usa un cliente de Google propio (ADR 0001). El respaldo
+  real de la base va en 2.5.
 
 ## Fase 1 - Análisis y diseño: la fuente de verdad
 

@@ -107,7 +107,8 @@ y nada que requiera un equipo de operaciones (ver `docs/adr/`).
 
 **R20. Infraestructura acotada.** Un servidor virtual propio con Docker Compose, PostgreSQL
 con PostGIS, la aplicación Django y Caddy con HTTPS automático. Copia diaria de la base de
-datos fuera del servidor, con prueba de restauración antes de la puesta en marcha.
+datos fuera del servidor, con prueba de restauración antes de la puesta en marcha. La copia
+va al Drive de la empresa con un cliente de Google propio (ADR 0001).
 
 **R21. Escala.** El diseño apunta a 6 vehículos, 6 choferes, una manager y hasta 60
 reservas por día, con margen para crecer al doble sin cambios de arquitectura. No se
@@ -121,9 +122,16 @@ grandes, legibles al sol y utilizables con guantes.
 la manager, el dueño y el administrador (llave de acceso o códigos de recuperación), límite
 de intentos de ingreso, bloqueo de direcciones atacantes, HTTPS obligatorio, protección
 contra CSRF y XSS, y tablets autenticadas con una credencial propia que el administrador
-puede revocar. Los secretos (claves, contraseñas) viven solo en el `.env` del servidor y
-en el gestor de contraseñas del administrador, nunca en el repositorio, que incluye un
-`.env.example` sin valores reales.
+puede revocar. Los secretos (claves, contraseñas, tokens) viven solo en tres lugares:
+
+- **En el equipo que los usa,** en archivos que solo puede leer root o su dueño: el `.env`
+  del servidor, la configuración de las copias y de la VPN, y las claves SSH y de la VPN de
+  la PC de administración.
+- **En el gestor de contraseñas del administrador,** con una copia de los que hacen falta
+  para recuperar el acceso o reconstruir el servidor.
+- **En el sobre cerrado del comitente,** solo los necesarios para restaurar las copias.
+
+Nunca van en el repositorio, que incluye un `.env.example` sin valores reales.
 
 **R24. Código abierto, datos privados.** El código del sistema es libre. Los datos de la
 empresa (clientes, tarifas, choferes, recorridos) nunca forman parte del repositorio. Las

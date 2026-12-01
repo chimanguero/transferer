@@ -2,12 +2,12 @@
 
 "Transferer copias" es la aplicación de Google que usa el servidor de Transferer para
 guardar sus copias de seguridad en el Google Drive de la empresa que lo usa. No la usa
-ninguna otra persona ni otro sistema.
+ningún otro sistema.
 
 ## Qué datos ve
 
-Solo los archivos que crea ella misma. Usa el permiso `drive.file` de Google Drive, que no
-da acceso al resto del Drive: ni a otros archivos, ni a carpetas, ni a datos de la cuenta.
+Solo los archivos y carpetas que crea ella misma. Usa el permiso `drive.file` de Google
+Drive, que no da acceso al resto del Drive. De la cuenta solo ve el espacio disponible.
 
 ## Qué guarda
 
@@ -16,8 +16,8 @@ subirse, así que en el Drive no hay nada legible sin la contraseña de las copi
 
 ## Con quién se comparte
 
-Con nadie. Los archivos quedan en el Drive de la empresa y solo los lee el mismo servidor,
-para restaurar una copia. No se usan para publicidad, ni para entrenar modelos, ni para
+Con nadie. Los archivos quedan en el Drive de la empresa y solo los lee el servidor de
+Transferer, o el que lo reemplace, para restaurar una copia. No se usan para publicidad, ni para entrenar modelos, ni para
 ningún fin distinto de la copia de seguridad.
 
 El uso de la información recibida de las APIs de Google se ajusta a la
