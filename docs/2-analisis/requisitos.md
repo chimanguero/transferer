@@ -100,6 +100,8 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.15 | Ver el estado de cada servicio. | Manager, Dirección | Alta | |
 | RF4.16 | Ver los hechos registrados en cada servicio, con quién los registró y cuándo. | Manager, Dirección | Alta | R9 |
 | RF4.17 | Registrar un hecho de un servicio en lugar del chofer. | Manager | Alta | R8 |
+| RF4.18 | Modificar el horario, las reservas y las paradas de un servicio. | Manager | Alta | |
+| RF4.19 | Desarmar los servicios que dejan de cumplir RF4.10 por un cambio en una reserva o en la disponibilidad de un vehículo, con una advertencia previa. Sus reservas quedan sin cubrir. | Sistema | Alta | |
 
 ## Módulo 5. Ejecución del servicio
 
@@ -153,7 +155,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF7.3 | Calcular cuánto cubre un cobro en otra moneda, con la cotización vigente a la hora del cobro. | Sistema | Alta | R10 |
 | RF7.4 | Guardar cada mañana la cotización oficial del BCRA de las monedas de la operación. | Sistema | Alta | |
 | RF7.5 | Si no se pudo obtener la cotización del día, seguir con la última guardada y dar un aviso a la manager. | Sistema | Media | |
-| RF7.6 | Sobrescribir la cotización del día, y desactivar la carga automática de la cotización. | Manager | Alta |  |
+| RF7.6 | Fijar la cotización del día de cada moneda, y desactivar o volver a activar la carga automática. | Manager | Alta |  |
 | RF7.7 | Corregir la cotización o el monto de un cobro con un registro nuevo vinculado al original y, opcionalmente, usar esa cotización como la del día. | Manager | Alta | R9 |
 | RF7.8 | Ver las reservas con cobro pendiente y los cobros no realizados, con su motivo. | Manager, Dirección | Alta | |
 | RF7.9 | Ver los cobros de un período, por quién cobró, moneda y medio de pago. | Manager, Dirección | Alta | R10 |

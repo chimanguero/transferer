@@ -26,16 +26,17 @@ pasajeros, monto, moneda, quién cobra (chofer, oficina o sin cargo) y observaci
 Reservas recurrentes. Lista de pasajeros opcional, que puede hacer falta para el cruce a
 Chile. Cancelación.
 
-**4. Despacho.**
-Calendario de reservas y servicios por día, semana y mes, con la disponibilidad de
-vehículos y choferes, y las horas y servicios acumulados de cada chofer en el período para
-repartir el trabajo de forma pareja. Armado de servicios agrupando reservas, reparto de un
-grupo grande en varios vehículos, orden de las paradas, asignación de vehículo y chofer o
-tercerización a un proveedor. El sistema impide superar la capacidad de un vehículo,
-superponer servicios del mismo vehículo o chofer y usar un vehículo no disponible.
-Publicación del día con versión numerada, publicación o reversión de cada cambio posterior
-y seguimiento de qué tablet recibió cada versión y si el chofer la confirmó. Registro de
-hechos en lugar del chofer cuando hace falta.
+**4. Despacho.** Calendario de reservas y servicios por día, semana y mes, con la
+disponibilidad de vehículos y choferes, y las horas y servicios acumulados de cada chofer
+en el período para repartir el trabajo de forma pareja. Armado y modificación de servicios
+agrupando reservas, reparto de un grupo grande en varios vehículos, orden de las paradas,
+asignación de vehículo y chofer o tercerización a un proveedor. El sistema impide superar
+la capacidad de un vehículo, superponer servicios del mismo vehículo o chofer y usar un
+vehículo no disponible. Si un cambio en una reserva o en la disponibilidad de un vehículo
+rompe esas reglas, advierte y desarma los servicios afectados. Publicación del día con
+versión numerada, publicación o reversión de cada cambio posterior y seguimiento de qué
+tablet recibió cada versión y si el chofer la confirmó. Registro de hechos en lugar del
+chofer cuando hace falta.
 
 **5. Ejecución del servicio (aplicación del chofer).**
 Hoja de ruta del día en la tablet, con los servicios de toda la empresa, los cambios de
