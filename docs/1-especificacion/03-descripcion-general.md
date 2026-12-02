@@ -32,15 +32,21 @@ Calendario de reservas y servicios por día, semana y mes, con la disponibilidad
 vehículos y choferes, y las horas y servicios acumulados de cada chofer en el período para
 repartir el trabajo de forma pareja. Armado de servicios agrupando reservas, reparto de un
 grupo grande en varios vehículos, orden de las paradas, asignación de vehículo y chofer o
-tercerización a un proveedor. Publicación del día con versión numerada, publicación de
-cada cambio posterior y seguimiento de qué tablet recibió cada versión.
+tercerización a un proveedor. El sistema impide superar la capacidad de un vehículo,
+superponer servicios del mismo vehículo o chofer y usar un vehículo no disponible.
+Publicación del día con versión numerada, publicación o reversión de cada cambio posterior
+y seguimiento de qué tablet recibió cada versión y si el chofer la confirmó. Registro de
+hechos en lugar del chofer cuando hace falta.
 
 **5. Ejecución del servicio (aplicación del chofer).**
-Hoja de ruta del día en la tablet, con los servicios de toda la empresa y los cambios de
-cada versión destacados. Registro de
-los hechos del viaje con un toque: en el punto de encuentro, pasajeros a bordo, no se
-presentó, entregados, cobro (parcial o total, con medio de pago), cobro no realizado e
-incidencias. Acceso a la navegación y al teléfono del contacto. Funciona sin conexión.
+Hoja de ruta del día en la tablet, con los servicios de toda la empresa, los cambios de
+cada versión destacados y la confirmación de que el chofer los vio. Vista del servicio en
+curso con un mapa de sus paradas y la posición del vehículo, también sin señal. Detección
+automática de la llegada a cada parada por GPS. Lo que falta registrar en cada servicio.
+Registro de los hechos del viaje con un
+toque: pasajeros a bordo, no se presentó, entregados, cobro (parcial o total, con medio de
+pago), cobro no realizado e incidencias. Acceso a la navegación y al teléfono del
+contacto. Funciona sin conexión.
 
 **6. Seguimiento de la flota.**
 Registro de la posición GPS del vehículo durante el turno. Mapa en vivo con la última
@@ -50,8 +56,8 @@ kilómetros recorridos y avisos a la manager.
 **7. Cobros.**
 Estado de cobro de cada reserva, cobros registrados por el chofer o por la oficina y lo
 pendiente de cada reserva. Montos siempre con su moneda original. Un cobro en otra moneda
-guarda cuánto cubre en la moneda de la reserva, según la cotización del día, y la manager
-puede corregirlo.
+guarda cuánto cubre en la moneda de la reserva, según la cotización vigente a la hora del
+cobro, y la manager puede corregirlo.
 
 **8. Flota y personal.**
 Kilómetros y horas de uso por vehículo. Horas trabajadas, kilómetros y vehículos usados por
@@ -63,10 +69,10 @@ servicios y pasajeros por tipo de traslado y por cliente, ocupación de la flota
 tercerizaciones, cobros registrados y pendientes.
 
 **10. Transversales y configuración.**
-*Avisos:* cuando el sistema detecta algo que la manager debe atender (un servicio que no
-salió a horario, un vehículo detenido demasiado tiempo, un vehículo llegando a una
-parada, un chofer que tomó turno en otro vehículo, un servicio que sigue en curso al
-terminar la jornada), se lo muestra en la pantalla del despacho y como notificación push
+*Avisos:* cuando el sistema detecta algo que la manager debe atender (un vehículo que no
+llegó a una parada a horario, un vehículo detenido demasiado tiempo, un chofer que tomó
+turno en otro vehículo, un servicio que sigue en curso al terminar la jornada), se lo
+muestra en la pantalla del despacho y como notificación push
 en su celular, para que se entere aunque no esté frente a la computadora. Al dueño no le
 llegan notificaciones; puede ver los avisos al entrar al sistema.
 *Además:* registro de auditoría de quién cambió qué, cotizaciones diarias del Banco
@@ -85,7 +91,8 @@ Quedan fuera de la primera versión, pero el diseño no debe impedirlas:
   facturación electrónica ante ARCA a partir de los datos fiscales de los clientes, y
   liquidación de sueldos a partir de las horas y servicios por chofer.
 - **Personal:** vencimiento de la licencia de conducir de cada chofer.
-- **Hora estimada de llegada con cálculo de rutas.**
+- **Cálculo de rutas:** hora estimada de llegada y trazado de la ruta en el mapa de la
+  tablet.
 - **Acceso para proveedores** a los servicios que se les tercerizan.
 - **Mensajería:** como mínimo, que la manager pueda enviar mensajes a uno o a todos los
   choferes y que estos los reciban en la tablet.

@@ -60,7 +60,7 @@ sistema vincula el proveedor con el cliente que corresponde a la misma empresa.
 chofer o la oficina. Una reserva puede cobrarse en varios cobros, con distintos medios de
 pago y monedas, y queda cobrada cuando la suma llega al monto o lo pasa. Cada cobro guarda
 su moneda y su monto originales y cuánto cubre en la moneda de la reserva, según la
-cotización del día. Un error se corrige con un registro nuevo vinculado al original.
+cotización vigente a la hora del cobro. La equivalencia la calcula el servidor. Un error se corrige con un registro nuevo vinculado al original.
 
 **Cotización.** El valor oficial de una moneda extranjera en pesos argentinos para una
 fecha. El sistema la guarda cada mañana, y la manager puede sobrescribirla para el día o
@@ -69,27 +69,27 @@ para un cobro.
 ### Lo operativo
 
 **Servicio.** El movimiento físico de un vehículo, con su chofer (o un proveedor), una
-ventana horaria y un recorrido. Agrupa una o varias reservas. Es lo que se asigna, lo que
+ventana horaria y un itinerario de paradas. Agrupa una o varias reservas. Es lo que se asigna, lo que
 se terceriza y lo que ve el chofer.
 
 **Reparto de una reserva.** Cuando un grupo no entra en un solo vehículo, una misma
 reserva se reparte entre varios servicios, indicando cuántos pasajeros van en cada uno.
 
-**Parada.** Un punto ordenado del recorrido de un servicio, donde suben o bajan pasajeros
+**Parada.** Un punto ordenado del itinerario de un servicio, donde suben o bajan pasajeros
 de una o más reservas.
 
 **Lugar.** Un punto conocido de la operación (aeropuerto, muelle, hotel, centro de esquí,
 ciudad) con su país y su ubicación en el mapa. Se guarda en un catálogo para no tipearlo
 cada vez. Una reserva con origen o destino en un lugar de Chile cruza la frontera.
 
-**Hecho del servicio (evento).** El registro de algo que pasó (llegó al punto de
-encuentro, subieron los pasajeros, no se presentaron, entregó, cobró, hubo una
-incidencia). Lo registra el chofer. Nunca se modifica ni se borra. Un error se corrige
-registrando un hecho nuevo.
+**Hecho del servicio (evento).** El registro de algo que pasó (llegó a una parada, subieron los pasajeros, no se presentaron, entregó, cobró, hubo una
+incidencia). Lo registra el chofer, la manager en su lugar o, en la llegada a una parada,
+la tablet sola. Nunca se modifica ni se borra. Un error se corrige registrando un hecho
+nuevo.
 
 **Estado del servicio.** Borrador, planificado, publicado, en espera, en curso, finalizado,
 cobrado o cancelado. No se escribe a mano. Se deriva de las acciones de la manager (armar,
-asignar, publicar, cancelar) y de los hechos que registra el chofer. Las reglas se definen
+asignar, publicar, cancelar) y de los hechos del servicio. Las reglas se definen
 en los diagramas de estados.
 
 **Publicación.** El acto de la manager de cerrar el día. Genera una versión numerada de la
@@ -114,9 +114,9 @@ que registra y las posiciones GPS se atribuyen al chofer del turno.
 frecuencia configurable durante el turno. Las posiciones forman el *recorrido*.
 
 **Aviso.** Una sugerencia del sistema a la manager calculada a partir de horarios,
-posiciones o hechos de la operación (no salió a horario, detenido demasiado tiempo,
-llegando a la parada, un chofer tomó turno en otro vehículo, un servicio sigue en curso al
-terminar la jornada). Nunca cambia el estado de un servicio.
+posiciones o hechos de la operación (no llegó a una parada a horario, detenido demasiado
+tiempo, un chofer tomó turno en otro vehículo, un servicio sigue en curso al terminar la
+jornada). Nunca cambia el estado de un servicio.
 
 **Advertencia.** Un dato que falta o no cierra, que el sistema le señala a la manager
 mientras carga o modifica algo. Nunca impide la acción.

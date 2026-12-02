@@ -62,14 +62,14 @@ versión anterior, y la manager ve qué tablet ya recibió la última versión. 
 posteriores se publican uno por uno y le llegan al chofer de cada servicio afectado.
 
 **Registra lo que pasa en la calle.** El chofer marca en la tablet los hechos del viaje
-(llegó al punto de encuentro, subieron los pasajeros, no se presentaron, entregó, cobró)
+(subieron los pasajeros, no se presentaron, entregó, cobró)
 con un toque, aunque no haya señal. Lo registrado se sube solo cuando vuelve la conexión,
 y el estado de cada servicio se deriva de esos hechos.
 
 **Sigue a la flota.** Durante el turno, la tablet registra la posición del vehículo. La
 manager ve en un mapa dónde está cada uno y desde cuándo no reporta, consulta el recorrido
-y los kilómetros, y recibe avisos simples (un servicio que no salió a horario, un vehículo
-detenido más de lo esperado).
+y los kilómetros, y recibe avisos simples (un vehículo que no llegó a una parada a horario,
+un vehículo detenido más de lo esperado). La tablet detecta sola la llegada a cada parada.
 
 **Ordena la plata y la información.** Lleva los cobros, incluidos los pagos parciales y en
 distintas monedas, lo pendiente de cada reserva y las estadísticas de la operación. Mantiene además la exportación de la hoja de ruta a planilla (PDF y
@@ -111,8 +111,9 @@ las versiones publicadas en el repositorio. Ver el ADR correspondiente en `docs/
 - **Mapas de terceros para navegar.** Junto a cada lugar, la aplicación del chofer ofrece
   abrir la navegación en la aplicación de mapas de la tablet (Google Maps u otra). Es solo
   un enlace hacia afuera y no se lee ni se escribe nada de vuelta.
-- **OpenStreetMap.** El mapa de la flota usa teselas de OpenStreetMap, respetando su
-  política de uso.
+- **OpenStreetMap.** Los mapas de la flota y de la tablet usan datos de OpenStreetMap, con
+  teselas propias generadas para la zona de operación, que la tablet guarda para usar sin
+  conexión. No dependen de los servidores de OpenStreetMap.
 - **Facturación electrónica (ARCA).** Fuera del alcance de la primera versión. El modelo
   guarda desde el inicio los datos fiscales de los clientes (documento y condición frente
   al IVA) para no tener que migrar datos el día que se agregue.

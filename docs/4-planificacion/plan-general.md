@@ -36,7 +36,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   estados de servicio, reserva y turno (Mermaid).
 - **1.4 ADRs técnicos.** Stack; una sola webapp y su empaquetado con Capacitor para las
   tablets; sincronización sin conexión; PostGIS; acceso en dos niveles; Web Push;
-  cotizaciones del BCRA; retención y simplificación de recorridos.
+  cotizaciones del BCRA; mapas sin conexión (MapLibre y teselas propias); retención y
+  simplificación de recorridos.
 - **1.5 Validación.** Casos de uso revisados con el comitente y la manager.
 - **1.6 Planificación.** Estimación en puntos (1 punto = 3 h), entregas con margen y orden
   de recorte, cronograma tentativo.
@@ -49,7 +50,7 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 - **2.2 Calidad automática.** ruff, djLint, pre-commit, pytest e integración continua en
   GitHub Actions con PostGIS y cobertura. La rama `main` pasa a exigir las pruebas en
   verde; desde ahí, cada cambio entra por una rama y un pull request.
-- **2.3 Base de la interfaz.** Plantillas, Tailwind sin Node, HTMX, Alpine y Leaflet
+- **2.3 Base de la interfaz.** Plantillas, Tailwind sin Node, HTMX, Alpine y MapLibre
   incluidos en el repo; webapp instalable (manifiesto y service worker).
 - **2.4 Datos de demostración.** Un comando reproducible con datos inventados.
 - **2.5 Despliegue continuo.** Caddy con certificado por desafío DNS y Gunicorn; webapp en
@@ -64,7 +65,8 @@ Arranca al terminar la Fase 0 y corre en paralelo con la Fase 1.
 - **3.2 Prototipo mínimo.** GPS cada 30 s, guardado local y subida al servidor; probado como
   webapp instalada y empaquetado con Capacitor.
 - **3.3 Prueba de campo.** Un turno completo a Tolhuin para medir huecos y precisión del
-  GPS con la pantalla apagada, apagados y reinicios, lectura al sol y frío.
+  GPS con la pantalla apagada, la detección de llegadas a las paradas, el mapa sin
+  conexión, apagados y reinicios, lectura al sol y frío.
 - **3.4 Decidir, preparar la distribución y comprar.** Confirmar los ADRs; si va
   empaquetada, APK en la integración continua, clave de firma resguardada, actualizaciones
   (parte web desde el servidor, envoltorio con Obtainium); comprar las 6 restantes.
@@ -78,10 +80,10 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
   básica; auditoría y parámetros; catálogos y reservas; despacho y publicación; exportación
   de la planilla.
 - **4.2 Entrega 2 - App del chofer.** Turno con PIN y conformidad de rastreo; hoja de ruta,
-  hechos (incluidos los cobros, con la cotización del día) y sincronización sin conexión;
+  hechos (incluidos los cobros, con la equivalencia calculada en el servidor) y sincronización sin conexión;
   horas reales por chofer.
-- **4.3 Entrega 3 - Seguimiento.** Posiciones, mapa en vivo, recorridos y kilómetros;
-  avisos y Web Push; simplificación nocturna de recorridos de más de 12 meses.
+- **4.3 Entrega 3 - Seguimiento.** Posiciones, detección de llegadas, mapa en vivo,
+  recorridos y kilómetros; mapa del servicio en curso en la tablet; avisos y Web Push; simplificación nocturna de recorridos de más de 12 meses.
 - **4.4 Entrega 4 - Control.** Horas y kilómetros por chofer; estadísticas y vistas de
   control para Dirección.
 

@@ -17,8 +17,8 @@ con chip de datos (LTE con banda 28, la de mayor alcance en las rutas de la zona
 el vehículo y alimentadas por él. No se da soporte a iOS ni a celulares personales de los
 choferes. La instalación no pasa por tiendas, la hace el administrador. Las tablets usan
 solo datos móviles. Lo chico y crítico (la aplicación, el WebView, Chrome y los parches de
-seguridad) se actualiza por datos, y las actualizaciones grandes de Android se hacen a
-mano, cada tanto, con Wi-Fi.
+seguridad) se actualiza por datos. Lo grande (las actualizaciones de Android y el mapa de la
+zona) se actualiza con Wi-Fi.
 
 **R3. Alimentación y temperatura.** La tablet queda fija en el vehículo, se carga con el
 vehículo en contacto y pasa la noche con su propia batería. En invierno puede no cargar
@@ -38,7 +38,8 @@ Todos los instantes se guardan en UTC y se muestran en la zona de la operación
 ## Del negocio
 
 **R6. Autoridad única de la manager.** Solo la manager decide quién hace qué. El chofer
-registra hechos, nunca cambia una reserva, una asignación ni el estado de un servicio. Si
+registra hechos, nunca cambia una reserva ni una asignación, ni cambia a mano el estado de
+un servicio. Si
 en la calle pasa algo distinto de lo planeado (otro chofer tomó el vehículo, por ejemplo),
 el sistema lo registra y se lo muestra a la manager; no lo corrige solo.
 
@@ -52,9 +53,11 @@ completo se conserva 12 meses. Después, una tarea programada lo reduce a la pos
 inicial y final de cada turno y de cada servicio, más una posición cada 5 minutos, que se
 conservan junto con los kilómetros y las horas calculados.
 
-**R8. La posición no decide.** Ni la posición ni los avisos cambian el estado de un
-servicio. Un aviso del tipo "está llegando a la parada" es una sugerencia para la manager;
-el hecho lo marca el chofer.
+**R8. De la posición solo sale la llegada.** La tablet registra sola la llegada del
+vehículo a una parada cuando queda detenido cerca de ella. Es un hecho automático, con su
+hora y su posición, que puede cambiar el estado del servicio y que el chofer o la manager
+pueden anular. Los pasajeros, las ausencias, las entregas y los cobros los registra siempre
+una persona. Ni la posición ni los avisos cambian una reserva o una asignación.
 
 **R9. Lo registrado no se borra.** Los hechos de los servicios nunca se modifican ni se
 eliminan; los errores se corrigen con un hecho nuevo. La base de datos lo garantiza. Es lo
@@ -73,10 +76,13 @@ cobraron y por qué medio.
 elimina en ninguna versión. Es la vía de adopción y el respaldo cuando falla una tablet en
 la ruta.
 
-**R13. Montos visibles solo a quien cobra.** En la tablet, el chofer ve el monto de una
-reserva únicamente cuando le toca cobrarla. La tablet es compartida entre choferes, así que
-al cerrar el turno no queda información del chofer anterior en pantalla. El resumen de los
-servicios de otros choferes no muestra montos.
+**R13. Montos y datos visibles solo a quien corresponde.** En la tablet, el chofer ve el
+monto de una reserva únicamente cuando le toca cobrarla. La tablet es compartida entre
+choferes, así que al cerrar el turno no queda información del chofer anterior en pantalla.
+El resumen de los servicios de otros choferes no muestra montos, datos de pasajeros ni
+contactos. La tablet guarda los servicios del día en curso y, una vez publicado, del
+siguiente, y borra los datos de
+pasajeros y contactos de los días terminados, una vez enviados sus hechos (Ley 25.326).
 
 ## Del alcance
 
@@ -87,9 +93,10 @@ información del servicio exportada.
 **R15. Sin facturación electrónica.** La emisión de comprobantes ante ARCA queda fuera de la
 primera versión. Los datos fiscales de los clientes se guardan desde el inicio.
 
-**R16. Sin cálculo de rutas.** La hora estimada de llegada con un motor de rutas queda
-fuera de la primera versión. Los avisos se calculan con horarios y distancias simples. La
-navegación se delega en la aplicación de mapas de la tablet.
+**R16. Sin cálculo de rutas.** La hora estimada de llegada con un motor de rutas y el
+trazado de la ruta en el mapa de la tablet quedan fuera de la primera versión. Los avisos
+se calculan con horarios y distancias simples. La navegación se delega en la aplicación de
+mapas de la tablet.
 
 **R17. Sin rastreo permanente.** No se instalan rastreadores GPS dedicados. La posición la
 reporta la tablet durante el turno, así que un vehículo estacionado fuera de turno no se
@@ -117,7 +124,8 @@ optimiza para volúmenes que la operación no tiene.
 
 **R22. Uso de la tablet con el vehículo detenido.** Ninguna función de la aplicación del
 chofer requiere interacción mientras el vehículo está en movimiento. Los controles son
-grandes, legibles al sol y utilizables con guantes.
+grandes, legibles al sol y utilizables con guantes. La tablet no bloquea funciones según
+el movimiento del vehículo.
 
 **R23. Seguridad básica.** Contraseñas con hash, verificación en dos pasos obligatoria para
 la manager, el dueño y el administrador (llave de acceso o códigos de recuperación), límite

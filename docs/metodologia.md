@@ -33,7 +33,8 @@ Los elementos centrales son:
 - **Riesgo primero:** lo que puede invalidar el diseño se prueba antes de construir encima.
   El caso principal es la tablet. En la prueba de campo (paso 3.3), una unidad y un
   prototipo mínimo recorren un turno completo a Tolhuin. Se miden los huecos y la precisión
-  del GPS con la pantalla apagada, los apagados y reinicios, la lectura al sol y el frío.
+  del GPS con la pantalla apagada, la detección de llegadas, el mapa sin conexión, los
+  apagados y reinicios, la lectura al sol y el frío.
   Todo eso se prueba antes de comprar el resto y de programar la app del chofer.
 - **Contratos entre módulos:** cada módulo ofrece funciones públicas y no consulta las tablas
   de otro. Las dependencias van en una sola dirección y se verifican automáticamente en cada
@@ -82,14 +83,15 @@ choferes, montos). Esto condiciona la metodología de cinco maneras:
   qué pasa si la tablet se apaga. La prueba en tablet real forma parte de la definición de
   terminado.
 - **Reglas que no se rompen:** las restricciones de la especificación (lo registrado no se
-  borra, todo monto lleva su moneda, la posición nunca cambia el estado de un servicio,
-  entre otras) se verifican con pruebas automáticas. Cuando se puede, además las garantiza
+  borra, todo monto lleva su moneda, de la posición solo sale la llegada, entre otras) se
+  verifican con pruebas automáticas. Cuando se puede, además las garantiza
   la base de datos, como en el caso de lo registrado (R9).
 - **Privacidad desde el diseño:** el rastreo funciona solo durante el turno. Después de doce
   meses, cada recorrido se reduce a la posición inicial y final de cada turno y de cada
   servicio, más una cada 5 minutos, y los kilómetros se conservan. La tablet muestra montos
   solo a quien tiene que cobrar y, al cerrar el turno, no deja en pantalla información del
-  chofer anterior. Esas reglas se verifican con pruebas automáticas.
+  chofer anterior. La tablet borra los datos de pasajeros y contactos de los días
+  terminados. Esas reglas se verifican con pruebas automáticas.
 - **Servidor chico y expuesto:** la aplicación web de la manager y el dueño queda en internet
   con verificación en dos pasos. Las tablets, la administración, la base de datos y el
   acceso SSH viven dentro de una red privada. Las copias se cifran antes de salir del
