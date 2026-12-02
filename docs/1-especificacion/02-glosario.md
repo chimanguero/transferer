@@ -81,7 +81,9 @@ ventana horaria y un itinerario de paradas. Agrupa una o varias reservas. Es lo 
 asigna, lo que se terceriza y lo que ve el chofer.
 
 **Reparto de una reserva.** Cuando un grupo no entra en un solo vehículo, una misma
-reserva se reparte entre varios servicios, indicando cuántos pasajeros van en cada uno.
+reserva se reparte entre varios servicios, indicando cuántos pasajeros van en cada uno y,
+si cobra el chofer, cuánto cobra el de cada servicio. Una reserva grupal no comparte
+servicio con otras.
 
 **Parada.** Un punto ordenado del itinerario de un servicio, donde suben o bajan pasajeros
 de una o más reservas.

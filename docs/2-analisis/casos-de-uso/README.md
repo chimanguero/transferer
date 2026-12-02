@@ -55,10 +55,10 @@ uno.
 |---|---|---|---|---|
 | CU-03.01 | Crear una reserva | Manager | Completo | RF3.1, RF3.2, RF3.3, RF3.4, RF3.5, RF3.6, RF3.8 |
 | CU-03.02 | Modificar una reserva | Manager | Completo | RF3.9, RF3.8, RF4.19 |
-| CU-03.03 | Cargar la lista de pasajeros | Manager | Completo | RF3.7, RF3.8 |
+| CU-03.03 | Cargar la lista de pasajeros | Manager | Completo | RF3.7, RF3.17, RF3.8 |
 | CU-03.04 | Cancelar una reserva | Manager | Completo | RF3.11 |
-| CU-03.05 | Crear una reserva recurrente | Manager | Completo | RF3.12 |
-| CU-03.06 | Modificar o cancelar una reserva recurrente | Manager | Completo | RF3.13, RF4.19 |
+| CU-03.05 | Crear una reserva recurrente | Manager | Completo | RF3.12, RF3.8 |
+| CU-03.06 | Modificar o cancelar una reserva recurrente | Manager | Completo | RF3.13, RF3.8, RF4.19 |
 | CU-03.07 | Copiar una reserva | Manager | Completo | RF3.16 |
 | CU-03.08 | Consultar las reservas | Manager, Dirección | Completo | RF3.14, RF3.15 |
 
@@ -158,8 +158,8 @@ uno.
 - **Cambios sobre lo publicado.** Todo caso que cambia una reserva o un servicio ya
   publicado se relaciona con CU-04.10.
 - **Servicios en conflicto.** CU-02.06, CU-03.02 y CU-03.06 marcan en conflicto los
-  servicios que dejan de cumplir RF4.10 (RF4.19). La manager los resuelve con CU-04.04 o
-  CU-04.06.
+  servicios que dejan de cumplir RF4.10 (RF4.19). La manager los resuelve con CU-04.04,
+  CU-04.05, CU-04.06 o CU-04.07.
 - **Avisos.** CU-01.14, CU-01.17, CU-06.04, CU-07.04 y CU-10.05 dan sus avisos con
   CU-10.01.
 - **Tareas automáticas.** Corren en el servidor. CU-10.05 cubre la copia nocturna, las

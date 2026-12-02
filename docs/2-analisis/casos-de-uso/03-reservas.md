@@ -1,0 +1,567 @@
+# Módulo 3. Reservas
+
+Casos de uso del alta, la modificación, la cancelación, la copia y la consulta de
+reservas, y de las reservas recurrentes. Las convenciones están en `README.md`.
+
+Todos los casos corren en la aplicación web. Donde figura la manager, también actúa el
+administrador.
+
+## CU-03.01. Crear una reserva
+
+| Campo | Contenido |
+|---|---|
+| Código | CU-03.01 |
+| Nombre | Crear una reserva |
+| Actor | Manager |
+| Nivel | Completo |
+| Requisitos | RF3.1, RF3.2, RF3.3, RF3.4, RF3.5, RF3.6, RF3.8 |
+| Restricciones | R4, R5, R6, R10, R13 |
+
+**Precondición.** La manager ingresó a la aplicación web (CU-01.01).
+
+**Postcondición.** La reserva queda registrada con quién cobra y, si lo lleva, su monto
+con su moneda. No tiene vehículo ni chofer. Ningún servicio la cubre, así que aparece
+entre las reservas no cubiertas de su día (RF4.2). El registro de cambios guarda quién la
+creó y cuándo (RF10.3).
+
+**Escenario principal.**
+
+1. La manager pide crear una reserva.
+2. El sistema muestra el formulario. Las fechas y horas están en la hora de la operación
+   (R5).
+3. La manager elige el cliente, el tipo de traslado, la modalidad y el sentido.
+4. El sistema pide los datos propios del tipo de traslado. El número y la hora del vuelo
+   en transfer-in y transfer-out. El nombre y la hora del barco en embarque y
+   desembarque.
+5. La manager carga esos datos, el origen, el destino, la fecha, la hora y la cantidad de
+   pasajeros. La hora de la reserva es la que asigna la manager. La del vuelo o el barco
+   es un dato aparte.
+6. La manager elige quién cobra (chofer, oficina o sin cargo) y carga el monto con su
+   moneda (ARS, CLP o USD).
+7. La manager elige el contacto que coordina la búsqueda y carga las observaciones, si
+   las hay.
+8. La manager guarda.
+9. El sistema valida los datos y registra la reserva.
+10. El sistema muestra la reserva en el despacho, entre las reservas no cubiertas de su
+    día.
+
+**Extensiones.**
+
+- **3A. El cliente no está en el catálogo.**
+  1. La manager lo da de alta sin salir de la reserva (CU-02.01).
+  2. Sigue en el paso 3 con el cliente nuevo elegido.
+- **4A. El tipo de traslado es centro turístico o interurbano.**
+  1. El sistema no pide datos propios.
+- **5A. El sentido es ida y vuelta.**
+  1. La manager carga la fecha y la hora de la ida y las de la vuelta (RF3.4). La vuelta
+     es posterior a la ida.
+  2. Sigue siendo una sola reserva.
+- **5B. El origen o el destino no está en el catálogo de lugares.**
+  1. La manager lo da de alta sin salir de la reserva (CU-02.02).
+  2. Sigue en el paso 5.
+- **6A. Cobra la oficina.**
+  1. El monto es optativo.
+- **6B. Es sin cargo.**
+  1. La reserva no lleva monto.
+- **7A. El contacto no está en el catálogo.**
+  1. La manager lo da de alta sin salir de la reserva (CU-02.04).
+  2. Sigue en el paso 7.
+- **9A. Falta un dato obligatorio o un dato no es válido.**
+  1. Todos los datos son obligatorios, salvo el contacto, las observaciones, la lista de
+     pasajeros y el monto cuando no cobra el chofer.
+  2. Por ejemplo, cobra el chofer y no hay monto, o la vuelta no es posterior a la ida.
+  3. El sistema señala el dato y no guarda.
+  4. Vuelve al paso donde se carga ese dato.
+- **9B. La reserva cruza a Chile y no tiene la lista de pasajeros completa.**
+  1. El origen o el destino es un lugar de Chile (R4).
+  2. El sistema guarda la reserva y muestra la advertencia de lista incompleta (RF3.8).
+     La advertencia nunca impide guardar ni publicar.
+  3. La manager carga la lista en el momento (CU-03.03) o más tarde.
+- **10A. El día de la reserva ya está publicado.**
+  1. Ningún servicio cubre la reserva, así que la hoja de ruta no cambia.
+  2. La reserva entra a la hoja de ruta cuando la manager la suma a un servicio (CU-04.03
+     o CU-04.04) y publica el cambio (CU-04.10).
+
+**Datos en la tablet.** La reserva baja a la tablet solo cuando la cubre un servicio
+publicado. El monto lo ve solo el chofer de ese servicio, y solo si cobra el chofer. En
+una reserva repartida, cada chofer ve solo lo que cobra en su servicio (R13).
+
+**Relaciones.**
+
+- CU-02.01, CU-02.02 y CU-02.04 extienden este caso (3A, 5B y 7A).
+- CU-03.03 extiende este caso (9B).
+- CU-03.07 incluye este caso.
+
+## CU-03.02. Modificar una reserva
+
+| Campo | Contenido |
+|---|---|
+| Código | CU-03.02 |
+| Nombre | Modificar una reserva |
+| Actor | Manager |
+| Nivel | Completo |
+| Requisitos | RF3.9, RF3.8, RF4.19 |
+| Restricciones | R4, R5, R6, R9, R10, R13, R18 |
+
+**Precondición.** La manager ingresó a la aplicación web. La reserva existe y no está
+cancelada.
+
+**Postcondición.** La reserva queda con los datos nuevos y el registro de cambios guarda
+quién la cambió, qué y cuándo (RF10.3). Los servicios que dejaron de cubrirla o de cumplir
+RF4.10 quedan en conflicto. Un servicio que cubría solo una parte que se sacó, y ninguna
+otra reserva, queda cancelado. Si un servicio publicado la cubre, el cambio queda
+pendiente de publicar o revertir (CU-04.10), y el chofer sigue viendo la versión anterior.
+
+**Escenario principal.**
+
+1. La manager busca la reserva (CU-03.08) y pide modificarla.
+2. El sistema muestra la reserva con sus datos y los servicios que la cubren.
+3. La manager cambia uno o más datos de los que se cargan en CU-03.01, pasos 3 a 7.
+4. La manager guarda.
+5. El sistema valida los datos con las reglas de CU-03.01 y registra el cambio.
+6. El sistema verifica que cada servicio que cubre la reserva la siga cubriendo y siga
+   cumpliendo RF4.10.
+7. El sistema muestra la reserva actualizada.
+
+**Extensiones.**
+
+- **3A. El dato nuevo no está en su catálogo.**
+  1. La manager da de alta el cliente, el lugar o el contacto sin salir de la reserva
+     (CU-02.01, CU-02.02 o CU-02.04).
+  2. Sigue en el paso 3.
+- **3B. La reserva fue generada por una reserva recurrente.**
+  1. El cambio vale solo para esta reserva, que conserva el vínculo con el molde.
+  2. Para cambiar las reservas desde una fecha en adelante, la manager usa CU-03.06.
+- **5A. Falta un dato obligatorio o un dato no es válido.**
+  1. El sistema señala el dato y no guarda.
+  2. Vuelve al paso 3.
+- **5B. Después del cambio, la reserva cruza a Chile sin la lista de pasajeros completa.**
+  1. El sistema guarda el cambio y muestra la advertencia de lista incompleta (RF3.8).
+     La advertencia nunca impide guardar ni publicar.
+  2. La manager carga la lista en el momento (CU-03.03) o más tarde.
+- **5C. El cambio afecta a un servicio que ya arrancó.**
+  1. El sistema no guarda. Desde que el servicio arranca, solo se registran hechos.
+  2. El límite vale por servicio. Si ya arrancó el servicio de la ida, la manager puede
+     cambiar lo que toca solo a la vuelta.
+- **5D. Cambia el monto o la moneda y la reserva tiene cobros.**
+  1. Los cobros conservan su moneda y su monto.
+  2. El servidor recalcula cuánto cubre cada cobro en la moneda de la reserva, con la
+     cotización vigente a la hora de cada cobro (CU-07.03).
+- **6A. Un servicio deja de cubrir la reserva o de cumplir RF4.10.**
+  1. Pasa cuando un cambio de fecha, hora, origen, destino o cantidad de pasajeros deja a
+     la reserva fuera de lo que cubre el servicio. También cuando el servicio supera la
+     capacidad del vehículo o junta una reserva grupal con otras.
+  2. El sistema guarda el cambio y marca el servicio en conflicto (RF4.19).
+  3. El servicio conserva su vehículo, su chofer y sus reservas, y se destaca en el
+     despacho. No se puede publicar hasta que la manager lo resuelva.
+  4. La manager lo resuelve cuando quiera, con CU-04.04, CU-04.05, CU-04.06 o CU-04.07.
+- **6B. Cambia la cantidad de pasajeros.**
+  1. Si sube y la reserva está en un solo servicio, los pasajeros nuevos entran en ese
+     servicio. Si se pasa la capacidad del vehículo, sigue en 6A.
+  2. Si sube y la reserva está repartida, los pasajeros nuevos quedan sin cubrir. La
+     reserva aparece como cubierta en parte (RF4.2) y la manager los ubica con CU-04.05.
+  3. Si baja por debajo de lo repartido, los servicios del reparto siguen en 6A.
+- **6C. Cambia el sentido de la reserva.**
+  1. La parte que se saca de la reserva sale del servicio que la cubría.
+  2. Si ese servicio queda sin reservas, el sistema lo cancela (CU-04.08).
+  3. Si la parte que queda deja de encajar en su servicio, ese servicio sigue en 6A.
+- **6D. Cambia el monto, la moneda o quién cobra en una reserva repartida.**
+  1. Si después del cambio cobra el chofer, el sistema marca en conflicto los servicios
+     del reparto (RF4.19) hasta que la manager vuelve a repartir el monto entre ellos
+     (CU-04.05).
+  2. Si pasa a cobrar la oficina o queda sin cargo, los servicios dejan de llevar monto
+     y no quedan en conflicto.
+- **7A. Un servicio publicado cubre la reserva.**
+  1. El sistema muestra el cambio como pendiente de publicar.
+  2. La manager elige seguir editando, publicarlo o revertirlo (CU-04.10). Publicar
+     actualiza solo los servicios afectados y notifica a sus choferes.
+  3. Si el servicio quedó en conflicto (6A), no se puede publicar hasta resolverlo. Hasta
+     entonces, el chofer sigue viendo la versión anterior.
+
+**Datos en la tablet.** Un cambio de monto, moneda o quién cobra llega a la tablet con la
+publicación. El monto lo ve solo el chofer del servicio, y solo si cobra el chofer. En una
+reserva repartida, cada chofer ve solo lo que cobra en su servicio (R13).
+
+**Relaciones.**
+
+- CU-02.01, CU-02.02 y CU-02.04 extienden este caso (3A).
+- CU-03.03 extiende este caso (5B).
+- Este caso incluye CU-07.03 (5D) y CU-04.08 (6C).
+- CU-04.04, CU-04.05, CU-04.06 y CU-04.07 extienden este caso (6A, 6B y 6C).
+- CU-04.05 extiende este caso (6D).
+- CU-04.10 extiende este caso (7A).
+- CU-03.06 incluye este caso.
+
+## CU-03.03. Cargar la lista de pasajeros
+
+| Campo | Contenido |
+|---|---|
+| Código | CU-03.03 |
+| Nombre | Cargar la lista de pasajeros |
+| Actor | Manager |
+| Nivel | Completo |
+| Requisitos | RF3.7, RF3.17, RF3.8 |
+| Restricciones | R4, R6, R13, R18 |
+
+**Precondición.** La manager ingresó a la aplicación web. La reserva existe y no está
+cancelada.
+
+**Postcondición.** La reserva queda con su lista de pasajeros, completa o no. El registro
+de cambios guarda quién la cambió y cuándo (RF10.3).
+
+**Escenario principal.**
+
+1. La manager abre la reserva (CU-03.08) y pide cargar la lista de pasajeros.
+2. El sistema muestra la lista actual, la cantidad de pasajeros de la reserva y cuántos
+   hay cargados.
+3. La manager agrega pasajeros con nombre, apellido, nacionalidad, documento y teléfono.
+   Todos los datos son opcionales.
+4. La manager guarda.
+5. El sistema registra la lista y la muestra.
+
+**Extensiones.**
+
+- **3A. Un pasajero ya cargado tiene un error o no viaja.**
+  1. La manager corrige sus datos o lo quita de la lista.
+  2. Sigue en el paso 4.
+- **3B. La manager importa la lista desde una planilla (RF3.17).**
+  1. La manager elige el archivo. El formato de la planilla lo fija el diseño.
+  2. Si la lista ya tenía pasajeros cargados, el sistema advierte que la importación la
+     reemplaza.
+  3. El sistema lee los pasajeros y los muestra en lugar de la lista anterior.
+  4. Sigue en el paso 3.
+- **3C. El sistema no puede leer la planilla.**
+  1. El sistema lo señala y la lista no cambia.
+  2. Vuelve al paso 3.
+- **5A. La reserva cruza a Chile y la lista queda incompleta.**
+  1. La lista está completa cuando tiene tantos pasajeros como la cantidad de la reserva,
+     cada uno con nombre, apellido, nacionalidad y documento.
+  2. El sistema guarda la lista y muestra la advertencia de lista incompleta (RF3.8).
+     La advertencia nunca impide guardar ni publicar.
+- **5B. La reserva cruza a Chile y la lista queda completa.**
+  1. El sistema deja de mostrar la advertencia de lista incompleta.
+- **5C. La lista tiene más pasajeros que la cantidad de la reserva.**
+  1. El sistema guarda la lista y muestra una advertencia. La advertencia nunca impide
+     guardar ni publicar.
+- **5D. Un servicio publicado cubre la reserva.**
+  1. El sistema muestra el cambio como pendiente de publicar.
+  2. La manager elige seguir editando, publicarlo o revertirlo (CU-04.10).
+
+**Datos en la tablet.** Los pasajeros bajan a la tablet con la hoja de ruta publicada. El
+chofer del servicio ve, en su detalle, el nombre y el teléfono de cada pasajero, y el
+documento solo si el servicio cruza a Chile. El resumen de los servicios ajenos no muestra
+datos de pasajeros. La tablet los borra al terminar el día, una vez enviados los hechos
+(RF5.23, R13). La agenda del chofer lleva solo los nombres, sin documentos ni teléfonos
+(R13).
+
+**Relaciones.**
+
+- Este caso extiende CU-03.01 (9B), CU-03.02 (5B), CU-03.05 (8A) y CU-03.06 (7D).
+- CU-04.10 extiende este caso (5D).
+
+## CU-03.04. Cancelar una reserva
+
+| Campo | Contenido |
+|---|---|
+| Código | CU-03.04 |
+| Nombre | Cancelar una reserva |
+| Actor | Manager |
+| Nivel | Completo |
+| Requisitos | RF3.11 |
+| Restricciones | R6, R9, R18 |
+
+**Precondición.** La manager ingresó a la aplicación web. La reserva existe y no está
+cancelada.
+
+**Postcondición.** La reserva queda cancelada, con el motivo, quién la canceló y cuándo.
+No se borra ni se reactiva. Sale de los servicios que la cubrían. Su estado se deriva de
+la cancelación y deja de contar entre las reservas por cubrir. El registro de cambios
+guarda la cancelación (RF10.3).
+
+**Escenario principal.**
+
+1. La manager abre la reserva (CU-03.08) y pide cancelarla.
+2. El sistema muestra los servicios que la cubren y pide el motivo.
+3. La manager carga el motivo y confirma.
+4. El sistema registra la cancelación con el motivo, quién y cuándo, y saca la reserva de
+   los servicios que la cubrían.
+5. El sistema muestra la reserva cancelada.
+
+**Extensiones.**
+
+- **2A. La reserva es de ida y vuelta.**
+  1. El sistema pide qué se cancela: la reserva entera, solo la ida o solo la vuelta.
+  2. Si se cancela una parte, la otra sigue vigente.
+- **2B. Un servicio que cubre lo que se cancela ya arrancó.**
+  1. El sistema no cancela. Desde que el servicio arranca, solo se registran hechos.
+- **3A. La manager no carga el motivo.**
+  1. El sistema no cancela. El motivo es obligatorio.
+- **3B. La manager desiste.**
+  1. La reserva no cambia.
+- **4A. La reserva fue generada por una reserva recurrente.**
+  1. Se cancela solo esta reserva. Las de los otros días no cambian.
+  2. Para cancelar desde una fecha en adelante, la manager usa CU-03.06.
+- **4B. La reserva tiene cobros registrados.**
+  1. Los cobros se conservan tal como están (R9).
+- **4C. Un servicio queda sin reservas.**
+  1. El sistema cancela el servicio (CU-04.08).
+- **5A. Quedan servicios con otras reservas.**
+  1. La manager decide si modifica cada uno (CU-04.04) o lo cancela (CU-04.08).
+- **5B. Un servicio publicado cubría la reserva.**
+  1. El sistema muestra la cancelación como pendiente de publicar.
+  2. La manager elige seguir editando, publicarla o revertirla (CU-04.10). Publicar
+     actualiza solo los servicios afectados y notifica a sus choferes.
+
+**Relaciones.**
+
+- Este caso incluye CU-04.08 (4C).
+- CU-04.04 y CU-04.08 extienden este caso (5A).
+- CU-04.10 extiende este caso (5B).
+- CU-03.06 incluye este caso.
+
+## CU-03.05. Crear una reserva recurrente
+
+| Campo | Contenido |
+|---|---|
+| Código | CU-03.05 |
+| Nombre | Crear una reserva recurrente |
+| Actor | Manager |
+| Nivel | Completo |
+| Requisitos | RF3.12, RF3.8 |
+| Restricciones | R4, R5, R6, R10, R13 |
+
+**Precondición.** La manager ingresó a la aplicación web.
+
+**Postcondición.** El molde queda registrado, con una reserva generada por cada día del
+rango que cae en los días de la semana elegidos. Cada reserva conserva el vínculo con el
+molde y se edita sola. Ninguna tiene vehículo ni chofer, y aparecen entre las reservas no
+cubiertas de su día (RF4.2). El registro de cambios guarda quién creó el molde y cuándo
+(RF10.3).
+
+**Escenario principal.**
+
+1. La manager pide crear una reserva recurrente.
+2. El sistema muestra el formulario del molde.
+3. La manager carga los datos de la reserva como en CU-03.01, pasos 3 a 7, con la hora sin
+   fecha. El monto, si lo lleva, es el de cada reserva por día, con su moneda (R10).
+4. La manager carga el rango de fechas y los días de la semana.
+5. La manager guarda.
+6. El sistema valida los datos con las reglas de CU-03.01 y registra el molde.
+7. El sistema genera una reserva por cada día del rango que cae en uno de los días
+   elegidos.
+8. El sistema muestra las reservas generadas.
+
+**Extensiones.**
+
+- **3A. El sentido es ida y vuelta.**
+  1. La manager carga la hora de la ida y la de la vuelta. La vuelta es el mismo día que
+     la ida y posterior a ella.
+  2. Cada reserva generada lleva su ida y su vuelta (RF3.4).
+  3. Una vuelta en otro día es una reserva aparte.
+- **3B. El cliente, un lugar o el contacto no está en su catálogo.**
+  1. La manager lo da de alta sin salir del molde (CU-02.01, CU-02.02 o CU-02.04).
+  2. Sigue en el paso 3.
+- **6A. Falta un dato obligatorio o un dato no es válido.**
+  1. El sistema señala el dato y no guarda.
+  2. Vuelve al paso donde se carga ese dato.
+- **7A. Ningún día del rango cae en los días elegidos.**
+  1. El sistema lo señala y no genera reservas.
+  2. Vuelve al paso 4.
+- **8A. Las reservas cruzan a Chile.**
+  1. Ninguna tiene lista de pasajeros. El sistema muestra la advertencia de lista
+     incompleta en cada una (RF3.8). La advertencia nunca impide guardar ni publicar.
+  2. La manager carga la lista de cada reserva en el momento (CU-03.03) o más tarde.
+- **8B. Alguno de los días ya está publicado.**
+  1. Ningún servicio cubre las reservas generadas, así que la hoja de ruta no cambia.
+
+**Datos en la tablet.** Como en CU-03.01. Cada reserva baja a la tablet cuando la cubre un
+servicio publicado, y el monto lo ve solo el chofer que la cobra (R13).
+
+**Relaciones.**
+
+- CU-02.01, CU-02.02 y CU-02.04 extienden este caso (3B).
+- CU-03.03 extiende este caso (8A).
+
+## CU-03.06. Modificar o cancelar una reserva recurrente
+
+| Campo | Contenido |
+|---|---|
+| Código | CU-03.06 |
+| Nombre | Modificar o cancelar una reserva recurrente |
+| Actor | Manager |
+| Nivel | Completo |
+| Requisitos | RF3.13, RF3.8, RF4.19 |
+| Restricciones | R4, R5, R6, R9, R10, R13, R18 |
+
+**Precondición.** La manager ingresó a la aplicación web. El molde existe.
+
+**Postcondición.** El molde queda con los datos nuevos desde la fecha elegida. Las
+reservas generadas desde esa fecha quedan modificadas o canceladas, incluidas las que se
+habían modificado solas, salvo las que tienen un servicio ya arrancado. Las anteriores no
+cambian. Las reservas canceladas salen de sus servicios. Los servicios que dejaron de
+cubrirlas o de cumplir RF4.10 quedan en conflicto. El registro de cambios guarda quién
+cambió qué y cuándo (RF10.3).
+
+**Escenario principal.**
+
+1. La manager abre el molde, o una reserva generada por él, y pide modificarlo.
+2. El sistema pide la fecha desde la que rige el cambio.
+3. La manager elige la fecha.
+4. El sistema muestra las reservas generadas desde esa fecha y los servicios que las
+   cubren.
+5. La manager cambia los datos del molde, los de CU-03.05, pasos 3 y 4, con sus reglas.
+6. La manager guarda.
+7. El sistema valida los datos y aplica el cambio a cada reserva generada desde esa fecha,
+   con las reglas de CU-03.02.
+8. El sistema muestra las reservas afectadas.
+
+**Extensiones.**
+
+- **3A. La fecha es pasada.**
+  1. El sistema no la acepta.
+  2. Vuelve al paso 3.
+- **5A. La manager cancela el molde desde la fecha.**
+  1. La manager carga el motivo y confirma.
+  2. El sistema cancela cada reserva generada desde esa fecha con las reglas de CU-03.04.
+     Cada reserva cancelada sale de sus servicios.
+  3. Una reserva con un servicio ya arrancado sigue como en 7E.
+  4. El molde no genera más reservas.
+- **5B. Cambia el rango de fechas o los días de la semana.**
+  1. El sistema genera las reservas de los días que entran.
+  2. La manager carga el motivo, y el sistema cancela las reservas de los días que salen
+     con las reglas de CU-03.04. Cada reserva cancelada sale de sus servicios.
+- **7A. Falta un dato obligatorio o un dato no es válido.**
+  1. El sistema señala el dato y no guarda.
+  2. Vuelve al paso 5.
+- **7B. Una reserva desde la fecha se había modificado sola (CU-03.02).**
+  1. El cambio del molde pisa solo los datos que cambian en el molde.
+  2. Lo demás que se cambió a mano en esa reserva se conserva.
+- **7C. Un servicio deja de cubrir una reserva o de cumplir RF4.10.**
+  1. El sistema marca el servicio en conflicto (RF4.19), como en CU-03.02, 6A.
+  2. Si cambió el sentido, vale CU-03.02, 6C. Si cambió el monto, la moneda o quién cobra
+     en una reserva repartida, vale CU-03.02, 6D.
+  3. La manager lo resuelve cuando quiera, con CU-04.04, CU-04.05, CU-04.06 o CU-04.07.
+- **7D. Después del cambio, las reservas cruzan a Chile sin la lista completa.**
+  1. El sistema guarda el cambio y muestra la advertencia de lista incompleta en cada una
+     (RF3.8). La advertencia nunca impide guardar ni publicar.
+  2. La manager carga la lista de cada reserva en el momento (CU-03.03) o más tarde.
+- **7E. Un servicio que cubre una de las reservas ya arrancó.**
+  1. Pasa cuando la fecha elegida es hoy.
+  2. El sistema aplica el cambio a las demás reservas. Esa queda como está, como en
+     CU-03.02, 5C.
+  3. El límite vale por servicio. Si solo arrancó el servicio de la ida, el cambio se
+     aplica a la vuelta.
+- **8A. Un servicio publicado cubre alguna de las reservas.**
+  1. El sistema muestra los cambios como pendientes de publicar.
+  2. La manager elige seguir editando, publicarlos o revertirlos (CU-04.10).
+
+**Datos en la tablet.** Como en CU-03.02.
+
+**Relaciones.**
+
+- Este caso incluye CU-03.02 (7) y CU-03.04 (5A y 5B).
+- CU-03.03 extiende este caso (7D).
+- CU-04.04, CU-04.05, CU-04.06 y CU-04.07 extienden este caso (7C).
+- CU-04.10 extiende este caso (8A).
+
+## CU-03.07. Copiar una reserva
+
+| Campo | Contenido |
+|---|---|
+| Código | CU-03.07 |
+| Nombre | Copiar una reserva |
+| Actor | Manager |
+| Nivel | Completo |
+| Requisitos | RF3.16 |
+| Restricciones | R4, R5, R6, R10, R13 |
+
+**Precondición.** La manager ingresó a la aplicación web. La reserva original existe,
+cancelada o no.
+
+**Postcondición.** Queda registrada una reserva nueva, sin vínculo con la original ni con
+un molde, con las mismas condiciones que deja CU-03.01. Lleva la lista de pasajeros de la
+original y no lleva cobros. La original no cambia.
+
+**Escenario principal.**
+
+1. La manager abre la reserva (CU-03.08) y pide copiarla.
+2. El sistema abre el formulario de una reserva nueva con todos los datos de la original,
+   incluida la lista de pasajeros, salvo la fecha y los cobros.
+3. La manager carga la fecha y cambia lo que haga falta, como en CU-03.01, pasos 3 a 7,
+   con sus extensiones.
+4. Sigue CU-03.01 desde el paso 8.
+
+**Extensiones.**
+
+- **2A. La original fue generada por una reserva recurrente.**
+  1. La copia no queda vinculada al molde.
+- **2B. La original está cancelada.**
+  1. La copia no lleva la cancelación.
+- **3A. La manager desiste.**
+  1. El sistema no crea nada.
+
+**Datos en la tablet.** Como en CU-03.01 y CU-03.03.
+
+**Relaciones.**
+
+- Este caso incluye CU-03.01.
+
+## CU-03.08. Consultar las reservas
+
+| Campo | Contenido |
+|---|---|
+| Código | CU-03.08 |
+| Nombre | Consultar las reservas |
+| Actor | Manager, Dirección |
+| Nivel | Completo |
+| Requisitos | RF3.14, RF3.15 |
+| Restricciones | R5, R10 |
+
+**Precondición.** El usuario ingresó a la aplicación web (CU-01.01).
+
+**Postcondición.** Nada cambia.
+
+**Escenario principal.**
+
+1. El usuario pide la lista de reservas.
+2. El sistema muestra las reservas con su fecha y hora, cliente, tipo de traslado,
+   cantidad de pasajeros y estado de la reserva (RF3.15).
+3. El usuario busca por texto o filtra por fecha, cliente, tipo de traslado, estado,
+   vehículo, chofer, origen y destino. El vehículo y el chofer son los de los servicios
+   que cubren la reserva.
+4. El sistema muestra las reservas que coinciden.
+5. El usuario abre una.
+6. El sistema muestra el detalle: sus datos, quién cobra y el monto con su moneda, la
+   lista de pasajeros con sus advertencias y los servicios que la cubren, con el estado de
+   cada uno.
+
+**Extensiones.**
+
+- **4A. Ninguna reserva coincide.**
+  1. El sistema lo informa.
+- **6A. La reserva está cancelada.**
+  1. El detalle muestra el motivo, quién la canceló y cuándo.
+- **6B. La reserva fue generada por una reserva recurrente.**
+  1. El detalle muestra el vínculo con el molde.
+- **6C. El usuario es la manager.**
+  1. Desde el detalle puede modificar la reserva (CU-03.02), cargar la lista de pasajeros
+     (CU-03.03), cancelarla (CU-03.04), copiarla (CU-03.07) o cambiar el molde
+     (CU-03.06), cada uno con su precondición.
+  2. Si la reserva está cancelada, solo puede copiarla o cambiar el molde.
+- **6D. El usuario es Dirección.**
+  1. Ve lo mismo que la manager, sin ninguna acción que cambie la reserva. Dirección
+     consulta y no modifica (`03-descripcion-general.md`, rol Dirección).
+
+**Datos visibles.** En la web, la manager y Dirección ven el monto y los datos de
+pasajeros y contactos. R13 rige en la tablet.
+
+**Relaciones.**
+
+- CU-03.02, CU-03.03, CU-03.04, CU-03.06 y CU-03.07 extienden este caso (6C).
+
+## Preguntas abiertas
+
+- **Advertencia al publicar.** Si la advertencia de la lista de pasajeros reaparece al
+  publicar. Se resuelve en el módulo 4.
+- **Conflicto y publicación.** Si un servicio en conflicto bloquea solo ese servicio o
+  toda la publicación del día. Se resuelve en el módulo 4.

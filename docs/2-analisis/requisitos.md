@@ -78,6 +78,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF3.14 | Buscar y filtrar reservas. | Manager, Dirección | Alta | |
 | RF3.15 | Ver el estado de cada reserva. | Manager, Dirección | Alta | |
 | RF3.16 | Copiar una reserva como base de una nueva. | Manager | Baja | |
+| RF3.17 | Importar la lista de pasajeros de una reserva desde una planilla. | Manager | Media | R4 |
 
 ## Módulo 4. Despacho
 
@@ -88,11 +89,11 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.3 | Ver qué vehículos y choferes están libres en un horario. | Manager, Dirección | Alta | |
 | RF4.4 | *Descartado.* Lo cubre RF8.2. | | | |
 | RF4.5 | Armar un servicio con una o varias reservas, con su hora estimada de inicio y de fin. | Manager | Alta | |
-| RF4.6 | Repartir una reserva entre varios servicios, con la cantidad de pasajeros de cada uno. | Manager | Alta | |
+| RF4.6 | Repartir una reserva entre varios servicios, con la cantidad de pasajeros de cada uno y, si cobra el chofer, cuánto cobra en cada servicio. | Manager | Alta |  |
 | RF4.7 | Ordenar las paradas de un servicio. | Manager | Alta | |
 | RF4.8 | Asignar un vehículo y un chofer a un servicio, y cambiarlos. | Manager | Alta | R6 |
 | RF4.9 | Tercerizar un servicio a un proveedor. | Manager | Alta | |
-| RF4.10 | Impedir que un servicio supere la capacidad del vehículo, se superponga con otro del mismo vehículo o chofer, o use un vehículo no disponible. | Sistema | Alta | |
+| RF4.10 | Impedir que un servicio supere la capacidad del vehículo, se superponga con otro del mismo vehículo o chofer, use un vehículo no disponible o junte una reserva grupal con otras. | Sistema | Alta |  |
 | RF4.11 | Publicar el día. | Manager | Alta | |
 | RF4.12 | Ver los cambios de reservas y servicios hechos después de publicar, y publicarlos o revertirlos. | Manager | Alta | |
 | RF4.13 | Ver qué versión de la hoja de ruta recibió cada tablet y si el chofer confirmó que la vio. | Manager, Dirección | Alta | R1, R18 |
