@@ -14,12 +14,11 @@ términos de uso y el registro de la ubicación del vehículo durante el turno. 
 nadie cerró se cierra solo a una hora configurable o cuando otro chofer toma turno en esa
 tablet.
 
-**2. Catálogos.**
-Clientes (con datos fiscales), lugares (con su país y su ubicación en el mapa), proveedores
-(vinculados al cliente de la misma empresa cuando lo hay), contactos y vehículos (con su
-categoría y capacidad), con la indisponibilidad temporal de un vehículo. Son datos que se
-cargan una vez y se buscan al armar la operación; la manager puede dar de alta uno nuevo
-en el momento si no existe.
+**2. Catálogos.** Clientes (con datos fiscales), lugares (con su país y su ubicación en el
+mapa), proveedores (vinculados al cliente de la misma empresa cuando lo hay), contactos y
+vehículos (con su categoría y capacidad), con la indisponibilidad temporal de un vehículo.
+Son datos que se cargan una vez y se buscan al armar la operación; la manager puede dar de
+alta uno nuevo en el momento si no existe.
 
 **3. Reservas.**
 Alta, edición y copia de reservas con su tipo de traslado, modalidad, sentido, cantidad de
@@ -57,27 +56,32 @@ kilómetros recorridos y avisos a la manager.
 Estado de cobro de cada reserva, cobros registrados por el chofer o por la oficina y lo
 pendiente de cada reserva. Montos siempre con su moneda original. Un cobro en otra moneda
 guarda cuánto cubre en la moneda de la reserva, según la cotización vigente a la hora del
-cobro, y la manager puede corregirlo.
+cobro, y la manager puede corregirlo. Cotizaciones diarias del Banco Central, que la
+manager puede sobrescribir para el día o dejar de cargar en forma automática. Si no se
+pueden obtener, se sigue con la última y la manager recibe un aviso.
 
 **8. Flota y personal.**
-Kilómetros y horas de uso por vehículo. Horas trabajadas, kilómetros y vehículos usados por
-chofer, como información y como base para repartir los traslados.
+Kilómetros y horas de uso por vehículo, con registro del odómetro. Horas trabajadas,
+calculadas a partir de los turnos, kilómetros y vehículos usados por chofer, como
+información y como base para repartir los traslados.
 
-**9. Reportes y estadísticas.**
-Exportación de la hoja de ruta a PDF y Excel. Estadísticas de la operación por período:
-servicios y pasajeros por tipo de traslado y por cliente, ocupación de la flota,
-tercerizaciones, cobros registrados y pendientes.
+**9. Reportes y estadísticas.** Exportación de la hoja de ruta a PDF y Excel. Agendas para
+compartir con los choferes: la del día de toda la empresa y la de cada chofer. Exportación
+de los servicios tercerizados para los proveedores y de la lista de pasajeros para la
+frontera. Estadísticas de la operación por período: reservas y pasajeros por tipo de
+traslado y por cliente, ocupación de la flota, tercerizaciones, cobros registrados y
+pendientes.
 
 **10. Transversales y configuración.**
 *Avisos:* cuando el sistema detecta algo que la manager debe atender (un vehículo que no
 llegó a una parada a horario, un vehículo detenido demasiado tiempo, un chofer que tomó
-turno en otro vehículo, un servicio que sigue en curso al terminar la jornada), se lo
-muestra en la pantalla del despacho y como notificación push
-en su celular, para que se entere aunque no esté frente a la computadora. Al dueño no le
-llegan notificaciones; puede ver los avisos al entrar al sistema.
-*Además:* registro de auditoría de quién cambió qué, cotizaciones diarias del Banco
-Central (que la manager puede sobrescribir para el día), parámetros configurables sin
-tocar el código (por ejemplo, frecuencia del GPS o tiempo de detención que dispara un
+turno en otro vehículo, un servicio que sigue en curso al terminar la jornada, una
+cotización que no se pudo obtener), se lo muestra en la pantalla del despacho y como
+notificación push en su celular, para que se entere aunque no esté frente a la
+computadora. Al dueño no le llegan notificaciones; puede ver los avisos al entrar al
+sistema. El administrador recibe un aviso cuando falla una tarea automática.
+*Además:* registro de cambios con quién cambió qué, parámetros configurables sin tocar el
+código (por ejemplo, frecuencia del GPS o tiempo de detención que dispara un
 aviso) y copias de seguridad.
 
 ## Expansiones futuras
@@ -122,16 +126,16 @@ servicios de toda la empresa del día y, una vez publicado, los del día siguien
 suyos ve el detalle y de los ajenos, un resumen. Solo ve montos de dinero cuando le toca
 cobrar a él. Son seis.
 
-**Dirección.**
-El dueño de la empresa. Ve toda la operación (despacho, mapa de la flota, recorridos,
-cobros y estadísticas) pero no crea, asigna, publica ni modifica nada. Esas acciones son
-solo de la manager. La única excepción es restablecer el PIN de un chofer. Usa la aplicación web desde la computadora o
-el celular, con menor frecuencia y para seguimiento y control.
+**Dirección.** El dueño de la empresa. Ve toda la operación (despacho, mapa de la flota,
+recorridos, cobros y estadísticas) pero no crea, asigna, publica ni modifica nada. Esas
+acciones son solo de la manager. La única excepción es restablecer el PIN de un chofer.
+Usa la aplicación web desde la computadora o el celular, con menor frecuencia y para
+seguimiento y control.
 
 **Administrador.**
 Perfil técnico, a cargo del desarrollador. Gestiona usuarios y roles, registra y revoca
-tablets, configura los parámetros del sistema y atiende el mantenimiento. Tiene todos los
-permisos de la manager.
+tablets, configura los parámetros del sistema y atiende el mantenimiento. No tiene tareas
+rutinarias: repara, mejora, diagnostica y asiste. Tiene todos los permisos de la manager.
 
 ### Actores externos (sin acceso al sistema)
 

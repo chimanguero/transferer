@@ -2,8 +2,9 @@
 
 El plan lleva a Transferer de cero a producción en siete fases, con la misma lógica que
 Huella Urbana. Primero van los cimientos, después la documentación como fuente de verdad,
-después la base técnica y recién entonces los casos de uso, en entregas. Suma dos cosas que
-Huella no tenía, la infraestructura con red privada y una prueba temprana de la tablet.
+después la base técnica y recién entonces los casos de uso, en entregas. Suma dos cosas
+que Huella no tenía, la infraestructura con red privada y una prueba temprana de la
+tablet.
 
 La guía detallada de cada paso se escribe al llegar a cada fase.
 
@@ -14,15 +15,15 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 - **0.2 Crear el repo `transferer`.** Público, licencia AGPL-3.0, README, `.gitignore`,
   estructura de `docs/` y la rama `main` protegida.
 - **0.3 Escribir y volcar la documentación.** La especificación; `metodologia.md`
-  (adaptada de Huella a una persona, con la prueba en tablet real como parte de "terminado");
-  las guías de revisión adaptadas a Transferer.
+  (adaptada de Huella a una persona, con la prueba en tablet real como parte de
+  "terminado"); las guías de revisión adaptadas a Transferer.
 - **0.4 Contratar el VPS.** Consola web de emergencia, 2 GB de RAM como mínimo, snapshots,
   IPv4, centro de datos cercano; Debian.
 - **0.5 Dominio y DNS.** `byjulito.alope.ar` en Cloudflare, sin proxy.
 - **0.6 Endurecer el servidor.** Usuario propio, SSH solo con claves, parches automáticos,
   firewall con reversión automática, consola de emergencia probada; `infra/` en el repo.
-- **0.7 Red privada.** WireGuard nativo; SSH solo dentro de la VPN; desde internet, solo el
-  túnel y el HTTPS de la webapp.
+- **0.7 Red privada.** WireGuard nativo; SSH solo dentro de la VPN; desde internet, solo
+  el túnel y el HTTPS de la webapp.
 - **0.8 Preparar las copias.** restic y rclone hacia el Drive de la empresa, con ensayo de
   restauración. El acceso al Drive usa un cliente de Google propio (ADR 0001). El respaldo
   real de la base va en 2.5.
@@ -45,8 +46,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 ## Fase 2 - Base técnica común
 
 - **2.1 Esqueleto del proyecto.** Django con configuración `base`/`dev`/`prod`, zona
-  horaria `America/Argentina/Ushuaia`, apps con sus capas e `import-linter`, Docker Compose
-  con PostGIS y GDAL en la imagen.
+  horaria `America/Argentina/Ushuaia`, apps con sus capas e `import-linter`, Docker
+  Compose con PostGIS y GDAL en la imagen.
 - **2.2 Calidad automática.** ruff, djLint, pre-commit, pytest e integración continua en
   GitHub Actions con PostGIS y cobertura. La rama `main` pasa a exigir las pruebas en
   verde; desde ahí, cada cambio entra por una rama y un pull request.
@@ -62,8 +63,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 Arranca al terminar la Fase 0 y corre en paralelo con la Fase 1.
 
 - **3.1 Comprar una tablet** con chip, soporte y cargador de 12 V; VPN siempre activa.
-- **3.2 Prototipo mínimo.** GPS cada 30 s, guardado local y subida al servidor; probado como
-  webapp instalada y empaquetado con Capacitor.
+- **3.2 Prototipo mínimo.** GPS cada 30 s, guardado local y subida al servidor; probado
+  como webapp instalada y empaquetado con Capacitor.
 - **3.3 Prueba de campo.** Un turno completo a Tolhuin para medir huecos y precisión del
   GPS con la pantalla apagada, la detección de llegadas a las paradas, el mapa sin
   conexión, apagados y reinicios, lectura al sol y frío.
@@ -77,13 +78,14 @@ Cada caso de uso atraviesa modelo, lógica, interfaz y pruebas. Al cerrar cada e
 contrasta con la documentación y se registra en `docs/4-planificacion/iteraciones.md`.
 
 - **4.1 Entrega 1 - Oficina.** Cuentas y roles con verificación en dos pasos; seguridad
-  básica; auditoría y parámetros; catálogos y reservas; despacho y publicación; exportación
-  de la planilla.
-- **4.2 Entrega 2 - App del chofer.** Turno con PIN y conformidad de rastreo; hoja de ruta,
-  hechos (incluidos los cobros, con la equivalencia calculada en el servidor) y sincronización sin conexión;
-  horas reales por chofer.
+  básica; auditoría y parámetros; catálogos y reservas; despacho y publicación;
+  exportación de la planilla.
+- **4.2 Entrega 2 - App del chofer.** Turno con PIN y conformidad de rastreo; hoja de
+  ruta, hechos (incluidos los cobros, con la equivalencia calculada en el servidor) y
+  sincronización sin conexión; horas reales por chofer.
 - **4.3 Entrega 3 - Seguimiento.** Posiciones, detección de llegadas, mapa en vivo,
-  recorridos y kilómetros; mapa del servicio en curso en la tablet; avisos y Web Push; simplificación nocturna de recorridos de más de 12 meses.
+  recorridos y kilómetros; mapa del servicio en curso en la tablet; avisos y Web Push;
+  simplificación nocturna de recorridos de más de 12 meses.
 - **4.4 Entrega 4 - Control.** Horas y kilómetros por chofer; estadísticas y vistas de
   control para Dirección.
 
@@ -91,10 +93,10 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
 
 - **5.1 Instalar las tablets** en los 6 vehículos, más la de repuesto.
 - **5.2 Cargar los datos reales.**
-- **5.3 Capacitar y dar de alta los equipos.** Webapp y llave de acceso de manager y dueño;
-  notificaciones en el celular de la manager; capacitación y explicación del GPS a los
-  choferes;
-  procedimiento para un cambio de teléfono.
+- **5.3 Capacitar y dar de alta los equipos.** Webapp y llave de acceso de manager y
+  dueño; notificaciones en el celular de la manager (en iPhone, con la webapp instalada en
+  la pantalla de inicio); capacitación y explicación del GPS a los choferes; procedimiento
+  para un cambio de teléfono.
 - **5.4 Marcha en paralelo** con la planilla.
 - **5.5 Salida a producción**, con una nueva prueba de restauración antes.
 
@@ -104,8 +106,8 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
 - **6.2 Mantenimiento.** Actualizaciones, soporte e incidencias.
 - **6.3 Portfolio.** Demo pública con datos inventados, separada del servidor del cliente;
   README con capturas.
-- **6.4 Especificación genérica.** Reescribir la especificación sin los datos de la primera
-  instalación.
+- **6.4 Especificación genérica.** Reescribir la especificación sin los datos de la
+  primera instalación.
 
 ## Observaciones
 

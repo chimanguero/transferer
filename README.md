@@ -1,12 +1,12 @@
 # Transferer
 
-Sistema de gestión operativa para empresas chicas de traslados de pasajeros: agenda de
-despacho para la oficina, aplicación para el chofer que funciona sin conexión y
+Sistema de gestión operativa para empresas chicas de traslados de pasajeros: despacho para
+la oficina, aplicación para el chofer que funciona sin conexión y
 seguimiento GPS de la flota en tiempo real.
 
-Nació para una empresa de traslados turísticos de Ushuaia (Tierra del Fuego, Argentina) que
-opera hacia Tolhuin, Río Grande y Punta Arenas (Chile), donde gran parte de las rutas no
-tiene señal de celular.
+Nació para una empresa de traslados turísticos de Ushuaia (Tierra del Fuego, Argentina)
+que opera hacia Tolhuin, Río Grande y Punta Arenas (Chile), donde gran parte de las rutas
+no tiene señal de celular.
 
 > **Estado:** en diseño. La especificación está escrita; el análisis, el diseño y el código
 > vienen a continuación. El avance se registra en [`docs/`](docs/).
@@ -15,10 +15,10 @@ tiene señal de celular.
 
 - **Planificar:** calendario de reservas y servicios con la disponibilidad real de
   vehículos y choferes.
-- **Comunicar:** cada publicación del día genera una versión numerada de la hoja de ruta que
-  llega a la tablet de cada vehículo.
-- **Registrar lo que pasa en la calle:** el chofer marca los hechos del viaje con un toque,
-  aunque no haya señal; se sincroniza solo cuando vuelve la conexión.
+- **Comunicar:** cada publicación del día genera una versión numerada de la hoja de ruta
+  que llega a la tablet de cada vehículo.
+- **Registrar lo que pasa en la calle:** el chofer marca los hechos del viaje con un
+  toque, aunque no haya señal; se sincroniza solo cuando vuelve la conexión.
 - **Seguir a la flota:** mapa en vivo, recorridos, kilómetros y avisos a la manager.
 - **Ordenar la plata:** cobros en ARS, CLP y USD, lo pendiente de cada reserva y
   estadísticas.

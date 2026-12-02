@@ -2,7 +2,7 @@
 
 Requisitos funcionales por módulo y requisitos no funcionales de Transferer.
 
-Estado: borrador. Módulos 1 a 6.
+Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 
 ## Convenciones
 
@@ -86,7 +86,7 @@ Estado: borrador. Módulos 1 a 6.
 | RF4.1 | Ver las reservas y los servicios por día, semana y mes. | Manager, Dirección | Alta | |
 | RF4.2 | Ver las reservas de un día que no están cubiertas, o están cubiertas en parte, por servicios. | Manager, Dirección | Alta |  |
 | RF4.3 | Ver qué vehículos y choferes están libres en un horario. | Manager, Dirección | Alta | |
-| RF4.4 | Ver las horas trabajadas y los servicios hechos por cada chofer en un período. | Manager, Dirección | Media | |
+| RF4.4 | *Descartado.* Lo cubre RF8.2. | | | |
 | RF4.5 | Armar un servicio con una o varias reservas, con su hora estimada de inicio y de fin. | Manager | Alta | |
 | RF4.6 | Repartir una reserva entre varios servicios, con la cantidad de pasajeros de cada uno. | Manager | Alta | |
 | RF4.7 | Ordenar las paradas de un servicio. | Manager | Alta | |
@@ -95,7 +95,7 @@ Estado: borrador. Módulos 1 a 6.
 | RF4.10 | Impedir que un servicio supere la capacidad del vehículo, se superponga con otro del mismo vehículo o chofer, o use un vehículo no disponible. | Sistema | Alta | |
 | RF4.11 | Publicar el día. | Manager | Alta | |
 | RF4.12 | Ver los cambios de reservas y servicios hechos después de publicar, y publicarlos o revertirlos. | Manager | Alta | |
-| RF4.13 | Ver qué versión de la hoja de ruta recibió cada tablet y si el chofer confirmó que la vio. | Manager, Dirección | Alta | R18 |
+| RF4.13 | Ver qué versión de la hoja de ruta recibió cada tablet y si el chofer confirmó que la vio. | Manager, Dirección | Alta | R1, R18 |
 | RF4.14 | Cancelar un servicio. | Manager | Alta | |
 | RF4.15 | Ver el estado de cada servicio. | Manager, Dirección | Alta | |
 | RF4.16 | Ver los hechos registrados en cada servicio, con quién los registró y cuándo. | Manager, Dirección | Alta | R9 |
@@ -129,6 +129,7 @@ Estado: borrador. Módulos 1 a 6.
 | RF5.22 | Guardar en la tablet los servicios del día en curso y, una vez publicado, del siguiente, y mostrar al chofer solo lo que puede ver. | Sistema | Alta | R13 |
 | RF5.23 | Borrar de la tablet los datos de pasajeros y contactos de los días terminados, una vez enviados sus hechos. | Sistema | Alta | R13 |
 | RF5.24 | Abrir la aplicación sola al encender la tablet. | Sistema | Alta | R3 |
+| RF5.25 | Conservar en la tablet los hechos y posiciones enviados hasta que el servidor confirma una copia nocturna posterior. | Sistema | Alta | R1, R20 |
 
 ## Módulo 6. Seguimiento de la flota
 
@@ -142,3 +143,77 @@ Estado: borrador. Módulos 1 a 6.
 | RF6.6 | Dar un aviso a la manager cuando un vehículo no llegó a una parada a horario. | Sistema | Alta | R8, R16 |
 | RF6.7 | Dar un aviso a la manager cuando un vehículo en servicio está detenido fuera de una parada más de un tiempo configurable. | Sistema | Media | R8, R16 |
 | RF6.8 | Reducir el recorrido guardado de más de 12 meses a lo que fija R7. | Sistema | Alta | R7 |
+
+## Módulo 7. Cobros
+
+| Código | Requisito | Usuarios | Prioridad | Origen |
+|---|---|---|---|---|
+| RF7.1 | Ver el estado de cobro de cada reserva y lo que falta cobrar, en la moneda de la reserva. | Manager, Dirección | Alta | R10 |
+| RF7.2 | Registrar un cobro de la oficina, total o parcial, con lo recibido, su moneda y el medio de pago. | Manager | Alta | R10, R11 |
+| RF7.3 | Calcular cuánto cubre un cobro en otra moneda, con la cotización vigente a la hora del cobro. | Sistema | Alta | R10 |
+| RF7.4 | Guardar cada mañana la cotización oficial del BCRA de las monedas de la operación. | Sistema | Alta | |
+| RF7.5 | Si no se pudo obtener la cotización del día, seguir con la última guardada y dar un aviso a la manager. | Sistema | Media | |
+| RF7.6 | Sobrescribir la cotización del día, y desactivar la carga automática de la cotización. | Manager | Alta |  |
+| RF7.7 | Corregir la cotización o el monto de un cobro con un registro nuevo vinculado al original y, opcionalmente, usar esa cotización como la del día. | Manager | Alta | R9 |
+| RF7.8 | Ver las reservas con cobro pendiente y los cobros no realizados, con su motivo. | Manager, Dirección | Alta | |
+| RF7.9 | Ver los cobros de un período, por quién cobró, moneda y medio de pago. | Manager, Dirección | Alta | R10 |
+
+## Módulo 8. Flota y personal
+
+| Código | Requisito | Usuarios | Prioridad | Origen |
+|---|---|---|---|---|
+| RF8.1 | Calcular las horas trabajadas de cada chofer a partir de sus turnos. | Sistema | Alta |  |
+| RF8.2 | Ver las horas trabajadas, los kilómetros, los servicios y los vehículos usados por cada chofer en un período. | Manager, Dirección | Alta | |
+| RF8.3 | Ver los kilómetros y las horas de uso de cada vehículo en un período. | Manager, Dirección | Alta | |
+| RF8.4 | Registrar los kilómetros del odómetro de un vehículo. | Manager | Baja |  |
+
+## Módulo 9. Reportes y estadísticas
+
+| Código | Requisito | Usuarios | Prioridad | Origen |
+|---|---|---|---|---|
+| RF9.1 | Exportar la hoja de ruta de un día a PDF y Excel, con su número de versión. | Manager, Dirección | Alta | R12 |
+| RF9.2 | Exportar la agenda de un día de toda la empresa para compartir con los choferes. | Manager | Alta | R12, R13 |
+| RF9.3 | Exportar la agenda de un chofer para un día. | Manager | Alta | R12, R13 |
+| RF9.4 | Exportar los datos de los servicios tercerizados a un proveedor, sin el valor de las reservas. | Manager | Alta | R14 |
+| RF9.5 | Exportar la lista de pasajeros de un servicio con alguna reserva que cruza a Chile, para la frontera. | Manager | Media | R4 |
+| RF9.6 | Ver las reservas y los pasajeros de un período, por tipo de traslado y por cliente. | Manager, Dirección | Alta |  |
+| RF9.7 | Ver la ocupación de la flota en un período. | Manager, Dirección | Media | |
+| RF9.8 | Ver los servicios tercerizados de un período, por proveedor. | Manager, Dirección | Media | |
+| RF9.9 | Ver los cobros registrados y pendientes de un período, por moneda. | Manager, Dirección | Alta | R10 |
+| RF9.10 | Exportar a PDF y Excel cualquier listado o estadística. | Manager, Dirección | Media |  |
+
+## Módulo 10. Transversales y configuración
+
+| Código | Requisito | Usuarios | Prioridad | Origen |
+|---|---|---|---|---|
+| RF10.1 | Mostrar los avisos para la manager en el despacho a medida que se generan. | Manager, Dirección | Alta |  |
+| RF10.2 | Enviar cada aviso para la manager como notificación a su celular, sin montos ni datos de pasajeros. | Sistema | Alta |  |
+| RF10.3 | Registrar quién cambió qué y cuándo en reservas, servicios, catálogos, usuarios, tablets, cotizaciones y parámetros. | Sistema | Alta |  |
+| RF10.4 | Ver el registro de cambios. | Manager, Dirección | Media | |
+| RF10.5 | Configurar los parámetros del sistema sin tocar el código. | Administrador | Alta | |
+| RF10.6 | Hacer cada noche una copia de la base de datos fuera del servidor. | Sistema | Alta | R20 |
+| RF10.7 | Avisar al administrador cuando falla una tarea automática. | Sistema | Alta | R19, R20 |
+
+## Requisitos no funcionales
+
+| Código | Requisito | Origen |
+|---|---|---|
+| RNF1 | **Sin conexión.** La tablet trabaja un día completo sin señal. Lo registrado se guarda al momento y sobrevive a un apagado sin aviso. | R1, R3 |
+| RNF2 | **Sincronización.** Con señal, un hecho llega al servidor en menos de un minuto. Reenviar un hecho o una posición no los duplica. | R1 |
+| RNF3 | **Doble hora.** Cada hecho y cada posición guardan la hora de la tablet y la hora de llegada al servidor. Los reportes usan la primera. La vista de hechos muestra las dos. | R1 |
+| RNF4 | **Consumo de datos.** La tablet consume lo mínimo posible y menos de 1 GB por mes en la operación normal. Envía solo lo nuevo, y lo grande (el mapa y las actualizaciones de Android) baja por Wi-Fi. | R2 |
+| RNF5 | **Respuesta.** Las pantallas del despacho responden en menos de un segundo con un día de 60 reservas. La tablet abre la hoja de ruta en menos de dos segundos. | R21 |
+| RNF6 | **Escala.** El sistema funciona sin cambios con el doble de vehículos, choferes y reservas por día. | R21 |
+| RNF7 | **Disponibilidad.** Una caída del servidor no detiene a las tablets, que siguen trabajando sin conexión. | R1 |
+| RNF8 | **Copias.** La copia es nocturna. Ante una pérdida del servidor se pierde como máximo lo cargado ese día en la oficina. Lo de las tablets se vuelve a enviar. La restauración se prueba antes de la puesta en marcha y después de cada cambio en las copias. | R20 |
+| RNF9 | **Ingreso.** Después de varios intentos fallidos, el ingreso de ese usuario a la web se bloquea unos minutos. Las direcciones atacantes también se bloquean por un tiempo. Ningún bloqueo es permanente. | R23 |
+| RNF10 | **Seguridad.** Las actualizaciones de seguridad se aplican dentro de la semana, de forma automática donde se pueda. | R19, R23, R25 |
+| RNF11 | **Privacidad.** Los datos personales se tratan según la Ley 25.326. Se guarda lo mínimo y se conserva lo que fijan R7 y R13. | R7, R13 |
+| RNF12 | **Tablet.** Los controles se usan con guantes y se leen al sol a un brazo de distancia. Cada hecho se registra con un toque. | R22 |
+| RNF13 | **Despacho.** Las tareas frecuentes de la manager se resuelven en pocos pasos, y el estado del día se entiende de un vistazo. | |
+| RNF14 | **Actualizaciones de la tablet.** La aplicación se actualiza sola por datos, sin intervención del chofer y sin perder lo que falta enviar. | R2, R3 |
+| RNF15 | **Plataformas.** La aplicación web funciona en las versiones actuales de Chrome, Edge, Firefox y Safari (macOS, y iOS 16.4 o posterior), en computadora y celular. La de la tablet, en las tablets Android de R2. | R2 |
+| RNF16 | **Idioma y hora.** La interfaz está en español rioplatense, con el vocabulario de la operación. Los horarios se muestran en la zona de la operación. | R5 |
+| RNF17 | **Sin tareas rutinarias.** El administrador solo interviene ante una falla, una mejora o un pedido de asistencia. | R19 |
+| RNF18 | **Mantenimiento.** Las reglas del negocio tienen pruebas automáticas, que deben pasar antes de cada cambio en la rama principal. La configuración del servidor se versiona sin secretos. | R19, R26 |
+| RNF19 | **Código y datos.** El código se publica con licencia AGPL-3.0. El repositorio nunca contiene datos reales ni secretos. | R24 |

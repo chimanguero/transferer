@@ -13,12 +13,12 @@ sincroniza en segundo plano. Esta es la condición que da origen al sistema, as�
 desde la primera versión.
 
 **R2. Tablets Android de la empresa.** La aplicación del chofer corre en tablets Android
-con chip de datos (LTE con banda 28, la de mayor alcance en las rutas de la zona), fijas en
-el vehículo y alimentadas por él. No se da soporte a iOS ni a celulares personales de los
-choferes. La instalación no pasa por tiendas, la hace el administrador. Las tablets usan
-solo datos móviles. Lo chico y crítico (la aplicación, el WebView, Chrome y los parches de
-seguridad) se actualiza por datos. Lo grande (las actualizaciones de Android y el mapa de la
-zona) se actualiza con Wi-Fi.
+con chip de datos (LTE con banda 28, la de mayor alcance en las rutas de la zona), fijas
+en el vehículo y alimentadas por él. La aplicación del chofer no tiene soporte en iOS ni
+en celulares personales de los choferes. La instalación no pasa por tiendas, la hace el
+administrador. Las tablets usan solo datos móviles. Lo chico y crítico (la aplicación, el
+WebView, Chrome y los parches de seguridad) se actualiza por datos. Lo grande (las
+actualizaciones de Android y el mapa de la zona) se actualiza con Wi-Fi.
 
 **R3. Alimentación y temperatura.** La tablet queda fija en el vehículo, se carga con el
 vehículo en contacto y pasa la noche con su propia batería. En invierno puede no cargar
@@ -27,9 +27,9 @@ la aplicación guarda todo en la tablet al momento de registrarlo, se abre sola 
 y retoma la sincronización donde quedó, sin perder nada.
 
 **R4. Cruce de frontera.** Los traslados a Punta Arenas cruzan a Chile. El chofer nunca
-cobra en la frontera. Esas reservas se facturan desde la oficina en Argentina. Es una regla
-de la operación que el sistema no controla en la primera versión. Para el cruce puede
-hacer falta la lista de pasajeros con sus documentos.
+cobra en la frontera. Esas reservas se facturan desde la oficina en Argentina. Es una
+regla de la operación que el sistema no controla en la primera versión. Para el cruce
+puede hacer falta la lista de pasajeros con sus documentos.
 
 **R5. Zona horaria.** Argentina y la región de Magallanes (Chile) usan UTC-3 todo el año.
 Todos los instantes se guardan en UTC y se muestran en la zona de la operación
@@ -56,12 +56,12 @@ conservan junto con los kilómetros y las horas calculados.
 **R8. De la posición solo sale la llegada.** La tablet registra sola la llegada del
 vehículo a una parada cuando queda detenido cerca de ella. Es un hecho automático, con su
 hora y su posición, que puede cambiar el estado del servicio y que el chofer o la manager
-pueden anular. Los pasajeros, las ausencias, las entregas y los cobros los registra siempre
-una persona. Ni la posición ni los avisos cambian una reserva o una asignación.
+pueden anular. Los pasajeros, las ausencias, las entregas y los cobros los registra
+siempre una persona. Ni la posición ni los avisos cambian una reserva o una asignación.
 
-**R9. Lo registrado no se borra.** Los hechos de los servicios nunca se modifican ni se
-eliminan; los errores se corrigen con un hecho nuevo. La base de datos lo garantiza. Es lo
-que hace confiable la auditoría de cobros.
+**R9. Lo registrado no se borra.** Los hechos de los servicios y los cobros nunca se
+modifican ni se eliminan; los errores se corrigen con un registro nuevo. La base de datos
+lo garantiza. Es lo que hace confiable la auditoría de cobros.
 
 **R10. Todo monto lleva su moneda.** La operación cobra en ARS, CLP y USD. Ningún importe
 existe sin moneda, y el monto original nunca se reemplaza por su conversión. Un cobro en
@@ -73,16 +73,20 @@ de pago ni se conecta con bancos o billeteras. Registra lo que el chofer o la of
 cobraron y por qué medio.
 
 **R12. La planilla se mantiene.** La exportación de la hoja de ruta a PDF y Excel no se
-elimina en ninguna versión. Es la vía de adopción y el respaldo cuando falla una tablet en
-la ruta.
+elimina en ninguna versión. Es la vía de adopción. El respaldo cuando falla una tablet en
+la ruta es la agenda del chofer.
 
 **R13. Montos y datos visibles solo a quien corresponde.** En la tablet, el chofer ve el
 monto de una reserva únicamente cuando le toca cobrarla. La tablet es compartida entre
 choferes, así que al cerrar el turno no queda información del chofer anterior en pantalla.
 El resumen de los servicios de otros choferes no muestra montos, datos de pasajeros ni
 contactos. La tablet guarda los servicios del día en curso y, una vez publicado, del
-siguiente, y borra los datos de
-pasajeros y contactos de los días terminados, una vez enviados sus hechos (Ley 25.326).
+siguiente, y borra los datos de pasajeros y contactos de los días terminados, una vez
+enviados sus hechos (Ley 25.326). Las agendas que la manager comparte con los choferes
+siguen la misma regla. La del día de toda la empresa no lleva montos ni datos de pasajeros
+y contactos. La de un chofer lleva el monto de las reservas que le toca cobrar, los
+nombres de los pasajeros y el teléfono del contacto, sin documentos ni teléfonos de
+pasajeros.
 
 ## Del alcance
 
@@ -90,8 +94,8 @@ pasajeros y contactos de los días terminados, una vez enviados sus hechos (Ley 
 primera versión. Se comunican por los canales habituales; los proveedores reciben la
 información del servicio exportada.
 
-**R15. Sin facturación electrónica.** La emisión de comprobantes ante ARCA queda fuera de la
-primera versión. Los datos fiscales de los clientes se guardan desde el inicio.
+**R15. Sin facturación electrónica.** La emisión de comprobantes ante ARCA queda fuera de
+la primera versión. Los datos fiscales de los clientes se guardan desde el inicio.
 
 **R16. Sin cálculo de rutas.** La hora estimada de llegada con un motor de rutas y el
 trazado de la ruta en el mapa de la tablet quedan fuera de la primera versión. Los avisos
@@ -109,14 +113,16 @@ cambios a través de las publicaciones. La mensajería queda planteada como expa
 
 ## Técnicas y de mantenimiento
 
-**R19. Un solo desarrollador.** El sistema lo desarrolla, despliega y mantiene una persona.
-Por eso el stack usa pocas tecnologías, interfaz generada en el servidor, un solo servidor
-y nada que requiera un equipo de operaciones (ver `docs/adr/`).
+**R19. Un solo desarrollador.** El sistema lo desarrolla, despliega y mantiene una
+persona. Por eso el stack usa pocas tecnologías, interfaz generada en el servidor, un solo
+servidor y nada que requiera un equipo de operaciones (ver `docs/adr/`). El administrador
+no tiene tareas rutinarias. Copias, actualizaciones, certificados y tareas programadas
+corren solas, y el sistema le avisa cuando alguna falla.
 
-**R20. Infraestructura acotada.** Un servidor virtual propio con Docker Compose, PostgreSQL
-con PostGIS, la aplicación Django y Caddy con HTTPS automático. Copia diaria de la base de
-datos fuera del servidor, con prueba de restauración antes de la puesta en marcha. La copia
-va al Drive de la empresa con un cliente de Google propio (ADR 0001).
+**R20. Infraestructura acotada.** Un servidor virtual propio con Docker Compose,
+PostgreSQL con PostGIS, la aplicación Django y Caddy con HTTPS automático. Copia diaria de
+la base de datos fuera del servidor, con prueba de restauración antes de la puesta en
+marcha. La copia va al Drive de la empresa con un cliente de Google propio (ADR 0001).
 
 **R21. Escala.** El diseño apunta a 6 vehículos, 6 choferes, una manager y hasta 60
 reservas por día, con margen para crecer al doble sin cambios de arquitectura. No se
@@ -127,15 +133,16 @@ chofer requiere interacción mientras el vehículo está en movimiento. Los cont
 grandes, legibles al sol y utilizables con guantes. La tablet no bloquea funciones según
 el movimiento del vehículo.
 
-**R23. Seguridad básica.** Contraseñas con hash, verificación en dos pasos obligatoria para
-la manager, el dueño y el administrador (llave de acceso o códigos de recuperación), límite
-de intentos de ingreso, bloqueo de direcciones atacantes, HTTPS obligatorio, protección
-contra CSRF y XSS, y tablets autenticadas con una credencial propia que el administrador
-puede revocar. Los secretos (claves, contraseñas, tokens) viven solo en tres lugares:
+**R23. Seguridad básica.** Contraseñas con hash, verificación en dos pasos obligatoria
+para la manager, el dueño y el administrador (llave de acceso o códigos de recuperación),
+límite de intentos de ingreso, bloqueo temporal de direcciones atacantes, HTTPS
+obligatorio, protección contra CSRF y XSS, y tablets autenticadas con una credencial
+propia que el administrador puede revocar. Los secretos (claves, contraseñas, tokens)
+viven solo en tres lugares:
 
 - **En el equipo que los usa,** en archivos que solo puede leer root o su dueño: el `.env`
-  del servidor, la configuración de las copias y de la VPN, y las claves SSH y de la VPN de
-  la PC de administración.
+  del servidor, la configuración de las copias y de la VPN, y las claves SSH y de la VPN
+  de la PC de administración.
 - **En el gestor de contraseñas del administrador,** con una copia de los que hacen falta
   para recuperar el acceso o reconstruir el servidor.
 - **En el sobre cerrado del comitente,** solo los necesarios para restaurar las copias.
@@ -147,18 +154,18 @@ empresa (clientes, tarifas, choferes, recorridos) nunca forman parte del reposit
 demostraciones y pruebas usan datos inventados.
 
 **R25. Acceso en dos niveles.** La aplicación web para la manager y el dueño se publica en
-internet, con dominio propio, certificado de Let's Encrypt y la verificación en dos pasos de
-R23, para que puedan entrar desde cualquier equipo sin configurar nada. Todo lo demás vive
-en una red privada virtual propia con WireGuard, administrada desde el mismo servidor. Ahí
-quedan las tablets (como candado adicional a su credencial), el panel de administración,
-la base de datos y el acceso SSH. Un equipo robado o dado de baja se excluye borrando su
-clave de la red privada y revocando su credencial en el sistema. Todo el software
-involucrado es libre.
+internet, con dominio propio, certificado de Let's Encrypt y la verificación en dos pasos
+de R23, para que puedan entrar desde cualquier equipo sin configurar nada. Todo lo demás
+vive en una red privada virtual propia con WireGuard, administrada desde el mismo
+servidor. Ahí quedan las tablets (como candado adicional a su credencial), el panel de
+administración, la base de datos y el acceso SSH. Un equipo robado o dado de baja se
+excluye borrando su clave de la red privada y revocando su credencial en el sistema. Todo
+el software involucrado es libre.
 
 **R26. El acceso de administración nunca se pierde.** El administrador accede al servidor
-por SSH dentro de la red privada, solo con claves (una principal y una de respaldo guardada
-aparte). Como camino de emergencia independiente de la red, se usa la consola web del
-proveedor del servidor, probada antes de cerrar cualquier acceso. Los cambios de firewall o
-de la red privada se aplican con reversión automática y nunca junto con cambios de SSH. La
-configuración del servidor se versiona en el repositorio, sin secretos, para poder
-reconstruirlo desde cero.
+por SSH dentro de la red privada, solo con claves (una principal y una de respaldo
+guardada aparte). Como camino de emergencia independiente de la red, se usa la consola web
+del proveedor del servidor, probada antes de cerrar cualquier acceso. Los cambios de
+firewall o de la red privada se aplican con reversión automática y nunca junto con cambios
+de SSH. La configuración del servidor se versiona en el repositorio, sin secretos, para
+poder reconstruirlo desde cero.

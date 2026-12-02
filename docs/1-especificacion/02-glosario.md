@@ -20,8 +20,8 @@ usan como sinónimos. Ante una duda de vocabulario, este archivo manda.
 ### Lo comercial
 
 **Reserva.** El compromiso comercial con un solo cliente: quién es, cuántos pasajeros, de
-dónde a dónde, cuándo, cuánto paga, en qué moneda y quién cobra. Es lo que entra al sistema
-cuando alguien hace un pedido. Se describe con tres ejes independientes entre sí:
+dónde a dónde, cuándo, cuánto paga, en qué moneda y quién cobra. Es lo que entra al
+sistema cuando alguien hace un pedido. Se describe con tres ejes independientes entre sí:
 
 - **Tipo de traslado:** transfer-in, transfer-out, embarque, desembarque, centro
   turístico o interurbano (ver abajo).
@@ -37,8 +37,8 @@ Los estados y sus reglas se definen en los diagramas de estados.
 **Reserva recurrente.** El molde de reservas que se repiten, con el mismo cliente, origen,
 destino y horario, en un rango de fechas y días de la semana (por ejemplo, un esquiador
 que va al centro de esquí los diez días de su estadía). Puede tener cualquier sentido.
-Genera una reserva por día, que se edita sola y conserva el vínculo con el molde. No decide
-vehículo ni chofer.
+Genera una reserva por día, que se edita sola y conserva el vínculo con el molde. No
+decide vehículo ni chofer.
 
 **Pasajero.** El detalle de una persona que viaja dentro de una reserva: nombre, apellido,
 nacionalidad, documento y teléfono. La carga es opcional y casi nunca completa; hace falta
@@ -60,17 +60,25 @@ sistema vincula el proveedor con el cliente que corresponde a la misma empresa.
 chofer o la oficina. Una reserva puede cobrarse en varios cobros, con distintos medios de
 pago y monedas, y queda cobrada cuando la suma llega al monto o lo pasa. Cada cobro guarda
 su moneda y su monto originales y cuánto cubre en la moneda de la reserva, según la
-cotización vigente a la hora del cobro. La equivalencia la calcula el servidor. Un error se corrige con un registro nuevo vinculado al original.
+cotización vigente a la hora del cobro, y la cotización usada. La equivalencia la calcula
+el servidor. Un error
+se corrige con un registro nuevo vinculado al original.
 
-**Cotización.** El valor oficial de una moneda extranjera en pesos argentinos para una
-fecha. El sistema la guarda cada mañana, y la manager puede sobrescribirla para el día o
-para un cobro.
+**Cotización.** El valor oficial de una moneda extranjera en pesos argentinos. El sistema
+guarda cada mañana la última que publicó el BCRA, que queda vigente desde ese momento. La
+manager puede sobrescribirla para el resto del día, desactivar la carga automática o
+corregirla en un cobro.
+
+**Agenda.** Un archivo que genera el sistema para que la manager lo comparta con los
+choferes por fuera del sistema. La agenda del día tiene el resumen de todos los servicios.
+La agenda de un chofer tiene el detalle de sus servicios. Lo que lleva cada una lo fija
+R13.
 
 ### Lo operativo
 
 **Servicio.** El movimiento físico de un vehículo, con su chofer (o un proveedor), una
-ventana horaria y un itinerario de paradas. Agrupa una o varias reservas. Es lo que se asigna, lo que
-se terceriza y lo que ve el chofer.
+ventana horaria y un itinerario de paradas. Agrupa una o varias reservas. Es lo que se
+asigna, lo que se terceriza y lo que ve el chofer.
 
 **Reparto de una reserva.** Cuando un grupo no entra en un solo vehículo, una misma
 reserva se reparte entre varios servicios, indicando cuántos pasajeros van en cada uno.
@@ -82,15 +90,15 @@ de una o más reservas.
 ciudad) con su país y su ubicación en el mapa. Se guarda en un catálogo para no tipearlo
 cada vez. Una reserva con origen o destino en un lugar de Chile cruza la frontera.
 
-**Hecho del servicio (evento).** El registro de algo que pasó (llegó a una parada, subieron los pasajeros, no se presentaron, entregó, cobró, hubo una
-incidencia). Lo registra el chofer, la manager en su lugar o, en la llegada a una parada,
-la tablet sola. Nunca se modifica ni se borra. Un error se corrige registrando un hecho
-nuevo.
+**Hecho del servicio (evento).** El registro de algo que pasó (llegó a una parada,
+subieron los pasajeros, no se presentaron, entregó, cobró, hubo una incidencia). Lo
+registra el chofer, la manager en su lugar o, en la llegada a una parada, la tablet sola.
+Nunca se modifica ni se borra. Un error se corrige registrando un hecho nuevo.
 
-**Estado del servicio.** Borrador, planificado, publicado, en espera, en curso, finalizado,
-cobrado o cancelado. No se escribe a mano. Se deriva de las acciones de la manager (armar,
-asignar, publicar, cancelar) y de los hechos del servicio. Las reglas se definen
-en los diagramas de estados.
+**Estado del servicio.** Borrador, planificado, publicado, en espera, en curso,
+finalizado, cobrado o cancelado. No se escribe a mano. Se deriva de las acciones de la
+manager (armar, asignar, publicar, cancelar) y de los hechos del servicio. Las reglas se
+definen en los diagramas de estados.
 
 **Publicación.** El acto de la manager de cerrar el día. Genera una versión numerada de la
 hoja de ruta que baja a las tablets. Después, cada cambio se publica por separado. Genera
@@ -108,15 +116,27 @@ y modalidad. Ve el día en curso y, una vez publicado, el siguiente.
 
 **Turno.** El período en que un chofer está a cargo de un vehículo, desde que se
 identifica en la tablet hasta que cierra el turno o el sistema lo cierra solo. Los hechos
-que registra y las posiciones GPS se atribuyen al chofer del turno.
+que registra y las posiciones GPS se atribuyen al chofer del turno. Un turno cerrado
+automáticamente cuenta hasta lo que ocurra más tarde entre el último hecho y el último
+movimiento del vehículo.
 
 **Posición.** Un punto GPS del vehículo con su hora, registrado por la tablet con una
 frecuencia configurable durante el turno. Las posiciones forman el *recorrido*.
 
-**Aviso.** Una sugerencia del sistema a la manager calculada a partir de horarios,
-posiciones o hechos de la operación (no llegó a una parada a horario, detenido demasiado
-tiempo, un chofer tomó turno en otro vehículo, un servicio sigue en curso al terminar la
-jornada). Nunca cambia el estado de un servicio.
+**Aviso.** Una señal del sistema a la manager o al administrador, calculada a partir de
+horarios, posiciones, hechos de la operación o fallas del sistema (no llegó a una parada a
+horario, detenido demasiado tiempo, un chofer tomó turno en otro vehículo, un servicio
+sigue en curso al terminar la jornada, no se pudo obtener la cotización, falló una tarea
+automática). Nunca cambia el estado de un servicio.
+
+**Tarea automática.** Un proceso que el sistema corre solo, por ejemplo: copias,
+cotizaciones, simplificación de recorridos, actualizaciones, renovación de certificados y
+cierre de turnos abiertos.
+
+**Ocupación de la flota.** La parte del tiempo y de los asientos de cada vehículo usada en
+servicios en un período.
+
+**Horas de uso.** El tiempo que un vehículo estuvo en turno en un período.
 
 **Advertencia.** Un dato que falta o no cierra, que el sistema le señala a la manager
 mientras carga o modifica algo. Nunca impide la acción.
