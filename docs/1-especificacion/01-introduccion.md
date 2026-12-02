@@ -44,9 +44,8 @@ tiene cuatro limitaciones:
 - **No se sabe dónde está cada vehículo.** Para responder "¿ya salió?", "¿cuánto le falta?"
   o "¿quién está más cerca?", la única herramienta es llamar al chofer mientras maneja.
 
-Además, la información queda dispersa. Lo que se cobró, lo que se debe a cada proveedor,
-los kilómetros de cada vehículo y las horas de cada chofer no se acumulan en ningún lado
-de forma confiable.
+Además, la información queda dispersa. Lo que se cobró, los kilómetros de cada vehículo y
+las horas de cada chofer no se acumulan en ningún lado de forma confiable.
 
 ## Para qué sirve el sistema
 
@@ -59,7 +58,8 @@ vehículos, tercerizar lo que la flota propia no cubre y publicar el día.
 
 **Comunica.** Cada vez que la manager publica el día, genera una versión numerada de la
 hoja de ruta que llega a la tablet de cada vehículo. El chofer ve qué cambió respecto de la
-versión anterior, y la manager ve qué tablet ya recibió la última versión.
+versión anterior, y la manager ve qué tablet ya recibió la última versión. Los cambios
+posteriores se publican uno por uno y le llegan al chofer de cada servicio afectado.
 
 **Registra lo que pasa en la calle.** El chofer marca en la tablet los hechos del viaje
 (llegó al punto de encuentro, subieron los pasajeros, no se presentaron, entregó, cobró)
@@ -72,8 +72,7 @@ y los kilómetros, y recibe avisos simples (un servicio que no salió a horario,
 detenido más de lo esperado).
 
 **Ordena la plata y la información.** Lleva los cobros, incluidos los pagos parciales y en
-distintas monedas, las cuentas corrientes con clientes y proveedores, y las estadísticas
-de la operación. Mantiene además la exportación de la hoja de ruta a planilla (PDF y
+distintas monedas, lo pendiente de cada reserva y las estadísticas de la operación. Mantiene además la exportación de la hoja de ruta a planilla (PDF y
 Excel), que es el respaldo cuando falla una tablet en la ruta.
 
 ## A quiénes está dirigido
@@ -118,9 +117,6 @@ las versiones publicadas en el repositorio. Ver el ADR correspondiente en `docs/
   guarda desde el inicio los datos fiscales de los clientes (documento y condición frente
   al IVA) para no tener que migrar datos el día que se agregue.
 - **Planillas.** Exportación de la hoja de ruta y de reportes a PDF y Excel.
-- **Cotizaciones del Banco Central (BCRA).** Para consolidar los montos en pesos
-  argentinos, el sistema obtiene cada día, de la API pública de Estadísticas Cambiarias
-  del BCRA, la cotización oficial de las monedas que usa la operación.
 - **Notificaciones push (Web Push).** Los avisos le llegan a la manager también como
   notificación en su celular, a través de la aplicación web instalada, sin aplicaciones
   extra. Se usa el estándar Web Push. El mensaje viaja cifrado de punta a punta por el

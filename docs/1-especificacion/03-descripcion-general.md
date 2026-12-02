@@ -6,34 +6,38 @@ El sistema se organiza en diez módulos funcionales.
 
 **1. Cuentas, roles y dispositivos.**
 Ingreso al sistema con verificación en dos pasos (llave de acceso con la huella o el PIN
-del celular, o códigos de recuperación), recuperación de contraseña y roles con sus
-permisos. Alta, baja y revocación de las tablets de los vehículos. Toma y cierre de turno
-del chofer en la tablet con un PIN personal, que funciona también sin señal. Un turno que
-nadie cerró se cierra solo a medianoche o cuando otro chofer toma turno en esa tablet. La
-primera vez que cada chofer toma turno, la tablet le avisa que el vehículo registra su
-ubicación durante el turno y guarda su conformidad con fecha y hora.
+del celular, o códigos de recuperación), cambio y restablecimiento de contraseñas, y roles
+con sus permisos. Alta y revocación de las tablets, y asociación de cada tablet a un
+vehículo. Toma y cierre de turno del chofer en la tablet con un PIN personal, que funciona
+también sin señal. Cada chofer elige su PIN la primera vez y, al elegirlo, acepta los
+términos de uso y el registro de la ubicación del vehículo durante el turno. Un turno que
+nadie cerró se cierra solo a una hora configurable o cuando otro chofer toma turno en esa
+tablet.
 
 **2. Catálogos.**
-Clientes (con datos fiscales), lugares (con ubicación en el mapa), proveedores, contactos,
-vehículos (con su categoría y capacidad) y choferes. Son datos que se cargan una vez y se
-buscan al armar la operación; la manager puede dar de alta uno nuevo en el momento si no
-existe.
+Clientes (con datos fiscales), lugares (con su país y su ubicación en el mapa), proveedores
+(vinculados al cliente de la misma empresa cuando lo hay), contactos y vehículos (con su
+categoría y capacidad), con la indisponibilidad temporal de un vehículo. Son datos que se
+cargan una vez y se buscan al armar la operación; la manager puede dar de alta uno nuevo
+en el momento si no existe.
 
 **3. Reservas.**
-Alta y edición de reservas con su tipo de traslado, modalidad, sentido, cantidad de
-pasajeros, monto, moneda y quién cobra (chofer, oficina o sin cargo). Reservas
-recurrentes. Lista de pasajeros opcional, necesaria para el cruce a Chile. Cancelación.
+Alta, edición y copia de reservas con su tipo de traslado, modalidad, sentido, cantidad de
+pasajeros, monto, moneda, quién cobra (chofer, oficina o sin cargo) y observaciones.
+Reservas recurrentes. Lista de pasajeros opcional, que puede hacer falta para el cruce a
+Chile. Cancelación.
 
 **4. Despacho.**
 Calendario de reservas y servicios por día, semana y mes, con la disponibilidad de
 vehículos y choferes, y las horas y servicios acumulados de cada chofer en el período para
 repartir el trabajo de forma pareja. Armado de servicios agrupando reservas, reparto de un
 grupo grande en varios vehículos, orden de las paradas, asignación de vehículo y chofer o
-tercerización a un proveedor. Publicación del día con versión numerada y seguimiento de
-qué tablet recibió cada versión.
+tercerización a un proveedor. Publicación del día con versión numerada, publicación de
+cada cambio posterior y seguimiento de qué tablet recibió cada versión.
 
 **5. Ejecución del servicio (aplicación del chofer).**
-Hoja de ruta del día en la tablet, con los cambios de cada versión destacados. Registro de
+Hoja de ruta del día en la tablet, con los servicios de toda la empresa y los cambios de
+cada versión destacados. Registro de
 los hechos del viaje con un toque: en el punto de encuentro, pasajeros a bordo, no se
 presentó, entregados, cobro (parcial o total, con medio de pago), cobro no realizado e
 incidencias. Acceso a la navegación y al teléfono del contacto. Funciona sin conexión.
@@ -43,11 +47,9 @@ Registro de la posición GPS del vehículo durante el turno. Mapa en vivo con la
 posición de cada vehículo y su antigüedad. Recorrido por vehículo y por servicio,
 kilómetros recorridos y avisos a la manager.
 
-**7. Cobros y cuentas corrientes.**
-Estado de cobro de cada reserva, cobros registrados por el chofer o por la oficina, saldos
-pendientes, cuenta corriente por cliente y por proveedor, y saldo neto cuando un proveedor
-es también cliente. Montos siempre con su moneda original, y consolidados en pesos
-argentinos a la cotización oficial para totales y estadísticas.
+**7. Cobros.**
+Estado de cobro de cada reserva, cobros registrados por el chofer o por la oficina y lo
+pendiente de cada reserva. Montos siempre con su moneda original.
 
 **8. Flota y personal.**
 Kilómetros y horas de uso por vehículo. Horas trabajadas, kilómetros y vehículos usados por
@@ -56,17 +58,18 @@ chofer, como información y como base para repartir los traslados.
 **9. Reportes y estadísticas.**
 Exportación de la hoja de ruta a PDF y Excel. Estadísticas de la operación por período:
 servicios y pasajeros por tipo de traslado y por cliente, ocupación de la flota,
-tercerizaciones, cobros y saldos.
+tercerizaciones, cobros registrados y pendientes.
 
 **10. Transversales y configuración.**
 *Avisos:* cuando el sistema detecta algo que la manager debe atender (un servicio que no
 salió a horario, un vehículo detenido demasiado tiempo, un vehículo llegando a una
-parada), se lo muestra en la pantalla del despacho y como notificación push en su celular,
-para que se entere aunque no esté frente a la computadora. Al dueño no le llegan
-notificaciones; puede ver los avisos al entrar al sistema.
-*Además:* registro de auditoría de quién cambió qué, cotizaciones diarias del Banco
-Central, parámetros configurables sin tocar el código (por ejemplo, frecuencia del GPS o
-tiempo de detención que dispara un aviso) y copias de seguridad.
+parada, un chofer que tomó turno en otro vehículo, un servicio que sigue en curso al
+terminar la jornada), se lo muestra en la pantalla del despacho y como notificación push
+en su celular, para que se entere aunque no esté frente a la computadora. Al dueño no le
+llegan notificaciones; puede ver los avisos al entrar al sistema.
+*Además:* registro de auditoría de quién cambió qué, parámetros configurables sin tocar el
+código (por ejemplo, frecuencia del GPS o tiempo de detención que dispara un aviso) y
+copias de seguridad.
 
 ## Expansiones futuras
 
@@ -74,9 +77,11 @@ Quedan fuera de la primera versión, pero el diseño no debe impedirlas:
 
 - **Mantenimiento de vehículos:** vencimientos (VTV, seguro, habilitaciones) y service por
   kilometraje, a partir de los kilómetros que ya registra el módulo de seguimiento.
-- **Liquidación de sueldos:** a partir de las horas y servicios por chofer que ya registra
-  el módulo de flota y personal.
-- **Facturación electrónica ante ARCA:** a partir de los datos fiscales de los clientes.
+- **Finanzas:** cuentas corrientes por cliente y por proveedor, saldo neto cuando un
+  proveedor es también cliente, consolidación en pesos con la cotización oficial del BCRA,
+  facturación electrónica ante ARCA a partir de los datos fiscales de los clientes, y
+  liquidación de sueldos a partir de las horas y servicios por chofer.
+- **Personal:** vencimiento de la licencia de conducir de cada chofer.
 - **Hora estimada de llegada con cálculo de rutas.**
 - **Acceso para proveedores** a los servicios que se les tercerizan.
 - **Mensajería:** como mínimo, que la manager pueda enviar mensajes a uno o a todos los
@@ -92,7 +97,8 @@ modelo pero no usan el sistema.
 **Manager.**
 Arma y sostiene la operación. Toma los pedidos, carga las reservas, arma los servicios,
 asigna vehículos y choferes, terceriza lo que no puede cubrir y publica el día. Es la
-única autoridad sobre quién hace qué. También mantiene los catálogos. Usa el sistema
+única autoridad sobre quién hace qué. También mantiene los catálogos, da de alta a los
+choferes y restablece contraseñas y PIN. Usa el sistema
 desde una computadora en la oficina, muchas horas por día y con interrupciones constantes
 (teléfono, mensajes). Es el usuario de mayor frecuencia y el que hace las operaciones más
 complejas, así que el diseño del despacho prioriza resolver cada tarea en pocos pasos y
@@ -100,14 +106,16 @@ que el estado del día se entienda de un vistazo.
 
 **Chofer.**
 Ejecuta los servicios y registra lo que pasa en el viaje. Nunca modifica reservas ni
-asignaciones, solo registra hechos. Usa exclusivamente la tablet del vehículo, sin acceso
-a la aplicación web. Solo ve montos de dinero cuando le toca cobrar a él; de las demás
-reservas no ve nada de plata. Son seis.
+asignaciones, solo registra hechos. Es un usuario sin contraseña que se identifica con su
+PIN y usa exclusivamente la tablet del vehículo, sin acceso a la aplicación web. Ve los
+servicios de toda la empresa del día y, una vez publicado, los del día siguiente. De los
+suyos ve el detalle y de los ajenos, un resumen. Solo ve montos de dinero cuando le toca
+cobrar a él. Son seis.
 
 **Dirección.**
 El dueño de la empresa. Ve toda la operación (despacho, mapa de la flota, recorridos,
-cobros, cuentas corrientes y estadísticas) pero no crea, asigna, publica ni modifica
-nada. Esas acciones son solo de la manager. Usa la aplicación web desde la computadora o
+cobros y estadísticas) pero no crea, asigna, publica ni modifica nada. Esas acciones son
+solo de la manager. La única excepción es restablecer el PIN de un chofer. Usa la aplicación web desde la computadora o
 el celular, con menor frecuencia y para seguimiento y control.
 
 **Administrador.**

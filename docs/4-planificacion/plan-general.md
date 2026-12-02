@@ -36,7 +36,7 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   estados de servicio, reserva y turno (Mermaid).
 - **1.4 ADRs técnicos.** Stack; una sola webapp y su empaquetado con Capacitor para las
   tablets; sincronización sin conexión; PostGIS; acceso en dos niveles; Web Push;
-  cotizaciones del BCRA; retención y simplificación de recorridos.
+  retención y simplificación de recorridos.
 - **1.5 Validación.** Casos de uso revisados con el comitente y la manager.
 - **1.6 Planificación.** Estimación en puntos (1 punto = 3 h), entregas con margen y orden
   de recorte, cronograma tentativo.
@@ -77,19 +77,20 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
 - **4.1 Entrega 1 - Oficina.** Cuentas y roles con verificación en dos pasos; seguridad
   básica; auditoría y parámetros; catálogos y reservas; despacho y publicación; exportación
   de la planilla.
-- **4.2 Entrega 2 - App del chofer.** Turno con PIN y aviso de rastreo; hoja de ruta,
+- **4.2 Entrega 2 - App del chofer.** Turno con PIN y conformidad de rastreo; hoja de ruta,
   hechos (incluidos los cobros) y sincronización sin conexión; horas reales por chofer.
 - **4.3 Entrega 3 - Seguimiento.** Posiciones, mapa en vivo, recorridos y kilómetros;
   avisos y Web Push; simplificación nocturna de recorridos de más de 12 meses.
-- **4.4 Entrega 4 - Cobros y control.** Cuentas corrientes y cotizaciones del BCRA; horas y
-  kilómetros por chofer; estadísticas y rol de dirección.
+- **4.4 Entrega 4 - Control.** Horas y kilómetros por chofer; estadísticas y vistas de
+  control para Dirección.
 
 ## Fase 5 - Puesta en marcha
 
 - **5.1 Instalar las tablets** en los 6 vehículos, más la de repuesto.
 - **5.2 Cargar los datos reales.**
 - **5.3 Capacitar y dar de alta los equipos.** Webapp y llave de acceso de manager y dueño;
-  notificaciones en el celular de la manager; capacitación y aviso verbal del GPS;
+  notificaciones en el celular de la manager; capacitación y explicación del GPS a los
+  choferes;
   procedimiento para un cambio de teléfono.
 - **5.4 Marcha en paralelo** con la planilla.
 - **5.5 Salida a producción**, con una nueva prueba de restauración antes.
@@ -100,6 +101,8 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
 - **6.2 Mantenimiento.** Actualizaciones, soporte e incidencias.
 - **6.3 Portfolio.** Demo pública con datos inventados, separada del servidor del cliente;
   README con capturas.
+- **6.4 Especificación genérica.** Reescribir la especificación sin los datos de la primera
+  instalación.
 
 ## Observaciones
 
@@ -111,7 +114,4 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
 ## Fuera de este plan
 
 Las expansiones futuras definidas en
-[03-descripcion-general.md](../1-especificacion/03-descripcion-general.md#expansiones-futuras):
-mantenimiento de vehículos, liquidación de sueldos, facturación electrónica ante ARCA, hora
-estimada de llegada con cálculo de rutas, acceso para proveedores y mensajería entre la
-manager y los choferes.
+[03-descripcion-general.md](../1-especificacion/03-descripcion-general.md#expansiones-futuras).

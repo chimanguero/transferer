@@ -7,7 +7,8 @@ técnica remiten al ADR correspondiente en `docs/adr/`.
 
 **R1. Conectividad intermitente.** Gran parte de los recorridos pasa por zonas sin señal o
 con señal débil (Ruta 3, Paso Garibaldi, camino a Río Grande y a la frontera). La
-aplicación del chofer debe funcionar completa sin conexión. Lee siempre de la tablet y
+aplicación del chofer debe funcionar completa sin conexión, salvo la primera elección del
+PIN de cada chofer, que necesita llegar al servidor. Lee siempre de la tablet y
 sincroniza en segundo plano. Esta es la condición que da origen al sistema, así que entra
 desde la primera versión.
 
@@ -26,8 +27,9 @@ la aplicación guarda todo en la tablet al momento de registrarlo, se abre sola 
 y retoma la sincronización donde quedó, sin perder nada.
 
 **R4. Cruce de frontera.** Los traslados a Punta Arenas cruzan a Chile. El chofer nunca
-cobra en la frontera. Esas reservas se facturan desde la oficina en Argentina. Para el
-cruce puede hacer falta la lista de pasajeros con sus documentos.
+cobra en la frontera. Esas reservas se facturan desde la oficina en Argentina. Es una regla
+de la operación que el sistema no controla en la primera versión. Para el cruce puede
+hacer falta la lista de pasajeros con sus documentos.
 
 **R5. Zona horaria.** Argentina y la región de Magallanes (Chile) usan UTC-3 todo el año.
 Todos los instantes se guardan en UTC y se muestran en la zona de la operación
@@ -41,11 +43,11 @@ en la calle pasa algo distinto de lo planeado (otro chofer tomó el vehículo, p
 el sistema lo registra y se lo muestra a la manager; no lo corrige solo.
 
 **R7. Rastreo solo durante el turno.** La posición del vehículo se registra únicamente
-mientras hay un chofer en turno, y la tablet lo indica en pantalla. Fuera del turno no se
-registra nada. Las posiciones son datos personales, porque permiten saber dónde estuvo una
-persona, y su tratamiento se rige por la Ley 25.326 de protección de datos personales. El
-comitente informa a los choferes personalmente, al enseñarles el sistema, y la tablet
-registra la conformidad de cada chofer la primera vez que toma turno. El recorrido
+mientras hay un chofer en turno. Fuera del turno no se registra nada. Las posiciones son
+datos personales, porque permiten saber dónde estuvo una persona, y su tratamiento se rige
+por la Ley 25.326 de protección de datos personales. El comitente informa a los choferes
+personalmente, al enseñarles el sistema. Cada chofer da su conformidad una vez, al elegir
+su PIN, junto con los términos de uso, y queda guardada con fecha y hora. El recorrido
 completo se conserva 12 meses. Después, una tarea programada lo reduce a la posición
 inicial y final de cada turno y de cada servicio, más una posición cada 5 minutos, que se
 conservan junto con los kilómetros y las horas calculados.
@@ -59,11 +61,8 @@ eliminan; los errores se corrigen con un hecho nuevo. La base de datos lo garant
 que hace confiable la auditoría de cobros.
 
 **R10. Todo monto lleva su moneda.** La operación cobra en ARS, CLP y USD. Ningún importe
-existe sin moneda, y el monto original nunca se reemplaza por su conversión. Para totales,
-cuentas corrientes y estadísticas, los montos se consolidan en pesos argentinos con la
-cotización oficial del Banco Central (BCRA) del día del cobro, que se guarda junto con el
-cálculo para que un reporte viejo no cambie cuando cambia la cotización. Si ese día no
-hubo cotización (fin de semana o feriado), se usa la del último día hábil anterior.
+existe sin moneda, y el monto original nunca se reemplaza por su conversión. La
+consolidación en pesos argentinos queda para la expansión de finanzas.
 
 **R11. El sistema registra cobros, no los procesa.** No cobra con tarjeta, no genera links
 de pago ni se conecta con bancos o billeteras. Registra lo que el chofer o la oficina
@@ -75,7 +74,8 @@ la ruta.
 
 **R13. Montos visibles solo a quien cobra.** En la tablet, el chofer ve el monto de una
 reserva únicamente cuando le toca cobrarla. La tablet es compartida entre choferes, así que
-al cerrar el turno no queda información del chofer anterior en pantalla.
+al cerrar el turno no queda información del chofer anterior en pantalla. El resumen de los
+servicios de otros choferes no muestra montos.
 
 ## Del alcance
 

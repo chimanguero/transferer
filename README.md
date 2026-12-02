@@ -20,7 +20,8 @@ tiene señal de celular.
 - **Registrar lo que pasa en la calle:** el chofer marca los hechos del viaje con un toque,
   aunque no haya señal; se sincroniza solo cuando vuelve la conexión.
 - **Seguir a la flota:** mapa en vivo, recorridos, kilómetros y avisos a la manager.
-- **Ordenar la plata:** cobros en ARS, CLP y USD, cuentas corrientes y estadísticas.
+- **Ordenar la plata:** cobros en ARS, CLP y USD, lo pendiente de cada reserva y
+  estadísticas.
 
 El detalle de cada función está en la
 [introducción de la especificación](docs/1-especificacion/01-introduccion.md).
@@ -41,6 +42,7 @@ Compose, Caddy y una red privada WireGuard. Todo software libre.
 | [`docs/4-planificacion/`](docs/4-planificacion/) | Plan de trabajo y entregas |
 | [`docs/adr/`](docs/adr/) | Decisiones de arquitectura |
 | [`docs/metodologia.md`](docs/metodologia.md) | Cómo se trabaja: entregas, verificación y definición de terminado |
+| [`docs/primera-instalacion.md`](docs/primera-instalacion.md) | Valores configurables de la primera instalación |
 | [`docs/privacidad-copias.md`](docs/privacidad-copias.md) | Política de privacidad de la app de Google que guarda las copias |
 | [`infra/`](infra/) | Configuración y bitácora del servidor, sin secretos |
 

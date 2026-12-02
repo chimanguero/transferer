@@ -21,7 +21,7 @@ corresponda.
 Los elementos centrales son:
 
 - **Alcance por entregas:** el sistema se construye en cuatro entregas que funcionan de punta
-  a punta (oficina, app del chofer, seguimiento de la flota, cobros y control). Cada entrega
+  a punta (oficina, app del chofer, seguimiento de la flota y control). Cada entrega
   tiene un margen sobre el mínimo necesario y un orden de recorte, que se definen en la
   planificación (paso 1.6) para decidir qué se posterga si falta tiempo.
 - **Vertical slicing:** cada tarea atraviesa modelo, lógica, interfaz y pruebas, y deja una
