@@ -117,6 +117,9 @@ las versiones publicadas en el repositorio. Ver el ADR correspondiente en `docs/
   guarda desde el inicio los datos fiscales de los clientes (documento y condición frente
   al IVA) para no tener que migrar datos el día que se agregue.
 - **Planillas.** Exportación de la hoja de ruta y de reportes a PDF y Excel.
+- **Cotizaciones del Banco Central (BCRA).** El sistema guarda cada mañana, de la API
+  pública de Estadísticas Cambiarias del BCRA, la cotización oficial de las monedas que usa
+  la operación. Sirve para saber cuánto cubre un cobro hecho en otra moneda.
 - **Notificaciones push (Web Push).** Los avisos le llegan a la manager también como
   notificación en su celular, a través de la aplicación web instalada, sin aplicaciones
   extra. Se usa el estándar Web Push. El mensaje viaja cifrado de punta a punta por el

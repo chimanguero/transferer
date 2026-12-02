@@ -49,7 +49,9 @@ kilómetros recorridos y avisos a la manager.
 
 **7. Cobros.**
 Estado de cobro de cada reserva, cobros registrados por el chofer o por la oficina y lo
-pendiente de cada reserva. Montos siempre con su moneda original.
+pendiente de cada reserva. Montos siempre con su moneda original. Un cobro en otra moneda
+guarda cuánto cubre en la moneda de la reserva, según la cotización del día, y la manager
+puede corregirlo.
 
 **8. Flota y personal.**
 Kilómetros y horas de uso por vehículo. Horas trabajadas, kilómetros y vehículos usados por
@@ -67,9 +69,10 @@ parada, un chofer que tomó turno en otro vehículo, un servicio que sigue en cu
 terminar la jornada), se lo muestra en la pantalla del despacho y como notificación push
 en su celular, para que se entere aunque no esté frente a la computadora. Al dueño no le
 llegan notificaciones; puede ver los avisos al entrar al sistema.
-*Además:* registro de auditoría de quién cambió qué, parámetros configurables sin tocar el
-código (por ejemplo, frecuencia del GPS o tiempo de detención que dispara un aviso) y
-copias de seguridad.
+*Además:* registro de auditoría de quién cambió qué, cotizaciones diarias del Banco
+Central (que la manager puede sobrescribir para el día), parámetros configurables sin
+tocar el código (por ejemplo, frecuencia del GPS o tiempo de detención que dispara un
+aviso) y copias de seguridad.
 
 ## Expansiones futuras
 

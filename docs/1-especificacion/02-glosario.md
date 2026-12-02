@@ -56,8 +56,15 @@ flota propia no alcanza. La relación puede ser simétrica. Un proveedor tambié
 pedirle a la empresa que le cubra un servicio, y en ese caso actúa como cliente. El
 sistema vincula el proveedor con el cliente que corresponde a la misma empresa.
 
-**Cobro.** Un pago recibido por una reserva, no necesariamente el total. Una reserva puede
-cobrarse en varios cobros, con distintos medios de pago, hasta llegar al monto.
+**Cobro.** Un pago recibido por una reserva, no necesariamente el total. Lo registra el
+chofer o la oficina. Una reserva puede cobrarse en varios cobros, con distintos medios de
+pago y monedas, y queda cobrada cuando la suma llega al monto o lo pasa. Cada cobro guarda
+su moneda y su monto originales y cuánto cubre en la moneda de la reserva, según la
+cotización del día. Un error se corrige con un registro nuevo vinculado al original.
+
+**Cotización.** El valor oficial de una moneda extranjera en pesos argentinos para una
+fecha. El sistema la guarda cada mañana, y la manager puede sobrescribirla para el día o
+para un cobro.
 
 ### Lo operativo
 

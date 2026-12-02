@@ -61,8 +61,9 @@ eliminan; los errores se corrigen con un hecho nuevo. La base de datos lo garant
 que hace confiable la auditoría de cobros.
 
 **R10. Todo monto lleva su moneda.** La operación cobra en ARS, CLP y USD. Ningún importe
-existe sin moneda, y el monto original nunca se reemplaza por su conversión. La
-consolidación en pesos argentinos queda para la expansión de finanzas.
+existe sin moneda, y el monto original nunca se reemplaza por su conversión. Un cobro en
+otra moneda guarda, además, cuánto cubre en la moneda de la reserva y la cotización con
+que se calculó. La consolidación en pesos argentinos queda para la expansión de finanzas.
 
 **R11. El sistema registra cobros, no los procesa.** No cobra con tarjeta, no genera links
 de pago ni se conecta con bancos o billeteras. Registra lo que el chofer o la oficina

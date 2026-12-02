@@ -36,7 +36,7 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   estados de servicio, reserva y turno (Mermaid).
 - **1.4 ADRs técnicos.** Stack; una sola webapp y su empaquetado con Capacitor para las
   tablets; sincronización sin conexión; PostGIS; acceso en dos niveles; Web Push;
-  retención y simplificación de recorridos.
+  cotizaciones del BCRA; retención y simplificación de recorridos.
 - **1.5 Validación.** Casos de uso revisados con el comitente y la manager.
 - **1.6 Planificación.** Estimación en puntos (1 punto = 3 h), entregas con margen y orden
   de recorte, cronograma tentativo.
@@ -78,7 +78,8 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
   básica; auditoría y parámetros; catálogos y reservas; despacho y publicación; exportación
   de la planilla.
 - **4.2 Entrega 2 - App del chofer.** Turno con PIN y conformidad de rastreo; hoja de ruta,
-  hechos (incluidos los cobros) y sincronización sin conexión; horas reales por chofer.
+  hechos (incluidos los cobros, con la cotización del día) y sincronización sin conexión;
+  horas reales por chofer.
 - **4.3 Entrega 3 - Seguimiento.** Posiciones, mapa en vivo, recorridos y kilómetros;
   avisos y Web Push; simplificación nocturna de recorridos de más de 12 meses.
 - **4.4 Entrega 4 - Control.** Horas y kilómetros por chofer; estadísticas y vistas de
