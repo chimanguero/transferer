@@ -101,7 +101,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.16 | Ver los hechos registrados en cada servicio, con quién los registró y cuándo. | Manager, Dirección | Alta | R9 |
 | RF4.17 | Registrar un hecho de un servicio en lugar del chofer. | Manager | Alta | R8 |
 | RF4.18 | Modificar el horario, las reservas y las paradas de un servicio. | Manager | Alta | |
-| RF4.19 | Desarmar los servicios que dejan de cumplir RF4.10 por un cambio en una reserva o en la disponibilidad de un vehículo, con una advertencia previa. Sus reservas quedan sin cubrir. | Sistema | Alta | |
+| RF4.19 | Marcar en conflicto los servicios que dejan de cumplir RF4.10 por un cambio en una reserva o en la disponibilidad de un vehículo. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta | |
 
 ## Módulo 5. Ejecución del servicio
 

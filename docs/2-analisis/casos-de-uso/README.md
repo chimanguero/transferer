@@ -157,8 +157,9 @@ uno.
   chofer que necesitan señal de datos (R1). CU-05.12 necesita señal de teléfono.
 - **Cambios sobre lo publicado.** Todo caso que cambia una reserva o un servicio ya
   publicado se relaciona con CU-04.10.
-- **Servicios desarmados.** CU-02.06, CU-03.02 y CU-03.06 advierten y desarman los
-  servicios que dejan de cumplir RF4.10 (RF4.19).
+- **Servicios en conflicto.** CU-02.06, CU-03.02 y CU-03.06 marcan en conflicto los
+  servicios que dejan de cumplir RF4.10 (RF4.19). La manager los resuelve con CU-04.04 o
+  CU-04.06.
 - **Avisos.** CU-01.14, CU-01.17, CU-06.04, CU-07.04 y CU-10.05 dan sus avisos con
   CU-10.01.
 - **Tareas automáticas.** Corren en el servidor. CU-10.05 cubre la copia nocturna, las

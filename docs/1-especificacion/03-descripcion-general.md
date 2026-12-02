@@ -33,10 +33,11 @@ agrupando reservas, reparto de un grupo grande en varios vehículos, orden de la
 asignación de vehículo y chofer o tercerización a un proveedor. El sistema impide superar
 la capacidad de un vehículo, superponer servicios del mismo vehículo o chofer y usar un
 vehículo no disponible. Si un cambio en una reserva o en la disponibilidad de un vehículo
-rompe esas reglas, advierte y desarma los servicios afectados. Publicación del día con
-versión numerada, publicación o reversión de cada cambio posterior y seguimiento de qué
-tablet recibió cada versión y si el chofer la confirmó. Registro de hechos en lugar del
-chofer cuando hace falta.
+rompe esas reglas, marca los servicios afectados en conflicto. Un servicio en conflicto
+conserva lo asignado, se destaca en el despacho y no se publica hasta que se resuelva.
+Publicación del día con versión numerada, publicación o reversión de cada cambio posterior
+y seguimiento de qué tablet recibió cada versión y si el chofer la confirmó. Registro de
+hechos en lugar del chofer cuando hace falta.
 
 **5. Ejecución del servicio (aplicación del chofer).**
 Hoja de ruta del día en la tablet, con los servicios de toda la empresa, los cambios de
