@@ -970,7 +970,8 @@ publicación o la reversión (RF10.3).
 
 **Escenario principal.**
 
-1. El usuario abre un servicio desde el calendario (CU-04.01) y pide sus hechos.
+1. El usuario abre un servicio desde el calendario (CU-04.01) o desde el mapa de la flota
+   (CU-06.02) y pide sus hechos.
 2. El sistema muestra el estado del servicio (RF4.15) y sus hechos en orden de hora, cada
    uno con su tipo, la parada o la reserva a la que se refiere y quién lo registró. Lo
    registró el chofer del turno, la manager o, en la llegada automática, la tablet sola.
@@ -1012,6 +1013,7 @@ datos de pasajeros. R13 rige en la tablet.
 
 - CU-04.01 incluye este caso.
 - CU-04.13 extiende este caso (3A).
+- CU-06.02 incluye este caso.
 - CU-06.03 extiende este caso (3B).
 - CU-07.06 extiende este caso (2C).
 

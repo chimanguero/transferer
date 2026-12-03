@@ -139,7 +139,7 @@ sigue en curso al terminar la jornada, no se pudo obtener la cotización, falló
 automática). Nunca cambia el estado de un servicio.
 
 **Tarea automática.** Un proceso que el sistema corre solo, por ejemplo: copias,
-cotizaciones, simplificación de recorridos, actualizaciones y renovación de certificados.
+cotizaciones, reducción de recorridos, actualizaciones y renovación de certificados.
 
 **Ocupación de la flota.** La parte del tiempo y de los asientos de cada vehículo usada en
 servicios en un período.

@@ -12,8 +12,8 @@ uno.
 - **Nivel.**
   - *Completo.* Lleva la ficha entera: actor, requisitos, restricciones, precondición,
     postcondición, escenario principal, extensiones y relaciones.
-  - *Breve.* Lleva el actor, los requisitos, el objetivo en una línea y las reglas que
-    aplican.
+  - *Breve.* Lleva el actor, los requisitos, las restricciones, el objetivo en una línea y
+    las reglas que aplican.
 - **Secciones del nivel Completo.** Según el caso, también "Datos en la tablet" o
   "Datos visibles": qué se muestra, a quién y cuándo se borra.
 - **Extensiones en cualquier paso.** En los casos que corren en la tablet, `*A` es sin
@@ -164,16 +164,18 @@ uno.
 - **Servicios en conflicto.** CU-02.06, CU-03.02, CU-03.04, CU-03.06 y CU-04.04 marcan
   servicios en conflicto (RF4.19). La manager los resuelve con CU-04.04, CU-04.05,
   CU-04.06, CU-04.07 o CU-04.08.
-- **Avisos.** CU-01.14, CU-01.17, CU-06.04, CU-07.04 y CU-10.05 dan sus avisos con
-  CU-10.01.
+- **Avisos.** CU-01.14, CU-01.17, CU-06.04, CU-06.05, CU-07.04 y CU-10.05 dan sus avisos
+  con CU-10.01.
 - **Tareas automáticas.** Corren en el servidor. CU-10.05 cubre la copia nocturna, las
   actualizaciones y la renovación de certificados. CU-06.05 y CU-07.04 tienen caso propio.
   La falla de cualquiera da un aviso al administrador (RF10.7).
 
 ## Requisitos sin caso de uso propio
 
-- **RF5.20.** Se cubre con la extensión `*A` en cada caso que corre en la tablet.
-- **RF5.24.** Se cubre con la extensión `*B` en cada caso que corre en la tablet.
+- **RF5.20.** Se cubre con la extensión `*A` en cada caso completo que corre en la tablet,
+  y con sus reglas en los breves.
+- **RF5.24.** Se cubre con la extensión `*B` en cada caso completo que corre en la tablet,
+  y con sus reglas en los breves.
 - **RF6.5.** Cálculo del sistema. Lo usan CU-06.03, CU-08.01 y CU-08.02.
 - **RF8.1.** Cálculo del sistema a partir de los turnos. Lo usa CU-08.01.
 - **RF10.3.** Se cumple en cada caso que cambia reservas, servicios, catálogos, usuarios,
