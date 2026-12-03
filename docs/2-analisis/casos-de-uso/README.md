@@ -66,16 +66,16 @@ uno.
 
 | Código | Nombre | Actor | Nivel | Requisitos |
 |---|---|---|---|---|
-| CU-04.01 | Consultar el calendario de reservas y servicios | Manager, Dirección | Completo | RF4.1, RF4.2, RF4.15 |
+| CU-04.01 | Consultar el calendario de reservas y servicios | Manager, Dirección | Completo | RF4.1, RF4.2, RF4.15, RF4.19 |
 | CU-04.02 | Consultar la disponibilidad de vehículos y choferes | Manager, Dirección | Completo | RF4.3 |
 | CU-04.03 | Armar un servicio | Manager | Completo | RF4.5, RF4.7, RF4.10 |
-| CU-04.04 | Modificar un servicio | Manager | Completo | RF4.18, RF4.10 |
-| CU-04.05 | Repartir una reserva entre servicios | Manager | Completo | RF4.6, RF4.10 |
-| CU-04.06 | Asignar vehículo y chofer a un servicio | Manager | Completo | RF4.8, RF4.10 |
-| CU-04.07 | Tercerizar un servicio | Manager | Completo | RF4.9 |
-| CU-04.08 | Cancelar un servicio | Manager | Completo | RF4.14 |
-| CU-04.09 | Publicar el día | Manager | Completo | RF4.11 |
-| CU-04.10 | Publicar o revertir los cambios | Manager | Completo | RF4.12 |
+| CU-04.04 | Modificar un servicio | Manager | Completo | RF4.18, RF4.10, RF4.19 |
+| CU-04.05 | Repartir una reserva entre servicios | Manager | Completo | RF4.6, RF4.10, RF4.19 |
+| CU-04.06 | Asignar vehículo y chofer a un servicio | Manager | Completo | RF4.8, RF4.10, RF4.19 |
+| CU-04.07 | Tercerizar un servicio | Manager | Completo | RF4.9, RF4.19 |
+| CU-04.08 | Cancelar un servicio | Manager | Completo | RF4.14, RF4.19 |
+| CU-04.09 | Publicar el día | Manager | Completo | RF4.11, RF4.19 |
+| CU-04.10 | Publicar o revertir los cambios | Manager | Completo | RF4.12, RF4.19, RF5.26 |
 | CU-04.11 | Consultar la recepción de cada versión | Manager, Dirección | Completo | RF4.13 |
 | CU-04.12 | Consultar los hechos de un servicio | Manager, Dirección | Completo | RF4.16 |
 | CU-04.13 | Registrar un hecho en lugar del chofer | Manager | Completo | RF4.17, RF5.17 |
@@ -85,7 +85,7 @@ uno.
 | Código | Nombre | Actor | Nivel | Requisitos |
 |---|---|---|---|---|
 | CU-05.01 | Ver la hoja de ruta | Chofer | Completo | RF5.1, RF5.2, RF5.3, RF5.22, RF5.26 |
-| CU-05.02 | Confirmar los cambios de una versión | Chofer | Completo | RF5.4, RF5.5 |
+| CU-05.02 | Confirmar una versión | Chofer | Completo | RF5.4, RF5.5 |
 | CU-05.03 | Ver el servicio en curso | Chofer | Completo | RF5.6, RF5.7, RF5.10 |
 | CU-05.04 | Detectar la llegada a una parada | Sistema (tablet) | Completo | RF5.8 |
 | CU-05.05 | Registrar la llegada a una parada | Chofer | Completo | RF5.9 |
@@ -114,7 +114,7 @@ uno.
 | Código | Nombre | Actor | Nivel | Requisitos |
 |---|---|---|---|---|
 | CU-07.01 | Consultar el estado de cobro de las reservas | Manager, Dirección | Breve | RF7.1, RF7.8 |
-| CU-07.02 | Registrar un cobro de la oficina | Manager | Completo | RF7.2 |
+| CU-07.02 | Registrar un cobro desde la oficina | Manager | Completo | RF7.2 |
 | CU-07.03 | Calcular la equivalencia de un cobro | Sistema (servidor) | Completo | RF7.3 |
 | CU-07.04 | Obtener la cotización del día | Sistema (servidor) | Completo | RF7.4, RF7.5, RF10.7 |
 | CU-07.05 | Fijar la cotización del día | Manager | Completo | RF7.6 |
@@ -157,9 +157,9 @@ uno.
   chofer que necesitan señal de datos (R1). CU-05.12 necesita señal de teléfono.
 - **Cambios sobre lo publicado.** Todo caso que cambia una reserva o un servicio ya
   publicado se relaciona con CU-04.10.
-- **Servicios en conflicto.** CU-02.06 marca en conflicto los servicios que dejan de
-  cumplir RF4.10 (RF4.19). CU-03.02, CU-03.04 y CU-03.06 también marcan los que quedan sin
-  reservas. La manager los resuelve con CU-04.04, CU-04.05, CU-04.06, CU-04.07 o CU-04.08.
+- **Servicios en conflicto.** CU-02.06, CU-03.02, CU-03.04, CU-03.06 y CU-04.04 marcan
+  servicios en conflicto (RF4.19). La manager los resuelve con CU-04.04, CU-04.05,
+  CU-04.06, CU-04.07 o CU-04.08.
 - **Avisos.** CU-01.14, CU-01.17, CU-06.04, CU-07.04 y CU-10.05 dan sus avisos con
   CU-10.01.
 - **Tareas automáticas.** Corren en el servidor. CU-10.05 cubre la copia nocturna, las

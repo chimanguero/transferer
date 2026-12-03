@@ -79,15 +79,15 @@ la ruta es la agenda del chofer.
 **R13. Montos y datos visibles solo a quien corresponde.** En la tablet, el chofer ve el
 monto de una reserva únicamente cuando le toca cobrarla. La tablet es compartida entre
 choferes, así que al cerrar el turno no queda información del chofer anterior en pantalla.
-De sus servicios ve el nombre y el teléfono de los pasajeros, y el documento solo en los
-que cruzan a Chile. El resumen de los servicios de otros choferes no muestra montos, datos
-de pasajeros ni contactos. La tablet guarda los servicios del día en curso y, una vez
-publicado, del siguiente, y borra los datos de pasajeros y contactos de los días
-terminados, una vez enviados sus hechos (Ley 25.326). Las agendas que la manager comparte
-con los choferes siguen la misma regla. La del día de toda la empresa no lleva montos ni
-datos de pasajeros y contactos. La de un chofer lleva el monto de las reservas que le toca
-cobrar, los nombres de los pasajeros y el teléfono del contacto, sin documentos ni
-teléfonos de pasajeros.
+De las reservas de sus servicios ve el nombre y el teléfono de los pasajeros, y el
+documento solo en los que cruzan a Chile. El resumen de los servicios de otros choferes no
+muestra montos, datos de pasajeros ni contactos. La tablet guarda los servicios del día en
+curso y, una vez publicado, del siguiente, y borra los datos de pasajeros y contactos de
+los días terminados, una vez enviados sus hechos (Ley 25.326). Las agendas que la manager
+comparte con los choferes siguen la misma regla. La del día de toda la empresa no lleva
+montos ni datos de pasajeros y contactos. La de un chofer lleva el monto de las reservas
+que le toca cobrar, los nombres de los pasajeros y el teléfono del contacto, sin
+documentos ni teléfonos de pasajeros.
 
 ## Del alcance
 

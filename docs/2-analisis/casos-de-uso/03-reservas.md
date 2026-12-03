@@ -72,7 +72,7 @@ creó y cuándo (RF10.3).
 - **9A. Falta un dato obligatorio o un dato no es válido.**
   1. Todos los datos son obligatorios, salvo el contacto, las observaciones, la lista de
      pasajeros y el monto cuando no cobra el chofer.
-  2. Por ejemplo, cobra el chofer y no hay monto, o la vuelta no es posterior a la ida.
+  2. Incluye que cobre el chofer sin monto y que la vuelta no sea posterior a la ida.
   3. El sistema señala el dato y no guarda.
   4. Vuelve al paso donde se carga ese dato.
 - **9B. La reserva cruza a Chile y no tiene la lista de pasajeros completa.**
@@ -94,6 +94,7 @@ una reserva repartida, cada chofer ve solo lo que cobra en su servicio (R13).
 - CU-02.01, CU-02.02 y CU-02.04 extienden este caso (3A, 5B y 7A).
 - CU-03.03 extiende este caso (9B).
 - CU-03.07 incluye este caso.
+- Este caso extiende CU-03.04 (5B) y CU-04.10 (3G).
 
 ## CU-03.02. Modificar una reserva
 
@@ -110,10 +111,12 @@ una reserva repartida, cada chofer ve solo lo que cobra en su servicio (R13).
 cancelada.
 
 **Postcondición.** La reserva queda con los datos nuevos y el registro de cambios guarda
-quién la cambió, qué y cuándo (RF10.3). Los servicios que dejaron de cubrirla o de cumplir
-RF4.10, o que quedaron sin reservas, quedan en conflicto. Si un servicio publicado la
-cubre, el cambio queda pendiente de publicar o revertir (CU-04.10), y el chofer sigue
-viendo la versión anterior.
+quién la cambió, qué y cuándo (RF10.3). Quedan en conflicto los servicios que dejaron de
+cubrirla o de cumplir RF4.10, los que quedaron sin reservas y los que necesitan que la
+manager vuelva a repartir el monto o a fijar lo que cobra el proveedor. Si servicios
+publicados la cubren, el cambio queda pendiente en cada uno, para publicar o revertir por
+servicio (CU-04.10). Los servicios que toca el cambio van juntos. Hasta entonces, el
+chofer sigue viendo la versión anterior.
 
 **Escenario principal.**
 
@@ -156,7 +159,8 @@ viendo la versión anterior.
 - **6A. Un servicio deja de cubrir la reserva o de cumplir RF4.10.**
   1. Pasa cuando un cambio de fecha, hora, origen, destino o cantidad de pasajeros deja a
      la reserva fuera de lo que cubre el servicio. También cuando el servicio supera la
-     capacidad del vehículo o junta una reserva grupal con otras.
+     capacidad del vehículo o junta una reserva grupal con otras. En un servicio
+     tercerizado no se controla la capacidad, que es del proveedor (CU-04.04, 5C).
   2. El sistema guarda el cambio y marca el servicio en conflicto (RF4.19).
   3. El servicio conserva su vehículo, su chofer y sus reservas, y se destaca en el
      despacho. No se puede publicar hasta que la manager lo resuelva.
@@ -168,19 +172,25 @@ viendo la versión anterior.
      reserva aparece como cubierta en parte (RF4.2) y la manager los ubica con CU-04.05.
   3. Si baja por debajo de lo repartido, los servicios del reparto siguen en 6A.
 - **6C. Cambia el sentido de la reserva.**
-  1. La parte que se saca de la reserva sale del servicio que la cubría.
+  1. La parte que se saca de la reserva sale del servicio que la cubría. Las paradas que
+     quedan sin reservas salen del itinerario.
   2. Si ese servicio queda sin reservas, el sistema lo marca en conflicto (RF4.19). La
      manager decide si lo cancela (CU-04.08) o le suma otra reserva (CU-04.04).
   3. Si la parte que queda deja de encajar en su servicio, ese servicio sigue en 6A.
-- **6D. Cambia el monto, la moneda o quién cobra en una reserva repartida.**
-  1. Si después del cambio cobra el chofer, el sistema marca en conflicto los servicios
-     del reparto (RF4.19) hasta que la manager vuelve a repartir el monto entre ellos
-     (CU-04.05).
-  2. Si pasa a cobrar la oficina o queda sin cargo, los servicios dejan de llevar monto
-     y no quedan en conflicto.
+- **6D. Cambia el monto, la moneda o quién cobra.**
+  1. Si la reserva está repartida y después del cambio cobra el chofer, el sistema marca
+     en conflicto los servicios del reparto (RF4.19) hasta que la manager vuelve a
+     repartir el monto entre ellos (CU-04.05).
+  2. Si la reserva está repartida y pasa a cobrar la oficina o queda sin cargo, los
+     servicios del reparto dejan de llevar monto y no quedan en conflicto por el reparto.
+  3. Si un servicio tercerizado cubre la reserva y antes o después del cambio cobra el
+     chofer, el sistema lo marca en conflicto
+     (RF4.19) hasta que la manager vuelve a fijar lo que cobra el proveedor (CU-04.07).
+  4. En los demás casos, el cambio no deja ningún servicio en conflicto.
 - **7A. Un servicio publicado cubre la reserva.**
   1. El sistema muestra el cambio como pendiente de publicar.
-  2. La manager elige seguir editando, publicarlo o revertirlo (CU-04.10). Publicar
+  2. La manager elige seguir editando, publicarlo o revertirlo (CU-04.10). Se publica o
+     se revierte por servicio, y los servicios que toca este cambio van juntos. Publicar
      actualiza solo los servicios afectados y notifica a sus choferes.
   3. Si el servicio quedó en conflicto (6A, 6C o 6D), no se puede publicar hasta
      resolverlo. Hasta que se publica el arreglo, el chofer sigue viendo la versión
@@ -196,10 +206,13 @@ reserva repartida, cada chofer ve solo lo que cobra en su servicio (R13).
 - CU-03.03 extiende este caso (5B).
 - Este caso incluye CU-07.03 (5D).
 - CU-04.04 y CU-04.08 extienden este caso (6C).
-- CU-04.04, CU-04.05, CU-04.06 y CU-04.07 extienden este caso (6A, 6B y 6C).
-- CU-04.05 extiende este caso (6D).
+- CU-04.04, CU-04.06 y CU-04.07 extienden este caso (6A).
+- CU-04.05 extiende este caso (6A, 6B y 6D).
+- CU-04.07 extiende este caso (6D).
 - CU-04.10 extiende este caso (7A).
 - CU-03.06 incluye este caso.
+- Este caso extiende CU-04.09 (3A).
+- Este caso extiende CU-03.08 (6C).
 
 ## CU-03.03. Cargar la lista de pasajeros
 
@@ -254,7 +267,9 @@ de cambios guarda quién la cambió y cuándo (RF10.3).
      guardar ni publicar.
 - **5D. Un servicio publicado cubre la reserva.**
   1. El sistema muestra el cambio como pendiente de publicar.
-  2. La manager elige seguir editando, publicarlo o revertirlo (CU-04.10).
+  2. La manager elige seguir editando, publicarlo o revertirlo (CU-04.10). Se publica o
+     se revierte por servicio. Si la reserva está repartida, los servicios del reparto
+     van juntos.
 
 **Datos en la tablet.** Los pasajeros bajan a la tablet con la hoja de ruta publicada. El
 chofer del servicio ve, en su detalle, el nombre y el teléfono de cada pasajero, y el
@@ -265,8 +280,10 @@ datos de pasajeros. La tablet los borra al terminar el día, una vez enviados lo
 
 **Relaciones.**
 
-- Este caso extiende CU-03.01 (9B), CU-03.02 (5B), CU-03.05 (8A) y CU-03.06 (7D).
+- Este caso extiende CU-03.01 (9B), CU-03.02 (5B), CU-03.05 (8A), CU-03.06 (7D) y
+  CU-04.09 (3A).
 - CU-04.10 extiende este caso (5D).
+- Este caso extiende CU-03.08 (6C).
 
 ## CU-03.04. Cancelar una reserva
 
@@ -294,7 +311,8 @@ contar entre las reservas por cubrir. El registro de cambios guarda la cancelaci
 2. El sistema muestra los servicios que la cubren y pide el motivo.
 3. La manager carga el motivo y confirma.
 4. El sistema registra la cancelación con el motivo, quién y cuándo, y saca la reserva de
-   los servicios que la cubrían.
+   los servicios que la cubrían. Las paradas que quedan sin reservas salen del
+   itinerario.
 5. El sistema muestra la reserva cancelada.
 
 **Extensiones.**
@@ -320,17 +338,23 @@ contar entre las reservas por cubrir. El registro de cambios guarda la cancelaci
   1. La manager decide si modifica cada uno (CU-04.04) o lo cancela (CU-04.08).
 - **5B. Un servicio publicado cubría la reserva.**
   1. El sistema muestra la cancelación como pendiente de publicar.
-  2. La manager elige seguir editando, publicarla o revertirla (CU-04.10). Publicar
-     actualiza solo los servicios afectados y notifica a sus choferes.
-  3. Si un servicio quedó en conflicto (4C), no se puede publicar hasta resolverlo. Hasta
-     que se publica el arreglo, el chofer sigue viendo la versión anterior, con la marca
-     de servicio en revisión por la oficina (RF5.26).
+  2. La manager la publica en el momento o más tarde (CU-04.10). La cancelación no se
+     revierte. Si fue un error, la manager carga la reserva de nuevo (CU-03.01) o la
+     copia (CU-03.07).
+  3. Se publica por servicio, y los servicios que cubrían la reserva van juntos. Publicar
+     actualiza solo esos servicios y notifica a sus choferes.
+  4. Si un servicio quedó en conflicto (4C), ninguno de los que cubrían la reserva se
+     publica hasta resolverlo. Hasta que se publica el arreglo, el chofer sigue viendo la
+     versión anterior, con la marca de servicio en revisión por la oficina (RF5.26).
 
 **Relaciones.**
 
 - CU-04.04 y CU-04.08 extienden este caso (4C y 5A).
 - CU-04.10 extiende este caso (5B).
+- CU-03.01 y CU-03.07 extienden este caso (5B).
 - CU-03.06 incluye este caso.
+- Este caso extiende CU-04.08 (4A).
+- Este caso extiende CU-03.08 (6C).
 
 ## CU-03.05. Crear una reserva recurrente
 
@@ -436,13 +460,15 @@ registro de cambios guarda quién cambió qué y cuándo (RF10.3).
 - **5A. La manager cancela el molde desde la fecha.**
   1. La manager carga el motivo y confirma.
   2. El sistema cancela cada reserva generada desde esa fecha con las reglas de CU-03.04.
-     Cada reserva cancelada sale de sus servicios.
+     Cada reserva cancelada sale de sus servicios. Las paradas que quedan sin reservas
+     salen del itinerario.
   3. Una reserva con un servicio ya arrancado sigue como en 7E.
   4. El molde no genera más reservas.
 - **5B. Cambia el rango de fechas o los días de la semana.**
   1. El sistema genera las reservas de los días que entran.
   2. La manager carga el motivo, y el sistema cancela las reservas de los días que salen
-     con las reglas de CU-03.04. Cada reserva cancelada sale de sus servicios.
+     con las reglas de CU-03.04. Cada reserva cancelada sale de sus servicios. Las paradas
+     que quedan sin reservas salen del itinerario.
 - **7A. Falta un dato obligatorio o un dato no es válido.**
   1. El sistema señala el dato y no guarda.
   2. Vuelve al paso 5.
@@ -452,8 +478,11 @@ registro de cambios guarda quién cambió qué y cuándo (RF10.3).
 - **7C. Un servicio deja de cubrir una reserva o de cumplir RF4.10.**
   1. El sistema marca el servicio en conflicto (RF4.19), como en CU-03.02, 6A.
   2. Si cambió el sentido, vale CU-03.02, 6C. Si cambió el monto, la moneda o quién cobra
-     en una reserva repartida, vale CU-03.02, 6D.
-  3. La manager lo resuelve cuando quiera, con CU-04.04, CU-04.05, CU-04.06 o CU-04.07.
+     en una reserva repartida o que cubre un servicio tercerizado, vale CU-03.02, 6D. El
+     servicio tercerizado queda en conflicto hasta que la manager vuelve a fijar lo que
+     cobra el proveedor (CU-04.07).
+  3. La manager lo resuelve cuando quiera, con CU-04.04, CU-04.05, CU-04.06, CU-04.07 o
+     CU-04.08.
 - **7D. Después del cambio, las reservas cruzan a Chile sin la lista completa.**
   1. El sistema guarda el cambio y muestra la advertencia de lista incompleta en cada una
      (RF3.8). La advertencia nunca impide guardar ni publicar.
@@ -466,8 +495,11 @@ registro de cambios guarda quién cambió qué y cuándo (RF10.3).
      aplica a la vuelta.
 - **8A. Un servicio publicado cubre alguna de las reservas.**
   1. El sistema muestra los cambios como pendientes de publicar.
-  2. La manager elige seguir editando, publicarlos o revertirlos (CU-04.10).
-  3. Si un servicio quedó en conflicto, no se puede publicar hasta resolverlo. Hasta que
+  2. La manager elige seguir editando, publicarlos o revertirlos (CU-04.10). Se publica
+     o se revierte por servicio, y los servicios que toca el cambio de una misma reserva
+     van juntos.
+  3. Las reservas canceladas (5A y 5B) no se revierten, solo se publican (CU-03.04, 5B).
+  4. Si un servicio quedó en conflicto, no se puede publicar hasta resolverlo. Hasta que
      se publica el arreglo, el chofer sigue viendo la versión anterior, con la marca de
      servicio en revisión por la oficina (RF5.26).
 
@@ -477,8 +509,9 @@ registro de cambios guarda quién cambió qué y cuándo (RF10.3).
 
 - Este caso incluye CU-03.02 (7) y CU-03.04 (5A y 5B).
 - CU-03.03 extiende este caso (7D).
-- CU-04.04, CU-04.05, CU-04.06 y CU-04.07 extienden este caso (7C).
+- CU-04.04, CU-04.05, CU-04.06, CU-04.07 y CU-04.08 extienden este caso (7C).
 - CU-04.10 extiende este caso (8A).
+- Este caso extiende CU-03.08 (6C).
 
 ## CU-03.07. Copiar una reserva
 
@@ -521,6 +554,8 @@ original y no lleva cobros. La original no cambia.
 **Relaciones.**
 
 - Este caso incluye CU-03.01.
+- Este caso extiende CU-03.04 (5B) y CU-04.10 (3G).
+- Este caso extiende CU-03.08 (6C).
 
 ## CU-03.08. Consultar las reservas
 
@@ -574,3 +609,4 @@ pasajeros y contactos. R13 rige en la tablet.
 **Relaciones.**
 
 - CU-03.02, CU-03.03, CU-03.04, CU-03.06 y CU-03.07 extienden este caso (6C).
+- CU-04.01 incluye este caso.

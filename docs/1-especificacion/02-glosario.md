@@ -57,13 +57,14 @@ pedirle a la empresa que le cubra un servicio, y en ese caso actúa como cliente
 sistema vincula el proveedor con el cliente que corresponde a la misma empresa.
 
 **Cobro.** Un pago recibido por una reserva, no necesariamente el total. Lo registra el
-chofer o la oficina. Una reserva puede cobrarse en varios cobros, con distintos medios de
-pago y monedas, y queda cobrada cuando la suma llega al monto o lo pasa. Una reserva que
-cobra la oficina y no tiene monto figura como "sin monto", nunca como cobrada ni como
-pendiente, y puede recibir cobros. Una reserva sin cargo figura como "sin cargo". Cada
-cobro guarda su moneda y su monto originales y cuánto cubre en la moneda de la reserva,
-según la cotización vigente a la hora del cobro, y la cotización usada. La equivalencia la
-calcula el servidor. Un error se corrige con un registro nuevo vinculado al original.
+chofer o la oficina, y se atribuye a quien lo cobró: el chofer, la oficina o un proveedor.
+Una reserva puede cobrarse en varios cobros, con distintos medios de pago y monedas, y
+queda cobrada cuando la suma llega al monto o lo pasa. Una reserva que cobra la oficina y
+no tiene monto figura como "sin monto", nunca como cobrada ni como pendiente, y puede
+recibir cobros. Una reserva sin cargo figura como "sin cargo". Cada cobro guarda su moneda
+y su monto originales y cuánto cubre en la moneda de la reserva, según la cotización
+vigente a la hora del cobro, y la cotización usada. La equivalencia la calcula el
+servidor. Un error se corrige con un registro nuevo vinculado al original.
 
 **Cotización.** El valor oficial de una moneda extranjera en pesos argentinos. El sistema
 guarda cada mañana la última que publicó el BCRA, que queda vigente desde ese momento. La
@@ -82,9 +83,9 @@ ventana horaria y un itinerario de paradas. Agrupa una o varias reservas. Es lo 
 asigna, lo que se terceriza y lo que ve el chofer.
 
 **Reparto de una reserva.** Cuando un grupo no entra en un solo vehículo, una misma
-reserva se reparte entre varios servicios, indicando cuántos pasajeros van en cada uno y,
-si cobra el chofer, cuánto cobra el de cada servicio. Una reserva grupal no comparte
-servicio con otras.
+reserva se reparte entre varios servicios, indicando cuántos pasajeros van en cada uno,
+opcionalmente cuáles y, si cobra el chofer, cuánto cobra el de cada servicio. Una reserva
+grupal no comparte servicio con otras.
 
 **Parada.** Un punto ordenado del itinerario de un servicio, donde suben o bajan pasajeros
 de una o más reservas.
@@ -94,20 +95,21 @@ ciudad) con su país y su ubicación en el mapa. Se guarda en un catálogo para 
 cada vez. Una reserva con origen o destino en un lugar de Chile cruza la frontera.
 
 **Hecho del servicio (evento).** El registro de algo que pasó (llegó a una parada,
-subieron los pasajeros, no se presentaron, entregó, cobró, hubo una incidencia). Lo
-registra el chofer, la manager en su lugar o, en la llegada a una parada, la tablet sola.
-Nunca se modifica ni se borra. Un error se corrige registrando un hecho nuevo.
+subieron los pasajeros, no se presentaron, entregó, cobró, no cobró, hubo una incidencia,
+se anuló un hecho anterior). Lo registra el chofer, la manager en su lugar o, en la
+llegada a una parada, la tablet sola. Nunca se modifica ni se borra. Un error se corrige
+registrando un hecho nuevo.
 
 **Estado del servicio.** Borrador, planificado, publicado, en espera, en curso,
 finalizado, cobrado o cancelado. No se escribe a mano. Se deriva de las acciones de la
-manager (armar, asignar, publicar, cancelar) y de los hechos del servicio. Las reglas se
-definen en los diagramas de estados.
+manager (armar, asignar, tercerizar, publicar, revertir, cancelar) y de los hechos del
+servicio. Las reglas se definen en los diagramas de estados.
 
 **Publicación.** El acto de la manager de cerrar el día. Genera una versión numerada de la
-hoja de ruta que baja a las tablets. Después, cada cambio se publica por separado. Genera
-una versión nueva que actualiza solo los servicios afectados, y se le notifica al chofer
-de cada uno. La marca de servicio en revisión por la oficina baja con la sincronización,
-sin publicación.
+hoja de ruta que baja a las tablets. Después, los cambios se publican o se revierten por
+servicio. Cada publicación genera una versión nueva que actualiza solo los servicios
+afectados, y se le notifica al chofer de cada uno. La marca de servicio en revisión por la
+oficina baja con la sincronización, sin publicación.
 
 **Hoja de ruta.** Los servicios de toda la empresa para un día, en orden, con paradas,
 pasajeros y contactos. Es lo que se publica y lo que se exporta a planilla. En la tablet,
@@ -173,8 +175,9 @@ y nunca "tipo de servicio".
 ## Términos técnicos
 
 **Sincronización sin conexión.** La tablet trabaja siempre contra su almacenamiento local.
-Cuando hay señal, baja la última versión publicada y sube los hechos y posiciones
-registrados mientras no había conexión.
+Cuando hay señal, baja la última versión publicada, la marca de servicio en revisión y los
+hechos que registró la oficina, y sube los hechos y posiciones registrados mientras no
+había conexión.
 
 **Idempotencia.** Propiedad por la que reenviar el mismo dato no lo duplica. Cada hecho y
 cada posición nace en la tablet con un identificador único (UUID), y el servidor ignora el

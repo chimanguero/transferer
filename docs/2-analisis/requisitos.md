@@ -91,11 +91,11 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.3 | Ver qué vehículos y choferes están libres en un horario. | Manager, Dirección | Alta | |
 | RF4.4 | *Descartado.* Lo cubre RF8.2. | | | |
 | RF4.5 | Armar un servicio con una o varias reservas, con su hora estimada de inicio y de fin. | Manager | Alta | |
-| RF4.6 | Repartir una reserva entre varios servicios, con la cantidad de pasajeros de cada uno y, si cobra el chofer, cuánto cobra en cada servicio. | Manager | Alta |  |
+| RF4.6 | Repartir una reserva entre varios servicios, con la cantidad de pasajeros de cada uno, opcionalmente cuáles y, si cobra el chofer, cuánto cobra en cada servicio. | Manager | Alta |  |
 | RF4.7 | Ordenar las paradas de un servicio. | Manager | Alta | |
 | RF4.8 | Asignar un vehículo y un chofer a un servicio, y cambiarlos. | Manager | Alta | R6 |
 | RF4.9 | Tercerizar un servicio a un proveedor. | Manager | Alta | |
-| RF4.10 | Impedir que un servicio supere la capacidad del vehículo, se superponga con otro del mismo vehículo o chofer, use un vehículo no disponible o junte una reserva grupal con otras. | Sistema | Alta |  |
+| RF4.10 | Impedir que un servicio supere la capacidad del vehículo en algún tramo, se superponga con otro del mismo vehículo o chofer, use un vehículo no disponible o junte una reserva grupal con otras. | Sistema | Alta |  |
 | RF4.11 | Publicar el día. | Manager | Alta | |
 | RF4.12 | Ver los cambios de reservas y servicios hechos después de publicar, y publicarlos o revertirlos. | Manager | Alta | |
 | RF4.13 | Ver qué versión de la hoja de ruta recibió cada tablet y si el chofer confirmó que la vio. | Manager, Dirección | Alta | R1, R18 |
@@ -104,7 +104,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.16 | Ver los hechos registrados en cada servicio, con quién los registró y cuándo. | Manager, Dirección | Alta | R9 |
 | RF4.17 | Registrar un hecho de un servicio en lugar del chofer. | Manager | Alta | R8 |
 | RF4.18 | Modificar el horario, las reservas y las paradas de un servicio. | Manager | Alta | |
-| RF4.19 | Marcar en conflicto los servicios que dejan de cumplir RF4.10, o que quedan sin reservas, por un cambio en una reserva o en la disponibilidad de un vehículo. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta |  |
+| RF4.19 | Marcar en conflicto los servicios que dejan de cumplir RF4.10, que dejan de cubrir una reserva, que quedan sin reservas o cuyo reparto del monto, o lo que cobra el proveedor, deja de corresponder con la reserva, por un cambio en una reserva, en el horario de un servicio o en la disponibilidad de un vehículo. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta |  |
 
 ## Módulo 5. Ejecución del servicio
 
@@ -113,8 +113,8 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF5.1 | Ver la hoja de ruta del día, con el detalle de los servicios propios y un resumen de los ajenos. | Chofer | Alta | R13 |
 | RF5.2 | Ver la hoja de ruta del día siguiente, una vez publicada. | Chofer | Alta | |
 | RF5.3 | Ver el monto de una reserva solo cuando la cobra el chofer. | Sistema | Alta | R13 |
-| RF5.4 | Recibir una notificación en la tablet cuando llega una versión que cambia los servicios propios, con los cambios destacados. | Chofer | Alta | R18 |
-| RF5.5 | Confirmar que se vieron los cambios de una versión. | Chofer | Alta | R18 |
+| RF5.4 | Recibir una notificación en la tablet cuando llega la primera versión del día o una versión que cambia los servicios propios, con los cambios destacados. | Chofer | Alta | R18 |
+| RF5.5 | Confirmar que se vio una versión y sus cambios. | Chofer | Alta | R18 |
 | RF5.6 | Mostrar, durante un servicio en curso, el servicio y un mapa con sus paradas y la posición del vehículo. Las paradas visitadas quedan marcadas. | Sistema | Alta | |
 | RF5.7 | Usar el mapa sin conexión, con la zona de operación guardada en la tablet. | Sistema | Alta | R1 |
 | RF5.8 | Detectar la llegada a una parada y registrarla como un hecho automático. | Sistema | Alta | R8 |
@@ -135,7 +135,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF5.23 | Borrar de la tablet los datos de pasajeros y contactos de los días terminados, una vez enviados sus hechos. | Sistema | Alta | R13 |
 | RF5.24 | Abrir la aplicación sola al encender la tablet. | Sistema | Alta | R3 |
 | RF5.25 | Conservar en la tablet los hechos y posiciones enviados hasta que el servidor confirma una copia nocturna posterior. | Sistema | Alta | R1, R20 |
-| RF5.26 | Mostrar al chofer que un servicio publicado está en revisión por la oficina desde que entra en conflicto hasta que se publica el arreglo, sin el detalle, con la última versión publicada. | Sistema | Alta | R6, R18 |
+| RF5.26 | Mostrar al chofer que un servicio publicado está en revisión por la oficina desde que entra en conflicto hasta que se publica el arreglo o se revierte el cambio, sin el detalle, con la última versión publicada. | Sistema | Alta | R6, R18 |
 
 ## Módulo 6. Seguimiento de la flota
 
@@ -155,7 +155,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | Código | Requisito | Usuarios | Prioridad | Origen |
 |---|---|---|---|---|
 | RF7.1 | Ver el estado de cobro de cada reserva (cobrada, pendiente, sin monto o sin cargo) y lo que falta cobrar, en la moneda de la reserva. | Manager, Dirección | Alta | R10 |
-| RF7.2 | Registrar un cobro de la oficina, total o parcial, con lo recibido, su moneda y el medio de pago. | Manager | Alta | R10, R11 |
+| RF7.2 | Registrar desde la oficina un cobro de la oficina o de un proveedor, total o parcial, con lo recibido, su moneda y el medio de pago. | Manager | Alta | R10, R11 |
 | RF7.3 | Calcular cuánto cubre un cobro en otra moneda, con la cotización vigente a la hora del cobro. | Sistema | Alta | R10 |
 | RF7.4 | Guardar cada mañana la cotización oficial del BCRA de las monedas de la operación. | Sistema | Alta | |
 | RF7.5 | Si no se pudo obtener la cotización del día, seguir con la última guardada y dar un aviso a la manager. | Sistema | Media | |
@@ -206,7 +206,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 |---|---|---|
 | RNF1 | **Sin conexión.** La tablet trabaja un día completo sin señal. Lo registrado se guarda al momento y sobrevive a un apagado sin aviso. | R1, R3 |
 | RNF2 | **Sincronización.** Con señal, un hecho llega al servidor en menos de un minuto. Reenviar un hecho o una posición no los duplica. | R1 |
-| RNF3 | **Doble hora.** Cada hecho y cada posición guardan la hora de la tablet y la hora de llegada al servidor. Los reportes usan la primera. La vista de hechos muestra las dos. | R1 |
+| RNF3 | **Doble hora.** Cada hecho y cada posición guardan la hora en que pasó y la hora de llegada al servidor. En la tablet, la hora en que pasó es la de la tablet. En un hecho que registra la manager, es la que ella indica. Los reportes usan la primera. La vista de hechos muestra las dos. | R1 |
 | RNF4 | **Consumo de datos.** La tablet consume lo mínimo posible y menos de 1 GB por mes en la operación normal. Envía solo lo nuevo, y lo grande (el mapa y las actualizaciones de Android) baja por Wi-Fi. | R2 |
 | RNF5 | **Respuesta.** Las pantallas del despacho responden en menos de un segundo con un día de 60 reservas. La tablet abre la hoja de ruta en menos de dos segundos. | R21 |
 | RNF6 | **Escala.** El sistema funciona sin cambios con el doble de vehículos, choferes y reservas por día. | R21 |
