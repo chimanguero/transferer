@@ -33,21 +33,21 @@ agrupando reservas, reparto de un grupo grande en varios vehículos, orden de la
 asignación de vehículo y chofer o tercerización a un proveedor. El sistema impide superar
 la capacidad de un vehículo, superponer servicios del mismo vehículo o chofer y usar un
 vehículo no disponible. Si un cambio en una reserva o en la disponibilidad de un vehículo
-rompe esas reglas, marca los servicios afectados en conflicto. Un servicio en conflicto
-conserva lo asignado, se destaca en el despacho y no se publica hasta que se resuelva.
-Publicación del día con versión numerada, publicación o reversión de cada cambio posterior
-y seguimiento de qué tablet recibió cada versión y si el chofer la confirmó. Registro de
-hechos en lugar del chofer cuando hace falta.
+rompe esas reglas o deja un servicio sin reservas, marca los servicios afectados en
+conflicto. Un servicio en conflicto conserva lo asignado, se destaca en el despacho y no
+se publica hasta que se resuelva. Publicación del día con versión numerada, publicación o
+reversión de cada cambio posterior y seguimiento de qué tablet recibió cada versión y si
+el chofer la confirmó. Registro de hechos en lugar del chofer cuando hace falta.
 
-**5. Ejecución del servicio (aplicación del chofer).**
-Hoja de ruta del día en la tablet, con los servicios de toda la empresa, los cambios de
-cada versión destacados y la confirmación de que el chofer los vio. Vista del servicio en
-curso con un mapa de sus paradas y la posición del vehículo, también sin señal. Detección
-automática de la llegada a cada parada por GPS. Lo que falta registrar en cada servicio.
-Registro de los hechos del viaje con un
-toque: pasajeros a bordo, no se presentó, entregados, cobro (parcial o total, con medio de
-pago), cobro no realizado e incidencias. Acceso a la navegación y al teléfono del
-contacto. Funciona sin conexión.
+**5. Ejecución del servicio (aplicación del chofer).** Hoja de ruta del día en la tablet,
+con los servicios de toda la empresa, los cambios de cada versión destacados, la
+confirmación de que el chofer los vio y la marca de servicio en revisión por la oficina.
+Vista del servicio en curso con un mapa de sus paradas y la posición del vehículo, también
+sin señal. Detección automática de la llegada a cada parada por GPS. Lo que falta
+registrar en cada servicio. Registro de los hechos del viaje con un toque: pasajeros a
+bordo, no se presentó, entregados, cobro (parcial o total, con medio de pago), cobro no
+realizado e incidencias. Acceso a la navegación y al teléfono del contacto. Funciona sin
+conexión.
 
 **6. Seguimiento de la flota.**
 Registro de la posición GPS del vehículo durante el turno. Mapa en vivo con la última
@@ -83,8 +83,8 @@ notificación push en su celular, para que se entere aunque no esté frente a la
 computadora. Al dueño no le llegan notificaciones; puede ver los avisos al entrar al
 sistema. El administrador recibe un aviso cuando falla una tarea automática.
 *Además:* registro de cambios con quién cambió qué, parámetros configurables sin tocar el
-código (por ejemplo, frecuencia del GPS o tiempo de detención que dispara un
-aviso) y copias de seguridad.
+código (por ejemplo, frecuencia del GPS o tiempo de detención que dispara un aviso) y
+copias de seguridad.
 
 ## Expansiones futuras
 
@@ -110,15 +110,14 @@ modelo pero no usan el sistema.
 
 ### Roles con acceso
 
-**Manager.**
-Arma y sostiene la operación. Toma los pedidos, carga las reservas, arma los servicios,
-asigna vehículos y choferes, terceriza lo que no puede cubrir y publica el día. Es la
-única autoridad sobre quién hace qué. También mantiene los catálogos, da de alta a los
-choferes y restablece contraseñas y PIN. Usa el sistema
-desde una computadora en la oficina, muchas horas por día y con interrupciones constantes
-(teléfono, mensajes). Es el usuario de mayor frecuencia y el que hace las operaciones más
-complejas, así que el diseño del despacho prioriza resolver cada tarea en pocos pasos y
-que el estado del día se entienda de un vistazo.
+**Manager.** Arma y sostiene la operación. Toma los pedidos, carga las reservas, arma los
+servicios, asigna vehículos y choferes, terceriza lo que no puede cubrir y publica el día.
+Es la única autoridad sobre quién hace qué. También mantiene los catálogos, da de alta a
+los choferes y restablece contraseñas y PIN. Usa el sistema desde una computadora en la
+oficina, muchas horas por día y con interrupciones constantes (teléfono, mensajes). Es el
+usuario de mayor frecuencia y el que hace las operaciones más complejas, así que el diseño
+del despacho prioriza resolver cada tarea en pocos pasos y que el estado del día se
+entienda de un vistazo.
 
 **Chofer.**
 Ejecuta los servicios y registra lo que pasa en el viaje. Nunca modifica reservas ni

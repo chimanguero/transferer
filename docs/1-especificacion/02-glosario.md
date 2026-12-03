@@ -58,11 +58,12 @@ sistema vincula el proveedor con el cliente que corresponde a la misma empresa.
 
 **Cobro.** Un pago recibido por una reserva, no necesariamente el total. Lo registra el
 chofer o la oficina. Una reserva puede cobrarse en varios cobros, con distintos medios de
-pago y monedas, y queda cobrada cuando la suma llega al monto o lo pasa. Cada cobro guarda
-su moneda y su monto originales y cuánto cubre en la moneda de la reserva, según la
-cotización vigente a la hora del cobro, y la cotización usada. La equivalencia la calcula
-el servidor. Un error
-se corrige con un registro nuevo vinculado al original.
+pago y monedas, y queda cobrada cuando la suma llega al monto o lo pasa. Una reserva que
+cobra la oficina y no tiene monto figura como "sin monto", nunca como cobrada ni como
+pendiente, y puede recibir cobros. Una reserva sin cargo figura como "sin cargo". Cada
+cobro guarda su moneda y su monto originales y cuánto cubre en la moneda de la reserva,
+según la cotización vigente a la hora del cobro, y la cotización usada. La equivalencia la
+calcula el servidor. Un error se corrige con un registro nuevo vinculado al original.
 
 **Cotización.** El valor oficial de una moneda extranjera en pesos argentinos. El sistema
 guarda cada mañana la última que publicó el BCRA, que queda vigente desde ese momento. La
@@ -105,7 +106,8 @@ definen en los diagramas de estados.
 **Publicación.** El acto de la manager de cerrar el día. Genera una versión numerada de la
 hoja de ruta que baja a las tablets. Después, cada cambio se publica por separado. Genera
 una versión nueva que actualiza solo los servicios afectados, y se le notifica al chofer
-de cada uno.
+de cada uno. La marca de servicio en revisión por la oficina baja con la sincronización,
+sin publicación.
 
 **Hoja de ruta.** Los servicios de toda la empresa para un día, en orden, con paradas,
 pasajeros y contactos. Es lo que se publica y lo que se exporta a planilla. En la tablet,

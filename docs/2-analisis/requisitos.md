@@ -14,7 +14,8 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
   todos los permisos de la manager, así que no se lo repite donde ya figura la manager.
 - **Prioridad.**
   - *Alta.* Sin esto, la entrega del módulo no sirve.
-  - *Media.* Entra en la entrega si hay margen. Se recorta después de las de prioridad baja.
+  - *Media.* Entra en la entrega si hay margen.
+    Se recorta después de las de prioridad baja.
   - *Baja.* Mejora deseable. Es lo primero que se recorta.
 - **Origen.** La restricción de la que sale el requisito, cuando hay una.
 
@@ -79,6 +80,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF3.15 | Ver el estado de cada reserva. | Manager, Dirección | Alta | |
 | RF3.16 | Copiar una reserva como base de una nueva. | Manager | Baja | |
 | RF3.17 | Importar la lista de pasajeros de una reserva desde una planilla. | Manager | Media | R4 |
+| RF3.18 | Advertir cuando una reserva que cobra la oficina no tiene monto. | Sistema | Media | |
 
 ## Módulo 4. Despacho
 
@@ -102,7 +104,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.16 | Ver los hechos registrados en cada servicio, con quién los registró y cuándo. | Manager, Dirección | Alta | R9 |
 | RF4.17 | Registrar un hecho de un servicio en lugar del chofer. | Manager | Alta | R8 |
 | RF4.18 | Modificar el horario, las reservas y las paradas de un servicio. | Manager | Alta | |
-| RF4.19 | Marcar en conflicto los servicios que dejan de cumplir RF4.10 por un cambio en una reserva o en la disponibilidad de un vehículo. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta | |
+| RF4.19 | Marcar en conflicto los servicios que dejan de cumplir RF4.10, o que quedan sin reservas, por un cambio en una reserva o en la disponibilidad de un vehículo. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta |  |
 
 ## Módulo 5. Ejecución del servicio
 
@@ -133,6 +135,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF5.23 | Borrar de la tablet los datos de pasajeros y contactos de los días terminados, una vez enviados sus hechos. | Sistema | Alta | R13 |
 | RF5.24 | Abrir la aplicación sola al encender la tablet. | Sistema | Alta | R3 |
 | RF5.25 | Conservar en la tablet los hechos y posiciones enviados hasta que el servidor confirma una copia nocturna posterior. | Sistema | Alta | R1, R20 |
+| RF5.26 | Mostrar al chofer que un servicio publicado está en revisión por la oficina desde que entra en conflicto hasta que se publica el arreglo, sin el detalle, con la última versión publicada. | Sistema | Alta | R6, R18 |
 
 ## Módulo 6. Seguimiento de la flota
 
@@ -151,7 +154,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 
 | Código | Requisito | Usuarios | Prioridad | Origen |
 |---|---|---|---|---|
-| RF7.1 | Ver el estado de cobro de cada reserva y lo que falta cobrar, en la moneda de la reserva. | Manager, Dirección | Alta | R10 |
+| RF7.1 | Ver el estado de cobro de cada reserva (cobrada, pendiente, sin monto o sin cargo) y lo que falta cobrar, en la moneda de la reserva. | Manager, Dirección | Alta | R10 |
 | RF7.2 | Registrar un cobro de la oficina, total o parcial, con lo recibido, su moneda y el medio de pago. | Manager | Alta | R10, R11 |
 | RF7.3 | Calcular cuánto cubre un cobro en otra moneda, con la cotización vigente a la hora del cobro. | Sistema | Alta | R10 |
 | RF7.4 | Guardar cada mañana la cotización oficial del BCRA de las monedas de la operación. | Sistema | Alta | |
