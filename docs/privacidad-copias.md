@@ -17,8 +17,8 @@ subirse, así que en el Drive no hay nada legible sin la contraseña de las copi
 ## Con quién se comparte
 
 Con nadie. Los archivos quedan en el Drive de la empresa y solo los lee el servidor de
-Transferer, o el que lo reemplace, para restaurar una copia. No se usan para publicidad, ni para entrenar modelos, ni para
-ningún fin distinto de la copia de seguridad.
+Transferer, o el que lo reemplace, para restaurar una copia. No se usan para publicidad,
+ni para entrenar modelos, ni para ningún fin distinto de la copia de seguridad.
 
 El uso de la información recibida de las APIs de Google se ajusta a la
 [Política de datos del usuario de los servicios de API de Google](https://developers.google.com/terms/api-services-user-data-policy),

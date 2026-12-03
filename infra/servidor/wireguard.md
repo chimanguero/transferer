@@ -76,5 +76,5 @@ Clave pública del servidor: `XvFHSRzc5+tLYUkOdizyNyCVod3ptNALJfx2Ov0ogEk=`.
 
 ## Dar de baja un equipo
 
-Borrar su bloque `[Peer]` de `wg0.conf` y correr `systemctl restart wg-quick@wg0`. Si es una
-tablet, revocar además su credencial en el sistema (R25).
+Borrar su bloque `[Peer]` de `wg0.conf` y correr `systemctl restart wg-quick@wg0`. Si es
+una tablet, revocar además su credencial en el sistema (R25).

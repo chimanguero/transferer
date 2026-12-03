@@ -8,8 +8,9 @@ Nació para una empresa de traslados turísticos de Ushuaia (Tierra del Fuego, A
 que opera hacia Tolhuin, Río Grande y Punta Arenas (Chile), donde gran parte de las rutas
 no tiene señal de celular.
 
-> **Estado:** en diseño. La especificación está escrita; el análisis, el diseño y el código
-> vienen a continuación. El avance se registra en [`docs/`](docs/).
+> **Estado:** en análisis. La especificación y los requisitos están escritos. Los casos de
+> uso están en curso. El diseño y el código vienen después. El avance se registra en
+> [`docs/`](docs/).
 
 ## Qué resuelve
 
