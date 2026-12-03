@@ -16,9 +16,10 @@ desde la primera versión.
 con chip de datos (LTE con banda 28, la de mayor alcance en las rutas de la zona), fijas
 en el vehículo y alimentadas por él. La aplicación del chofer no tiene soporte en iOS ni
 en celulares personales de los choferes. La instalación no pasa por tiendas, la hace el
-administrador. Las tablets usan solo datos móviles. Lo chico y crítico (la aplicación, el
-WebView, Chrome y los parches de seguridad) se actualiza por datos. Lo grande (las
-actualizaciones de Android y el mapa de la zona) se actualiza con Wi-Fi.
+administrador. Las tablets usan solo datos móviles y voz, con altavoz para las llamadas.
+Lo chico y crítico (la aplicación, el WebView, Chrome y los parches de seguridad) se
+actualiza por datos. Lo grande (las actualizaciones de Android y el mapa de la zona) se
+actualiza con Wi-Fi.
 
 **R3. Alimentación y temperatura.** La tablet queda fija en el vehículo, se carga con el
 vehículo en contacto y pasa la noche con su propia batería. En invierno puede no cargar
@@ -80,14 +81,14 @@ la ruta es la agenda del chofer.
 monto de una reserva únicamente cuando le toca cobrarla. La tablet es compartida entre
 choferes, así que al cerrar el turno no queda información del chofer anterior en pantalla.
 De las reservas de sus servicios ve el nombre y el teléfono de los pasajeros, y el
-documento solo en los que cruzan a Chile. El resumen de los servicios de otros choferes no
-muestra montos, datos de pasajeros ni contactos. La tablet guarda los servicios del día en
-curso y, una vez publicado, del siguiente, y borra los datos de pasajeros y contactos de
-los días terminados, una vez enviados sus hechos (Ley 25.326). Las agendas que la manager
-comparte con los choferes siguen la misma regla. La del día de toda la empresa no lleva
-montos ni datos de pasajeros y contactos. La de un chofer lleva el monto de las reservas
-que le toca cobrar, los nombres de los pasajeros y el teléfono del contacto, sin
-documentos ni teléfonos de pasajeros.
+documento solo en las reservas que cruzan a Chile. El resumen de los servicios de otros
+choferes no muestra montos, datos de pasajeros ni contactos. La tablet guarda los
+servicios del día en curso y, una vez publicado, del siguiente, y borra los datos de
+pasajeros y contactos de los días terminados, una vez enviados sus hechos (Ley 25.326).
+Las agendas que la manager comparte con los choferes siguen la misma regla. La del día de
+toda la empresa no lleva montos ni datos de pasajeros y contactos. La de un chofer lleva
+el monto de las reservas que le toca cobrar, los nombres de los pasajeros y el teléfono
+del contacto, sin documentos ni teléfonos de pasajeros.
 
 ## Del alcance
 

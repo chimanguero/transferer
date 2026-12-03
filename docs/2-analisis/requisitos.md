@@ -114,7 +114,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF5.2 | Ver la hoja de ruta del día siguiente, una vez publicada. | Chofer | Alta | |
 | RF5.3 | Ver el monto de una reserva solo cuando la cobra el chofer. | Sistema | Alta | R13 |
 | RF5.4 | Recibir una notificación en la tablet cuando llega la primera versión del día o una versión que cambia los servicios propios, con los cambios destacados. | Chofer | Alta | R18 |
-| RF5.5 | Confirmar que se vio una versión y sus cambios. | Chofer | Alta | R18 |
+| RF5.5 | Confirmar que se vio la última versión y sus cambios. La confirmación cubre las versiones anteriores. | Chofer | Alta | R18 |
 | RF5.6 | Mostrar, durante un servicio en curso, el servicio y un mapa con sus paradas y la posición del vehículo. Las paradas visitadas quedan marcadas. | Sistema | Alta | |
 | RF5.7 | Usar el mapa sin conexión, con la zona de operación guardada en la tablet. | Sistema | Alta | R1 |
 | RF5.8 | Detectar la llegada a una parada y registrarla como un hecho automático. | Sistema | Alta | R8 |
@@ -132,7 +132,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF5.20 | Ver la hoja de ruta y registrar hechos sin conexión. | Sistema | Alta | R1, R3 |
 | RF5.21 | Mostrar cuántos hechos faltan enviar y cuándo fue la última sincronización. | Sistema | Alta | R1 |
 | RF5.22 | Guardar en la tablet los servicios del día en curso y, una vez publicado, del siguiente, y mostrar al chofer solo lo que puede ver. | Sistema | Alta | R13 |
-| RF5.23 | Borrar de la tablet los datos de pasajeros y contactos de los días terminados, una vez enviados sus hechos. | Sistema | Alta | R13 |
+| RF5.23 | Borrar de la tablet los datos de pasajeros y contactos de los días terminados, una vez enviados sus hechos, y todos al revocarse su credencial. | Sistema | Alta | R13 |
 | RF5.24 | Abrir la aplicación sola al encender la tablet. | Sistema | Alta | R3 |
 | RF5.25 | Conservar en la tablet los hechos y posiciones enviados hasta que el servidor confirma una copia nocturna posterior. | Sistema | Alta | R1, R20 |
 | RF5.26 | Mostrar al chofer que un servicio publicado está en revisión por la oficina desde que entra en conflicto hasta que se publica el arreglo o se revierte el cambio, sin el detalle, con la última versión publicada. | Sistema | Alta | R6, R18 |
@@ -206,7 +206,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 |---|---|---|
 | RNF1 | **Sin conexión.** La tablet trabaja un día completo sin señal. Lo registrado se guarda al momento y sobrevive a un apagado sin aviso. | R1, R3 |
 | RNF2 | **Sincronización.** Con señal, un hecho llega al servidor en menos de un minuto. Reenviar un hecho o una posición no los duplica. | R1 |
-| RNF3 | **Doble hora.** Cada hecho y cada posición guardan la hora en que pasó y la hora de llegada al servidor. En la tablet, la hora en que pasó es la de la tablet. En un hecho que registra la manager, es la que ella indica. Los reportes usan la primera. La vista de hechos muestra las dos. | R1 |
+| RNF3 | **Doble hora.** Cada hecho y cada posición guardan la hora en que pasó y la hora de llegada al servidor. En la tablet, la hora en que pasó es la de la tablet. En un hecho que registra la manager, es la que ella indica. Los reportes usan la primera. La tablet muestra la primera. La vista de hechos de la web muestra las dos. | R1 |
 | RNF4 | **Consumo de datos.** La tablet consume lo mínimo posible y menos de 1 GB por mes en la operación normal. Envía solo lo nuevo, y lo grande (el mapa y las actualizaciones de Android) baja por Wi-Fi. | R2 |
 | RNF5 | **Respuesta.** Las pantallas del despacho responden en menos de un segundo con un día de 60 reservas. La tablet abre la hoja de ruta en menos de dos segundos. | R21 |
 | RNF6 | **Escala.** El sistema funciona sin cambios con el doble de vehículos, choferes y reservas por día. | R21 |
@@ -215,7 +215,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RNF9 | **Ingreso.** Después de varios intentos fallidos, el ingreso de ese usuario a la web se bloquea unos minutos. Las direcciones atacantes también se bloquean por un tiempo. Ningún bloqueo es permanente. | R23 |
 | RNF10 | **Seguridad.** Las actualizaciones de seguridad se aplican dentro de la semana, de forma automática donde se pueda. | R19, R23, R25 |
 | RNF11 | **Privacidad.** Los datos personales se tratan según la Ley 25.326. Se guarda lo mínimo y se conserva lo que fijan R7 y R13. | R7, R13 |
-| RNF12 | **Tablet.** Los controles se usan con guantes y se leen al sol a un brazo de distancia. Cada hecho se registra con un toque. | R22 |
+| RNF12 | **Tablet.** Los controles se usan con guantes y se leen al sol a un brazo de distancia. Un hecho simple se registra con un toque. Un hecho con datos se carga eligiendo de listas configurables, con texto libre optativo, y se confirma con un toque. | R22 |
 | RNF13 | **Despacho.** Las tareas frecuentes de la manager se resuelven en pocos pasos, y el estado del día se entiende de un vistazo. | |
 | RNF14 | **Actualizaciones de la tablet.** La aplicación se actualiza sola por datos, sin intervención del chofer y sin perder lo que falta enviar. | R2, R3 |
 | RNF15 | **Plataformas.** La aplicación web funciona en las versiones actuales de Chrome, Edge, Firefox y Safari (macOS, y iOS 16.4 o posterior), en computadora y celular. La de la tablet, en las tablets Android de R2. | R2 |

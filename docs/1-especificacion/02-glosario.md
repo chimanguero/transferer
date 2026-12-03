@@ -120,6 +120,9 @@ y modalidad. Ve el día en curso y, una vez publicado, el siguiente.
 **Jornada.** El día de trabajo de la operación. Termina a la hora estimada de fin del
 último servicio del día, más un margen configurable.
 
+**Día terminado.** En la tablet, el día queda terminado con el cierre automático de los
+turnos de la madrugada siguiente.
+
 **Turno.** El período en que un chofer está a cargo de un vehículo, desde que se
 identifica en la tablet hasta que cierra el turno o el sistema lo cierra solo. Los hechos
 que registra y las posiciones GPS se atribuyen al chofer del turno. Un turno cerrado
@@ -176,8 +179,9 @@ y nunca "tipo de servicio".
 
 **Sincronización sin conexión.** La tablet trabaja siempre contra su almacenamiento local.
 Cuando hay señal, baja la última versión publicada, la marca de servicio en revisión y los
-hechos que registró la oficina, y sube los hechos y posiciones registrados mientras no
-había conexión.
+hechos que registró la oficina. Al tomar turno, baja también los hechos y las
+confirmaciones del día de los servicios del chofer. Sube los hechos, las posiciones y las
+confirmaciones de versión registrados mientras no había conexión.
 
 **Idempotencia.** Propiedad por la que reenviar el mismo dato no lo duplica. Cada hecho y
 cada posición nace en la tablet con un identificador único (UUID), y el servidor ignora el

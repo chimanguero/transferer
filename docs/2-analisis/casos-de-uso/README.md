@@ -14,6 +14,10 @@ uno.
     postcondición, escenario principal, extensiones y relaciones.
   - *Breve.* Lleva el actor, los requisitos, el objetivo en una línea y las reglas que
     aplican.
+- **Secciones del nivel Completo.** Según el caso, también "Datos en la tablet" o
+  "Datos visibles": qué se muestra, a quién y cuándo se borra.
+- **Extensiones en cualquier paso.** En los casos que corren en la tablet, `*A` es sin
+  señal (RF5.20) y `*B` es la tablet que se apaga (RF5.24).
 
 ## Módulo 1. Cuentas, roles y dispositivos
 
@@ -168,8 +172,8 @@ uno.
 
 ## Requisitos sin caso de uso propio
 
-- **RF5.20.** Se cubre como extensión sin señal en cada caso del chofer.
-- **RF5.24.** Se cubre como extensión de tablet apagada en cada caso del chofer.
+- **RF5.20.** Se cubre con la extensión `*A` en cada caso que corre en la tablet.
+- **RF5.24.** Se cubre con la extensión `*B` en cada caso que corre en la tablet.
 - **RF6.5.** Cálculo del sistema. Lo usan CU-06.03, CU-08.01 y CU-08.02.
 - **RF8.1.** Cálculo del sistema a partir de los turnos. Lo usa CU-08.01.
 - **RF10.3.** Se cumple en cada caso que cambia reservas, servicios, catálogos, usuarios,

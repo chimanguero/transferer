@@ -5,8 +5,8 @@ publicación y los hechos que se consultan o se registran desde la oficina. Las
 convenciones están en `README.md`.
 
 Todos los casos corren en la aplicación web. Donde figura la manager, también actúa el
-administrador. Ningún caso de este módulo corre en la tablet, así que no llevan
-extensiones sin señal (R1) ni de tablet apagada (R3). Lo que baja a la tablet se indica en
+administrador. Ningún caso de este módulo corre en la tablet. No llevan extensiones sin
+señal (R1) ni de tablet apagada (R3). Lo que baja a la tablet se indica en
 "Datos en la tablet".
 
 ## CU-04.01. Consultar el calendario de reservas y servicios
@@ -407,12 +407,12 @@ repartió y cuándo (RF10.3).
 
 **Datos en la tablet.** El reparto baja a la tablet con la publicación. Cada chofer del
 reparto ve la reserva en el detalle de su servicio, con la cantidad de pasajeros que
-lleva y la lista completa de pasajeros de la reserva, con el nombre y el teléfono, y el
-documento solo si el servicio cruza a Chile. Si el reparto indica cuáles van en su
-servicio, los ve resaltados. Si cobra el chofer, cada uno ve solo lo que cobra en su
-servicio, con la moneda de la reserva. De los servicios ajenos del reparto ve solo el
-resumen, sin montos ni datos de pasajeros y contactos. La tablet borra los datos de
-pasajeros y contactos de los días terminados (R13).
+lleva y la lista completa de pasajeros de la reserva, con el nombre y el teléfono. Ve el
+documento solo si la reserva cruza a Chile, por su origen o su destino. Si el reparto
+indica cuáles van en su servicio, los ve resaltados. Si cobra el chofer, cada uno ve solo
+lo que cobra en su servicio, con la moneda de la reserva. De los servicios ajenos del
+reparto ve solo el resumen, sin montos ni datos de pasajeros y contactos. La tablet borra
+los datos de pasajeros y contactos de los días terminados (R13).
 
 **Relaciones.**
 
@@ -638,7 +638,7 @@ guarda la cancelación (RF10.3).
 
 - **2A. El servicio ya arrancó.**
   1. El sistema no cancela. Desde que el servicio arranca, solo se registran hechos.
-- **2B. El servicio está en conflicto porque quedó sin reservas.**
+- **2B. El servicio está en conflicto por quedar sin reservas.**
   1. El sistema muestra que no cubre ninguna reserva.
   2. Sigue en el paso 3.
 - **3A. La manager desiste.**
@@ -724,8 +724,9 @@ por separado (CU-04.10). El registro de cambios guarda la publicación (RF10.3).
   2. El sistema no publica. Lo informa y lista los servicios bloqueados, con el motivo de
      cada uno.
   3. El día sigue sin publicar. Se publica con este caso cuando al menos un servicio
-     queda listo, porque la manager resolvió su conflicto (CU-04.04 a CU-04.07) o le
-     asignó vehículo y chofer o lo tercerizó (CU-04.06 o CU-04.07).
+     queda listo. Un servicio queda listo cuando la manager resuelve su conflicto
+     (CU-04.04 a CU-04.07), o le asigna vehículo y chofer o lo terceriza (CU-04.06 o
+     CU-04.07).
 - **3A. La manager resuelve una advertencia antes de publicar.**
   1. Carga la lista de pasajeros (CU-03.03) o el monto de la reserva (CU-03.02).
   2. Vuelve al paso 2.
@@ -745,9 +746,9 @@ por separado (CU-04.10). El registro de cambios guarda la publicación (RF10.3).
 **Datos en la tablet.** La versión baja con la sincronización a todas las tablets, con el
 detalle de todos los servicios del día (RF5.22). Cada chofer ve, en cualquier tablet, el
 detalle de sus servicios, con el nombre y el teléfono de los pasajeros y el documento solo
-en los que cruzan a Chile. Ve el monto de una reserva solo cuando la cobra él y, en una
-reserva repartida, solo lo que cobra en su servicio. De los servicios ajenos ve un
-resumen con horario, lugares, vehículo, chofer, cantidad de pasajeros y modalidad, sin
+en las reservas que cruzan a Chile. Ve el monto de una reserva solo cuando la cobra él
+y, en una reserva repartida, solo lo que cobra en su servicio. De los servicios ajenos ve
+un resumen con horario, lugares, vehículo, chofer, cantidad de pasajeros y modalidad, sin
 montos ni datos de pasajeros y contactos (R13). Un servicio tercerizado figura en ese
 resumen como tercerizado, con el proveedor en lugar del vehículo y el chofer. Cada chofer
 con servicios en la versión recibe la notificación (RF5.4) y confirma que la vio
@@ -925,8 +926,9 @@ publicación o la reversión (RF10.3).
 2. El sistema muestra el número de la última versión del día y, por cada tablet activa,
    el vehículo asociado, la última versión del día que recibió, cuándo la recibió y
    cuándo fue su última sincronización.
-3. El sistema muestra, por cada versión, los choferes cuyos servicios cambió, sumó o sacó,
-   y si cada uno confirmó que la vio, cuándo y en qué tablet (RF5.5).
+3. El sistema muestra, por cada chofer con servicios en el día, la última versión que
+   tiene que confirmar y hasta qué versión confirmó, cuándo y en qué tablet (RF5.5). La
+   confirmación de una versión cubre las anteriores.
 4. El usuario abre una versión.
 5. El sistema muestra quién la publicó, cuándo y qué servicios cambió.
 
@@ -935,10 +937,10 @@ publicación o la reversión (RF10.3).
 - **2A. Una tablet no recibió la última versión.**
   1. El sistema la destaca, con la antigüedad de su última sincronización.
   2. La manager se comunica con el chofer por teléfono si hace falta (R18).
-- **3A. Un chofer no confirmó una versión que cambió sus servicios.**
-  1. El sistema lo destaca.
+- **3A. Un chofer no confirmó la última versión que cambió sus servicios.**
+  1. El sistema lo destaca, con la versión que confirmó por última vez.
 - **3B. Una versión no cambió los servicios de un chofer.**
-  1. No figura entre los choferes que tienen que confirmarla.
+  1. No cuenta entre las que ese chofer tiene que confirmar.
 - **3C. La versión es la primera del día.**
   1. Figuran todos los choferes con servicios en ella, que también la confirman
      (CU-05.02).
@@ -1049,7 +1051,8 @@ incluido el nuevo. Las reservas y las asignaciones no cambian (R6, R8).
 **Extensiones.**
 
 - **3A. El hecho es un cobro.**
-  1. Es un cobro de una reserva que cobra el chofer. El cobro de la oficina y el del
+  1. Es un cobro que recibió el chofer, en cualquier reserva de sus servicios, la cobre
+     él o no. El servidor lo imputa a la reserva. El cobro de la oficina y el del
      proveedor se registran con CU-07.02.
   2. La manager indica el chofer que lo cobró y carga lo recibido, su moneda (ARS, CLP o
      USD) y el medio de pago (R10, R11).
@@ -1058,9 +1061,11 @@ incluido el nuevo. Las reservas y las asignaciones no cambian (R6, R8).
   4. El servidor calcula cuánto cubre en la moneda de la reserva, con la cotización
      vigente a la hora del cobro que indicó la manager (CU-07.03).
 - **3B. El hecho es un cobro no realizado.**
-  1. La manager carga el motivo.
+  1. La manager elige el motivo de una lista configurable (CU-10.04) y puede agregar un
+     texto.
 - **3C. El hecho es una incidencia.**
-  1. La manager carga la descripción.
+  1. La manager elige el tipo de incidencia de una lista configurable (CU-10.04) y puede
+     agregar una descripción.
 - **3D. La manager anula un hecho mal registrado (RF5.17).**
   1. Elige el hecho entre los del servicio, sea del chofer, de la tablet o propio.
      Incluye la llegada automática mal detectada (R8).
@@ -1081,14 +1086,18 @@ incluido el nuevo. Las reservas y las asignaciones no cambian (R6, R8).
 - **6B. La tablet envía después el mismo hecho, registrado sin señal.**
   1. Quedan los dos hechos (R9).
   2. La manager anula el que sobra (3D).
+- **6C. La reserva ya tiene el hecho de pasajeros a bordo, no se presentó o entrega.**
+  1. El sistema no lo registra.
+  2. Para corregirlo, la manager anula el hecho existente (3D) y registra el nuevo.
 
 **Datos visibles.** En la web, la manager y Dirección ven el monto del cobro con su
 moneda.
 
 **Datos en la tablet.** El hecho baja a las tablets con la sincronización, sin
 publicación, con la hora que indicó la manager y la hora del registro (RNF3). Cuenta en
-lo que falta registrar del servicio (RF5.10). El monto de un cobro lo ve solo el chofer
-que cobra esa reserva (R13).
+lo que falta registrar del servicio (RF5.10). Todo monto lleva su moneda (R10). El monto
+a cobrar lo ve solo el chofer que cobra esa reserva. Lo recibido en un cobro lo ve solo el
+chofer del servicio (R13).
 
 **Relaciones.**
 

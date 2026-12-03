@@ -20,8 +20,8 @@ administrador.
 **Precondición.** La manager ingresó a la aplicación web (CU-01.01).
 
 **Postcondición.** La reserva queda registrada con quién cobra y, si lo lleva, su monto
-con su moneda. No tiene vehículo ni chofer. Ningún servicio la cubre, así que aparece
-entre las reservas no cubiertas de su día (RF4.2). El registro de cambios guarda quién la
+con su moneda. No tiene vehículo ni chofer. Ningún servicio la cubre. Aparece entre las
+reservas no cubiertas de su día (RF4.2). El registro de cambios guarda quién la
 creó y cuándo (RF10.3).
 
 **Escenario principal.**
@@ -81,7 +81,7 @@ creó y cuándo (RF10.3).
      La advertencia nunca impide guardar ni publicar.
   3. La manager carga la lista en el momento (CU-03.03) o más tarde.
 - **10A. El día de la reserva ya está publicado.**
-  1. Ningún servicio cubre la reserva, así que la hoja de ruta no cambia.
+  1. Ningún servicio cubre la reserva. La hoja de ruta no cambia.
   2. La reserva entra a la hoja de ruta cuando la manager la suma a un servicio (CU-04.03
      o CU-04.04) y publica el cambio (CU-04.10).
 
@@ -272,11 +272,11 @@ de cambios guarda quién la cambió y cuándo (RF10.3).
      van juntos.
 
 **Datos en la tablet.** Los pasajeros bajan a la tablet con la hoja de ruta publicada. El
-chofer del servicio ve, en su detalle, el nombre y el teléfono de cada pasajero, y el
-documento solo si el servicio cruza a Chile. El resumen de los servicios ajenos no muestra
-datos de pasajeros. La tablet los borra al terminar el día, una vez enviados los hechos
-(RF5.23, R13). La agenda del chofer lleva solo los nombres, sin documentos ni teléfonos
-(R13).
+chofer del servicio ve, en su detalle, el nombre y el teléfono de cada pasajero. Ve el
+documento solo si la reserva cruza a Chile, por su origen o su destino. El resumen de los
+servicios ajenos no muestra datos de pasajeros. La tablet los borra de los días
+terminados, una vez enviados los hechos (RF5.23, R13). La agenda del chofer lleva solo los
+nombres, sin documentos ni teléfonos (R13).
 
 **Relaciones.**
 
@@ -409,7 +409,7 @@ cubiertas de su día (RF4.2). El registro de cambios guarda quién creó el mold
      incompleta en cada una (RF3.8). La advertencia nunca impide guardar ni publicar.
   2. La manager carga la lista de cada reserva en el momento (CU-03.03) o más tarde.
 - **8B. Alguno de los días ya está publicado.**
-  1. Ningún servicio cubre las reservas generadas, así que la hoja de ruta no cambia.
+  1. Ningún servicio cubre las reservas generadas. La hoja de ruta no cambia.
 
 **Datos en la tablet.** Como en CU-03.01. Cada reserva baja a la tablet cuando la cubre un
 servicio publicado, y el monto lo ve solo el chofer que la cobra (R13).
