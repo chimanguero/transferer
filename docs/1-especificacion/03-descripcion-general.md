@@ -22,9 +22,9 @@ alta uno nuevo en el momento si no existe.
 
 **3. Reservas.**
 Alta, edición y copia de reservas con su tipo de traslado, modalidad, sentido, cantidad de
-pasajeros, monto, moneda, quién cobra (chofer, oficina o sin cargo) y observaciones.
-Reservas recurrentes. Lista de pasajeros opcional, que puede hacer falta para el cruce a
-Chile. Cancelación.
+pasajeros, monto, moneda, quién cobra (chofer, oficina, proveedor o sin cargo) y
+observaciones. Reservas recurrentes. Lista de pasajeros opcional, que puede hacer falta
+para el cruce a Chile. Cancelación.
 
 **4. Despacho.** Calendario de reservas y servicios por día, semana y mes, con la
 disponibilidad de vehículos y choferes, y las horas y servicios acumulados de cada chofer
@@ -52,14 +52,15 @@ conexión.
 **6. Seguimiento de la flota.**
 Registro de la posición GPS del vehículo durante el turno. Mapa en vivo con la última
 posición de cada vehículo y su antigüedad. Recorrido por vehículo y por servicio,
-kilómetros recorridos y avisos a la manager.
+kilómetros de los servicios y avisos a la manager.
 
 **7. Cobros.**
 Estado de cobro de cada reserva, cobros registrados por el chofer o por la oficina y lo
 pendiente de cada reserva. Montos siempre con su moneda original. Un cobro en otra moneda
-guarda cuánto cubre en la moneda de la reserva, según la cotización vigente a la hora del
-cobro, y la manager puede corregirlo. Cotizaciones diarias del Banco Central, que la
-manager puede sobrescribir para el día o dejar de cargar en forma automática. Si no se
+guarda cuánto cubre en la moneda de la reserva, según una cotización. El cobro del chofer
+usa la vigente a la hora del cobro. El de la oficina o de un proveedor, la que carga la
+manager. La manager puede corregir un cobro. Cotizaciones diarias del Banco Central, que
+la manager puede sobrescribir para el día o dejar de cargar en forma automática. Si no se
 pueden obtener, se sigue con la última y la manager recibe un aviso.
 
 **8. Flota y personal.**
@@ -77,11 +78,13 @@ pendientes.
 **10. Transversales y configuración.**
 *Avisos:* cuando el sistema detecta algo que la manager debe atender (un vehículo que no
 llegó a una parada a horario, un vehículo detenido demasiado tiempo, un chofer que tomó
-turno en otro vehículo, un servicio que sigue en curso al terminar la jornada, una
-cotización que no se pudo obtener), se lo muestra en la pantalla del despacho y como
-notificación push en su celular, para que se entere aunque no esté frente a la
-computadora. Al dueño no le llegan notificaciones; puede ver los avisos al entrar al
-sistema. El administrador recibe un aviso cuando falla una tarea automática.
+turno en otro vehículo o en uno con servicios de otro chofer, un servicio que sigue en
+curso al terminar la jornada, una cotización que no se pudo obtener, los vehículos que
+quedan sin vigilancia porque se detuvo la vigilancia de los servicios del día, y la vuelta
+de esa vigilancia), se lo muestra en la pantalla del despacho y como notificación push en
+su celular, para que se entere aunque no esté frente a la computadora. Al dueño no le
+llegan notificaciones; puede ver los avisos al entrar al sistema. El administrador recibe
+un aviso cuando falla una tarea automática.
 *Además:* registro de cambios con quién cambió qué, parámetros configurables sin tocar el
 código (por ejemplo, frecuencia del GPS o tiempo de detención que dispara un aviso) y
 copias de seguridad.

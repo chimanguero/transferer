@@ -32,13 +32,12 @@ avisos no cambian reservas, asignaciones ni estados.
   (R7, R17).
 - **Frecuencia.** La fija un parámetro (CU-10.04).
 - **Cada posición.** Se guarda en la tablet al momento, con un identificador único, la
-  hora de la tablet, el vehículo de la tablet y el chofer del turno (RNF3). Se atribuye
-  al chofer del turno.
+  hora de la tablet, el vehículo de la tablet y el chofer del turno (RNF3).
 - **Sin intervención del chofer.** Corre en segundo plano, también con la navegación
   abierta (CU-05.11). No pide ningún toque (R22).
 - **Sin posición del GPS.** La tablet no guarda posición en ese momento.
-- **Sin señal.** Las posiciones se guardan en la tablet y suben
-  cuando vuelve la señal (CU-05.13, RF5.20). El servidor ignora las que ya tenía (RNF2).
+- **Sin señal.** Las posiciones se guardan en la tablet y suben cuando vuelve la señal
+  (CU-05.13, RF5.20). El servidor ignora las que ya tenía (RNF2).
 - **Tablet apagada.** Mientras está apagada no registra posiciones, y ese tramo queda sin
   recorrido. Lo guardado antes no se pierde (R3). Al encender, la aplicación se abre sola
   (RF5.24) y, con el turno abierto, sigue registrando sin pedir el PIN.
@@ -58,7 +57,7 @@ avisos no cambian reservas, asignaciones ni estados.
 | Actor | Manager, Dirección |
 | Nivel | Breve |
 | Requisitos | RF6.2 |
-| Restricciones | R5, R7, R13, R17 |
+| Restricciones | R5, R7, R17 |
 
 **Objetivo.** Ver dónde está cada vehículo en turno, con el chofer y el servicio en curso.
 
@@ -67,15 +66,16 @@ avisos no cambian reservas, asignaciones ni estados.
 - **Qué muestra.** De cada vehículo con un chofer en turno, la última posición recibida,
   su antigüedad, el chofer y el servicio en curso, en la hora de la operación (R5).
 - **Antigüedad.** Se cuenta desde la hora en que pasó la última posición recibida (RNF3).
-- **Vehículos sin turno.** No aparecen. Un vehículo fuera de turno no se ve (R7, R17).
+- **Vehículos sin turno.** No aparecen (R7, R17).
 - **Fin del turno.** El vehículo sale del mapa cuando el cierre del turno llega al
-  servidor.
+  servidor o a la hora del cierre automático de los turnos (RF1.18).
 - **Sin servicio en curso.** El mapa muestra el vehículo y el chofer, sin servicio.
 - **Servicios tercerizados.** No aparecen.
 - **Chofer en otro vehículo.** El mapa muestra el vehículo en el que está en turno. El
-  aviso lo da CU-01.14 (RF1.20).
+  aviso de que tomó turno en un vehículo distinto del de sus servicios, o en uno con
+  servicios de otro chofer, lo da CU-01.14 (RF1.20).
 - **Actualización.** El mapa se actualiza a medida que llegan posiciones.
-- **Datos visibles.** Sin montos ni datos de pasajeros y contactos (R13).
+- **Datos visibles.** Sin montos ni datos de pasajeros y contactos.
 - **Desde el mapa.** El usuario abre el recorrido del vehículo o del servicio (CU-06.03)
   o los hechos del servicio (CU-04.12). Dirección solo consulta.
 
@@ -88,74 +88,110 @@ avisos no cambian reservas, asignaciones ni estados.
 | Actor | Manager, Dirección |
 | Nivel | Breve |
 | Requisitos | RF6.3, RF6.4 |
-| Restricciones | R5, R7, R13, R17 |
+| Restricciones | R5, R7, R17 |
 
 **Objetivo.** Ver en un mapa el recorrido de un vehículo en un período o de un servicio.
 
 **Reglas.**
 
 - **Recorrido.** Las posiciones en orden de la hora en que pasaron (RNF3), en la hora de
-  la operación (R5), con el chofer de cada turno y los kilómetros recorridos (RF6.5).
+  la operación (R5), con el chofer de cada turno y los kilómetros (RF6.5).
 - **De un vehículo.** El usuario elige el vehículo y el período. Solo hay posiciones de
-  los turnos (R7). Entre turnos no hay recorrido.
-- **De un servicio.** Las posiciones del turno del chofer mientras el servicio estuvo en
-  curso, con sus paradas y sus llegadas. Qué pone un servicio en curso y qué lo termina
-  lo fijan los diagramas de estados.
+  los turnos (R7). Entre turnos no hay recorrido. Los kilómetros son la suma de los de
+  los servicios que recorrió en el período.
+- **De un servicio.** Las posiciones del turno de su chofer en los tramos que suman a sus
+  kilómetros, con sus paradas y sus llegadas.
+- **Kilómetros de un servicio.** Incluyen el viaje vacío hasta su primera parada, el
+  itinerario y la vuelta después de la última parada.
+- **Viaje vacío.** En el primer servicio del turno, empieza con el turno. En los demás,
+  empieza en la última parada del servicio anterior del mismo turno. El viaje vacío entre
+  dos servicios seguidos del mismo turno cuenta solo para el siguiente.
+- **Vuelta.** Solo el último servicio del turno suma la vuelta, hasta el cierre del turno.
+- **Kilómetros por vehículo y por chofer.** La suma de los tramos de servicio que recorrió
+  cada uno. Los movimientos fuera de los servicios no suman. Un turno sin servicios no
+  suma kilómetros.
+- **Chofer del servicio.** El recorrido y los kilómetros del servicio salen de las
+  posiciones de la tablet donde su chofer tiene el turno abierto, sea o no la del vehículo
+  asignado. Sin turno abierto del chofer, el servicio no tiene recorrido. Fuera del
+  cambio de chofer en curso, las posiciones de otro chofer en el vehículo asignado son de
+  su turno y no cuentan para el servicio.
+- **Vehículo de los kilómetros.** Los kilómetros de un servicio suman al vehículo que
+  hizo el recorrido, el de la tablet de donde salen las posiciones, sea o no el asignado.
+- **Cambio de chofer en curso.** Si otro chofer toma turno en la tablet con el servicio
+  en curso (CU-01.14), el recorrido y los kilómetros del servicio se arman por tramos.
+  Hasta el cambio, con las posiciones del turno del chofer anterior. Desde el cambio, con
+  las del turno del nuevo. Los kilómetros de cada tramo suman al chofer de ese tramo.
 - **Lo recibido.** El recorrido muestra las posiciones que llegaron al servidor. Las que
   la tablet guardó sin señal aparecen cuando sincroniza (CU-05.13).
 - **Tablet apagada.** El tramo queda sin posiciones.
 - **Servicios tercerizados.** No tienen recorrido.
 - **Recorridos de más de 12 meses.** Muestran las posiciones que se conservan y los
   kilómetros calculados antes de reducirlos (CU-06.05).
-- **Datos visibles.** Sin montos ni datos de pasajeros y contactos (R13).
+- **Datos visibles.** Sin montos ni datos de pasajeros y contactos.
 - **Desde dónde.** Desde el mapa de la flota (CU-06.02) o desde los hechos de un servicio
   (CU-04.12). Dirección solo consulta.
 
-## CU-06.04. Vigilar los servicios en curso
+## CU-06.04. Vigilar los servicios del día
 
 | Campo | Contenido |
 |---|---|
 | Código | CU-06.04 |
-| Nombre | Vigilar los servicios en curso |
+| Nombre | Vigilar los servicios del día |
 | Actor | Sistema (servidor) |
 | Nivel | Completo |
-| Requisitos | RF6.6, RF6.7 |
-| Restricciones | R1, R5, R6, R7, R8, R13, R16, R17 |
+| Requisitos | RF6.6, RF6.7, RF6.9, RF10.7 |
+| Restricciones | R1, R5, R6, R7, R8, R16, R17, R19 |
 
-**Precondición.** Hay servicios publicados en el día en curso.
+**Precondición.** Hay servicios publicados en el día en curso. Para el servidor, el día en
+curso va hasta la hora del cierre automático de los turnos de la madrugada siguiente
+(RF1.18).
 
-**Postcondición.** Quedan los avisos dados a la manager (CU-10.01). Las reservas, las
-asignaciones, los servicios y sus estados no cambian (R8).
+**Postcondición.** Quedan los avisos dados a la manager o al administrador (CU-10.01). Las
+reservas, las asignaciones, los servicios y sus estados no cambian (R8).
 
 **Escenario principal.**
 
-1. El servidor revisa en forma continua los servicios del día en curso que están
-   publicados, en espera o en curso, según su última versión publicada.
+1. En cada sincronización de una tablet (CU-05.13) y cada minuto, el servidor revisa los
+   servicios del día en curso que están publicados, en espera o en curso, según su última
+   versión publicada.
 2. De cada parada sin una llegada registrada y no anulada, el servidor compara su hora
-   prevista con la hora actual, en la hora de la operación (R5). No estima la hora de
-   llegada (R16).
-3. Pasada la hora prevista de una parada sin llegada, el servidor da un aviso a la
-   manager (CU-10.01) con el vehículo, el chofer, el servicio, la parada, su hora
-   prevista, la última sincronización de la tablet del vehículo y la hora de su última
-   posición (RF6.6).
-4. De cada servicio en curso, el servidor revisa las posiciones recibidas del turno del
-   chofer del servicio (CU-06.01).
+   prevista más un margen configurable (CU-10.04) con la hora actual, en la hora de la
+   operación (R5). La hora prevista de una parada de subida es la hora de sus reservas.
+   La de la última parada es la hora estimada de fin del servicio. El servidor no estima
+   la hora de llegada (R16).
+3. Pasados la hora prevista y el margen, el servidor da un aviso a la manager (CU-10.01)
+   con el vehículo, el chofer, el servicio, la parada, su hora prevista, la última
+   sincronización de la tablet donde el chofer del servicio tiene el turno abierto y la
+   hora de su última posición (RF6.6). Da un solo aviso por parada.
+4. De cada servicio en curso, el servidor revisa las posiciones recibidas de la tablet
+   donde el chofer del servicio tiene el turno abierto (CU-06.01), sea o no la del
+   vehículo asignado.
 5. Si el vehículo está detenido fuera de las paradas del servicio más de un tiempo
-   configurable, el servidor da un aviso a la manager (CU-10.01) con el vehículo, el
-   chofer, el servicio, la posición, desde cuándo está detenido y la hora de su última
-   posición (RF6.7).
+   configurable (CU-10.04), el servidor da un aviso a la manager (CU-10.01) con el
+   vehículo, el chofer, el servicio, la posición, desde cuándo está detenido y la hora de
+   su última posición (RF6.7). Usa los mismos radios que la llegada automática
+   (CU-05.04). El vehículo está detenido cuando sus posiciones no salen del radio de
+   movimiento. Está fuera de las paradas cuando no está dentro del radio de parada de
+   ninguna. Da un solo aviso por detención.
 6. La manager ve los avisos en el despacho (CU-10.02) y decide qué hacer (R6).
 
 **Extensiones.**
 
 - **1A. El servicio está tercerizado.**
-  1. No tiene tablet de la flota ni posiciones (R17). No hay aviso de detención.
-  2. Queda abierto si da el aviso de llegada a horario (ver Preguntas abiertas).
+  1. El servidor no lo vigila.
+  2. La manager registra sus llegadas con lo que informa el proveedor (CU-04.13).
 - **1B. El servicio está cancelado, finalizado o cobrado.**
   1. El servidor no lo revisa.
 - **1C. El servicio tiene cambios pendientes de publicar o la marca de revisión.**
   1. El servidor lo revisa según la última versión publicada, la que tiene el chofer
      (RF5.26).
+- **1D. La vigilancia se detiene.**
+  1. El sistema da un aviso al administrador (CU-10.01, RF10.7).
+  2. El sistema da un aviso a la manager de que los vehículos están sin vigilancia
+     (CU-10.01, RF6.9).
+  3. Cuando la vigilancia vuelve a correr, el sistema da un aviso a la manager de que los
+     vehículos vuelven a estar vigilados (CU-10.01, RF6.9).
+  4. Sigue en el paso 1.
 - **2A. La llegada se registró en la tablet sin señal y no llegó al servidor.**
   1. El servidor da el aviso igual. La última sincronización y la última posición
      indican la antigüedad de los datos de la tablet (R1).
@@ -165,28 +201,39 @@ asignaciones, los servicios y sus estados no cambian (R8).
   1. Cuenta igual que la de la tablet.
 - **2C. Se anula la llegada de una parada (CU-05.10, CU-04.13).**
   1. La parada vuelve a estar sin llegada. Sigue en el paso 2.
+  2. Pasados su hora prevista y el margen, el servidor da otro aviso por esa parada.
+- **2D. La parada es de bajada y no es la última del servicio.**
+  1. No tiene hora prevista ni da aviso de llegada.
 - **4A. El chofer del servicio no tiene turno abierto.**
-  1. No hay posiciones (R7) ni aviso de detención.
-  2. El aviso de llegada a horario sigue (paso 2).
+  1. No hay posiciones del servicio (R7) ni aviso de detención.
+  2. El aviso de llegada a horario sigue (paso 2), sin la última sincronización ni la
+     última posición.
+  3. Si otro chofer maneja el vehículo asignado, sus posiciones son de su turno y no
+     cuentan para el servicio. El aviso de que tomó turno en un vehículo con servicios de
+     otro chofer lo da CU-01.14 (RF1.20).
 - **4B. El chofer del servicio está en turno en otro vehículo.**
   1. El servidor usa las posiciones de ese turno, las del vehículo en el que está.
-  2. El aviso del cambio de vehículo lo da CU-01.14 (RF1.20).
+  2. El aviso de que tomó turno en un vehículo distinto del de sus servicios lo da
+     CU-01.14 (RF1.20).
 - **4C. El chofer está en turno sin un servicio en curso.**
   1. No hay aviso de detención.
 - **4D. Las posiciones llegan tarde, con la sincronización.**
   1. El servidor revisa las posiciones que recibió, en orden de la hora en que pasaron
      (RNF3).
-- **5A. El vehículo está detenido cerca de una parada del servicio.**
+  2. Da el aviso de detención solo si la detención sigue en la última posición recibida.
+     Una detención ya terminada se ve en el recorrido (CU-06.03).
+- **5A. El vehículo está detenido dentro del radio de parada de una parada del servicio.**
   1. No hay aviso de detención. La llegada la detecta la tablet (CU-05.04).
 
-**Datos visibles.** Los avisos los ven la manager y Dirección en el despacho (CU-10.02).
-La notificación al celular llega solo a la manager (RF10.2). Ningún aviso lleva montos ni
-datos de pasajeros y contactos (R13). La posición del vehículo es un dato personal del
-chofer del turno (R7). Los avisos no bajan a la tablet.
+**Datos visibles.** Los avisos a la manager los ven la manager y Dirección en el despacho
+(CU-10.02). Ningún aviso lleva montos ni datos de pasajeros y contactos. La notificación
+al celular llega solo a la manager, sin montos, datos de pasajeros y contactos ni posición
+(RF10.2). La del aviso de detención dice desde cuándo está detenido el vehículo. La
+posición se ve en el despacho. Los avisos no bajan a la tablet.
 
 **Relaciones.**
 
-- Este caso incluye CU-10.01 (3 y 5).
+- Este caso incluye CU-10.01 (3, 5 y 1D).
 
 ## CU-06.05. Reducir los recorridos antiguos
 
@@ -203,47 +250,36 @@ chofer del turno (R7). Los avisos no bajan a la tablet.
 
 **Reglas.**
 
-- **Tarea automática.** Corre sola en el servidor, sin intervención del administrador
-  (R19).
+- **Tarea automática.** Corre sola en el servidor, una vez por noche, sin intervención del
+  administrador (R19).
 - **Qué se reduce.** Las posiciones con más de 12 meses desde la hora en que pasaron
   (RNF3).
-- **Qué se conserva.** La posición inicial y final de cada turno y de cada servicio, más
-  una posición cada 5 minutos (R7).
-- **Kilómetros y horas.** Los kilómetros por vehículo, por turno y por servicio (RF6.5) y
-  las horas se calculan antes de reducir y se conservan (R7).
+- **Qué se conserva.** La posición inicial y final de cada turno y de cada servicio, con
+  su viaje vacío y su vuelta, más una posición cada 5 minutos (R7).
+- **Kilómetros y horas.** Los kilómetros de cada servicio (RF6.5) y las horas de cada
+  turno se calculan antes de reducir y se conservan (R7).
 - **Hechos.** La reducción no toca los hechos. La posición de una llegada automática queda
   con su hecho (R9).
 - **Falla.** El sistema avisa al administrador (CU-10.01, RF10.7). Lo que quedó sin
   reducir se reduce en la próxima ejecución.
 
+## Valores pendientes
+
+Se miden en la prueba de campo y se anotan en `docs/primera-instalacion.md`.
+
+- **Margen del aviso de llegada (CU-06.04).**
+- **Radio de parada (CU-05.04, CU-06.04).** Distancia a una parada dentro de la cual el
+  vehículo detenido llega a ella. Fija también qué detención está fuera de las paradas.
+- **Radio de movimiento (CU-05.04, CU-06.04).** Distancia dentro de la cual las
+  posiciones indican que el vehículo está detenido.
+- **Tiempo de la llegada automática (CU-05.04).**
+- **Tiempo del aviso de detención (CU-06.04).** Propio, distinto del de la llegada
+  automática.
+
 ## Preguntas abiertas
 
-- **Hora prevista de una parada (CU-06.04).** El servicio tiene hora estimada de inicio y
-  de fin, y cada reserva su hora. La parada no tiene hora propia. Recomendación: la
-  primera parada toma la hora estimada de inicio del servicio, cada parada de subida la
-  hora de sus reservas y la última la hora estimada de fin. Las demás no dan aviso.
-- **Margen del aviso de llegada (CU-06.04).** Si el aviso sale apenas pasa la hora
-  prevista o después de un margen. Recomendación: un margen configurable, con el valor a
-  medir en la prueba de campo y anotado en `docs/primera-instalacion.md`.
-- **Detención fuera de una parada (CU-06.04).** Faltan el radio que define "detenido", el
-  que define "cerca de una parada" y el tiempo del aviso. Recomendación: usar los mismos
-  radios que la detección de la llegada, con el tiempo del aviso como parámetro propio, y
-  medir los valores en la prueba de campo.
-- **Repetición de los avisos (CU-06.04).** Cuántas veces avisa la misma parada o la misma
-  detención. Recomendación: un aviso por parada y por detención, y uno nuevo si se anula
-  la llegada de una parada con la hora prevista ya pasada.
-- **Detenciones que se conocen tarde (CU-06.04).** Si las posiciones llegan con la
-  sincronización y muestran una detención que ya terminó. Recomendación: avisar solo si
-  la detención sigue en la última posición recibida. La detención pasada se ve en el
-  recorrido.
-- **Servicios tercerizados (CU-06.04).** Si dan el aviso de llegada a horario, sin tablet
-  y con las llegadas que carga la manager. Recomendación: no vigilarlos.
-- **Frecuencia de las tareas (CU-06.04, CU-06.05).** Cada cuánto revisa el servidor los
-  servicios y cada cuánto corre la reducción. Recomendación: la revisión en cada
-  sincronización y a intervalos cortos, y la reducción una vez por día, de noche.
-- **Copias con recorridos completos (CU-06.05).** Las copias nocturnas guardan las
-  posiciones sin reducir. Recomendación: que ninguna copia se conserve más de 12 meses,
-  y fijarlo en el ADR de las copias.
-- **Nombre de CU-06.04.** El aviso de llegada a horario alcanza también la primera parada
-  de un servicio que todavía no está en curso. Recomendación: llamarlo "Vigilar los
-  servicios del día".
+- **Vigilancia después de un cambio de chofer en curso (CU-06.04).** El recorrido y los
+  kilómetros siguen al chofer nuevo desde el cambio (CU-06.03). La vigilancia usa las
+  posiciones del turno del chofer del servicio, que ya no tiene turno, y deja de dar el
+  aviso de detención (4A). Recomendación: desde el cambio, la vigilancia usa las
+  posiciones del turno nuevo, como el recorrido.

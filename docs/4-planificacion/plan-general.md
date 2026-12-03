@@ -67,7 +67,8 @@ Arranca al terminar la Fase 0 y corre en paralelo con la Fase 1.
   como webapp instalada y empaquetado con Capacitor.
 - **3.3 Prueba de campo.** Un turno completo a Tolhuin para medir huecos y precisión del
   GPS con la pantalla apagada, la detección de llegadas a las paradas, el mapa sin
-  conexión, apagados y reinicios, lectura al sol y frío.
+  conexión, apagados y reinicios, lectura al sol y frío, y llamadas de voz con altavoz
+  desde la tablet, con el chip de la operadora que se va a usar, en ruta.
 - **3.4 Decidir, preparar la distribución y comprar.** Confirmar los ADRs; si va
   empaquetada, APK en la integración continua, clave de firma resguardada, actualizaciones
   (parte web desde el servidor, envoltorio con Obtainium); comprar las 6 restantes.

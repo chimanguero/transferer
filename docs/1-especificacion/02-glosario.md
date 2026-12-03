@@ -56,20 +56,28 @@ flota propia no alcanza. La relación puede ser simétrica. Un proveedor tambié
 pedirle a la empresa que le cubra un servicio, y en ese caso actúa como cliente. El
 sistema vincula el proveedor con el cliente que corresponde a la misma empresa.
 
-**Cobro.** Un pago recibido por una reserva, no necesariamente el total. Lo registra el
-chofer o la oficina, y se atribuye a quien lo cobró: el chofer, la oficina o un proveedor.
-Una reserva puede cobrarse en varios cobros, con distintos medios de pago y monedas, y
-queda cobrada cuando la suma llega al monto o lo pasa. Una reserva que cobra la oficina y
-no tiene monto figura como "sin monto", nunca como cobrada ni como pendiente, y puede
-recibir cobros. Una reserva sin cargo figura como "sin cargo". Cada cobro guarda su moneda
-y su monto originales y cuánto cubre en la moneda de la reserva, según la cotización
-vigente a la hora del cobro, y la cotización usada. La equivalencia la calcula el
-servidor. Un error se corrige con un registro nuevo vinculado al original.
+**Cobro.** Un pago recibido por una reserva, no necesariamente el total. Es de una sola
+reserva. Lo registra el chofer o la oficina, y se atribuye a quien lo cobró: el chofer, la
+oficina o un proveedor. Una reserva puede cobrarse en varios cobros, con distintos medios
+de pago y monedas. Cada cobro guarda su moneda y su monto originales y cuánto cubre en la
+moneda de la reserva, con una sola cotización, la del par de monedas del cobro y de la
+reserva. En un cobro del chofer es la vigente a la hora del cobro. En uno de la oficina o
+de un proveedor, la carga la manager. La equivalencia la calcula el servidor. Cambiar el
+monto o la moneda de la reserva no cambia sus cobros. Un error se corrige con un registro
+nuevo vinculado al original, y un cobro duplicado se anula.
 
-**Cotización.** El valor oficial de una moneda extranjera en pesos argentinos. El sistema
-guarda cada mañana la última que publicó el BCRA, que queda vigente desde ese momento. La
-manager puede sobrescribirla para el resto del día, desactivar la carga automática o
-corregirla en un cobro.
+**Estado de cobro.** Lo que una reserva tiene cobrado frente a su monto, en la moneda de
+la reserva: cobrada, pendiente, sin monto o sin cargo. Queda cobrada cuando la suma de lo
+que cubren sus cobros llega al monto o lo pasa, y pendiente mientras no llega. Una reserva
+que cobra la oficina y no tiene monto figura como "sin monto", nunca como cobrada ni como
+pendiente, y puede recibir cobros. Una reserva sin cargo figura como "sin cargo". Una
+reserva cancelada conserva sus cobros y nunca figura como pendiente. Lo calcula el
+servidor.
+
+**Cotización.** El valor oficial de una moneda en otra, para un par de monedas de la
+operación. El sistema guarda cada mañana la última que publicó el BCRA de cada par, que
+queda vigente desde ese momento. La manager puede fijar la del día, desactivar la carga
+automática o corregir la de un cobro.
 
 **Agenda.** Un archivo que genera el sistema para que la manager lo comparta con los
 choferes por fuera del sistema. La agenda del día tiene el resumen de todos los servicios.
@@ -88,7 +96,9 @@ opcionalmente cuáles y, si cobra el chofer, cuánto cobra el de cada servicio. 
 grupal no comparte servicio con otras.
 
 **Parada.** Un punto ordenado del itinerario de un servicio, donde suben o bajan pasajeros
-de una o más reservas.
+de una o más reservas. Comparten una parada de subida solo las reservas que suben en el
+mismo lugar y a la misma hora. Comparten una parada de bajada las reservas que bajan en el
+mismo lugar. Una subida y una bajada en el mismo lugar van en paradas distintas.
 
 **Lugar.** Un punto conocido de la operación (aeropuerto, muelle, hotel, centro de esquí,
 ciudad) con su país y su ubicación en el mapa. Se guarda en un catálogo para no tipearlo
@@ -134,12 +144,14 @@ frecuencia configurable durante el turno. Las posiciones forman el *recorrido*.
 
 **Aviso.** Una señal del sistema a la manager o al administrador, calculada a partir de
 horarios, posiciones, hechos de la operación o fallas del sistema (no llegó a una parada a
-horario, detenido demasiado tiempo, un chofer tomó turno en otro vehículo, un servicio
-sigue en curso al terminar la jornada, no se pudo obtener la cotización, falló una tarea
-automática). Nunca cambia el estado de un servicio.
+horario, detenido fuera de una parada, un chofer tomó turno en otro vehículo o en uno con
+servicios de otro chofer, un servicio sigue en curso al terminar la jornada, no se pudo
+obtener la cotización, falló una tarea automática, se detuvo o volvió a correr la
+vigilancia de los servicios del día). Nunca cambia el estado de un servicio.
 
 **Tarea automática.** Un proceso que el sistema corre solo, por ejemplo: copias,
-cotizaciones, reducción de recorridos, actualizaciones y renovación de certificados.
+cotizaciones, vigilancia de los servicios del día, reducción de recorridos,
+actualizaciones y renovación de certificados.
 
 **Ocupación de la flota.** La parte del tiempo y de los asientos de cada vehículo usada en
 servicios en un período.
@@ -178,10 +190,11 @@ y nunca "tipo de servicio".
 ## Términos técnicos
 
 **Sincronización sin conexión.** La tablet trabaja siempre contra su almacenamiento local.
-Cuando hay señal, baja la última versión publicada, la marca de servicio en revisión y los
-hechos que registró la oficina. Al tomar turno, baja también los hechos y las
-confirmaciones del día de los servicios del chofer. Sube los hechos, las posiciones y las
-confirmaciones de versión registrados mientras no había conexión.
+Cuando hay señal, baja la última versión publicada, la marca de servicio en revisión, los
+hechos que registró la oficina y las correcciones de los cobros del chofer. Al tomar
+turno, baja también los hechos y las confirmaciones del día de los servicios del chofer.
+Sube los hechos, las posiciones y las confirmaciones de versión registrados mientras no
+había conexión.
 
 **Idempotencia.** Propiedad por la que reenviar el mismo dato no lo duplica. Cada hecho y
 cada posición nace en la tablet con un identificador único (UUID), y el servidor ignora el

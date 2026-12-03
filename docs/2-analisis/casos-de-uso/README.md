@@ -110,7 +110,7 @@ uno.
 | CU-06.01 | Registrar la posición del vehículo | Sistema (tablet) | Breve | RF6.1 |
 | CU-06.02 | Ver el mapa de la flota | Manager, Dirección | Breve | RF6.2 |
 | CU-06.03 | Consultar un recorrido | Manager, Dirección | Breve | RF6.3, RF6.4 |
-| CU-06.04 | Vigilar los servicios en curso | Sistema (servidor) | Completo | RF6.6, RF6.7 |
+| CU-06.04 | Vigilar los servicios del día | Sistema (servidor) | Completo | RF6.6, RF6.7, RF6.9, RF10.7 |
 | CU-06.05 | Reducir los recorridos antiguos | Sistema (servidor) | Breve | RF6.8, RF10.7 |
 
 ## Módulo 7. Cobros
@@ -167,8 +167,10 @@ uno.
 - **Avisos.** CU-01.14, CU-01.17, CU-06.04, CU-06.05, CU-07.04 y CU-10.05 dan sus avisos
   con CU-10.01.
 - **Tareas automáticas.** Corren en el servidor. CU-10.05 cubre la copia nocturna, las
-  actualizaciones y la renovación de certificados. CU-06.05 y CU-07.04 tienen caso propio.
-  La falla de cualquiera da un aviso al administrador (RF10.7).
+  actualizaciones y la renovación de certificados. CU-06.04, CU-06.05 y CU-07.04 tienen
+  caso propio. La falla de cualquiera da un aviso al administrador (RF10.7). Si se detiene
+  la vigilancia de CU-06.04, también se avisa a la manager de que los vehículos están sin
+  vigilancia, y otra vez cuando la vigilancia vuelve a correr (RF6.9).
 
 ## Requisitos sin caso de uso propio
 
@@ -176,7 +178,8 @@ uno.
   y con sus reglas en los breves.
 - **RF5.24.** Se cubre con la extensión `*B` en cada caso completo que corre en la tablet,
   y con sus reglas en los breves.
-- **RF6.5.** Cálculo del sistema. Lo usan CU-06.03, CU-08.01 y CU-08.02.
+- **RF6.5.** Cálculo del sistema. Sus reglas están en CU-06.03. Lo usan CU-06.03,
+  CU-08.01 y CU-08.02.
 - **RF8.1.** Cálculo del sistema a partir de los turnos. Lo usa CU-08.01.
 - **RF10.3.** Se cumple en cada caso que cambia reservas, servicios, catálogos, usuarios,
   tablets, cotizaciones o parámetros.

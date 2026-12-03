@@ -42,7 +42,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF1.17 | Cerrar el turno desde la tablet. | Chofer | Alta | |
 | RF1.18 | Cerrar automáticamente un turno abierto a una hora configurable, o cuando otro chofer toma turno en la misma tablet. | Sistema | Alta | |
 | RF1.19 | Borrar de la pantalla la información del chofer anterior al cerrarse el turno. | Sistema | Alta | R13 |
-| RF1.20 | Dar un aviso a la manager cuando un chofer toma turno en un vehículo distinto del de sus servicios del día. | Sistema | Media | R6 |
+| RF1.20 | Dar un aviso a la manager cuando un chofer toma turno en un vehículo distinto del de sus servicios del día, o en un vehículo que tiene servicios del día asignados a otro chofer. | Sistema | Media | R6 |
 | RF1.21 | Dar un aviso a la manager si al terminar la jornada queda algún servicio en curso. | Sistema | Media | |
 
 ## Módulo 2. Catálogos
@@ -64,7 +64,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | Código | Requisito | Usuarios | Prioridad | Origen |
 |---|---|---|---|---|
 | RF3.1 | Crear una reserva. | Manager | Alta | |
-| RF3.2 | Registrar el monto de la reserva, con su moneda, y quién cobra. | Manager | Alta | R10 |
+| RF3.2 | Registrar quién cobra la reserva, su moneda y, si lo lleva, su monto. | Manager | Alta | R10 |
 | RF3.3 | Registrar los datos propios de cada tipo de traslado. | Manager | Alta | |
 | RF3.4 | Registrar la ida y la vuelta de una reserva de sentido "ida y vuelta", cada una con su fecha y hora. | Manager | Alta | |
 | RF3.5 | Asociar a la reserva el contacto que coordina la búsqueda. | Manager | Media | |
@@ -104,7 +104,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.16 | Ver los hechos registrados en cada servicio, con quién los registró y cuándo. | Manager, Dirección | Alta | R9 |
 | RF4.17 | Registrar un hecho de un servicio en lugar del chofer. | Manager | Alta | R8 |
 | RF4.18 | Modificar el horario, las reservas y las paradas de un servicio. | Manager | Alta | |
-| RF4.19 | Marcar en conflicto los servicios que dejan de cumplir RF4.10, que dejan de cubrir una reserva, que quedan sin reservas o cuyo reparto del monto, o lo que cobra el proveedor, deja de corresponder con la reserva, por un cambio en una reserva, en el horario de un servicio o en la disponibilidad de un vehículo. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta |  |
+| RF4.19 | Marcar en conflicto los servicios que dejan de cumplir RF4.10, que dejan de cubrir una reserva, que quedan sin reservas, cuyas paradas hay que volver a ordenar o cuyo reparto del monto, o lo que cobra el proveedor, deja de corresponder con la reserva, por un cambio en una reserva, en el horario de un servicio o en la disponibilidad de un vehículo. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta |  |
 
 ## Módulo 5. Ejecución del servicio
 
@@ -145,22 +145,23 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF6.2 | Ver en un mapa la última posición de cada vehículo en turno, con su antigüedad, el chofer y el servicio en curso. | Manager, Dirección | Alta | |
 | RF6.3 | Ver el recorrido de un vehículo en un período. | Manager, Dirección | Alta | |
 | RF6.4 | Ver el recorrido de un servicio. | Manager, Dirección | Alta | |
-| RF6.5 | Calcular los kilómetros recorridos por vehículo, por turno y por servicio. | Sistema | Alta | |
+| RF6.5 | Calcular los kilómetros de cada servicio, con el viaje vacío hasta su primera parada y la vuelta después de la última, y los de cada vehículo y cada chofer como la suma de los tramos de servicio que recorrió. Los movimientos fuera de los servicios no suman. | Sistema | Alta | R7 |
 | RF6.6 | Dar un aviso a la manager cuando un vehículo no llegó a una parada a horario. | Sistema | Alta | R8, R16 |
 | RF6.7 | Dar un aviso a la manager cuando un vehículo en servicio está detenido fuera de una parada más de un tiempo configurable. | Sistema | Media | R8, R16 |
 | RF6.8 | Reducir el recorrido guardado de más de 12 meses a lo que fija R7. | Sistema | Alta | R7 |
+| RF6.9 | Dar un aviso a la manager cuando se detiene la vigilancia de los servicios del día y los vehículos quedan sin vigilancia, y cuando la vigilancia vuelve a correr. | Sistema | Alta | |
 
 ## Módulo 7. Cobros
 
 | Código | Requisito | Usuarios | Prioridad | Origen |
 |---|---|---|---|---|
 | RF7.1 | Ver el estado de cobro de cada reserva (cobrada, pendiente, sin monto o sin cargo) y lo que falta cobrar, en la moneda de la reserva. | Manager, Dirección | Alta | R10 |
-| RF7.2 | Registrar desde la oficina un cobro de la oficina o de un proveedor, total o parcial, con lo recibido, su moneda y el medio de pago. | Manager | Alta | R10, R11 |
-| RF7.3 | Calcular cuánto cubre un cobro en otra moneda, con la cotización vigente a la hora del cobro. | Sistema | Alta | R10 |
-| RF7.4 | Guardar cada mañana la cotización oficial del BCRA de las monedas de la operación. | Sistema | Alta | |
+| RF7.2 | Registrar desde la oficina un cobro de la oficina o de un proveedor, total o parcial, con lo recibido, su moneda, el medio de pago y, si la moneda es otra que la de la reserva, la cotización. | Manager | Alta | R10, R11 |
+| RF7.3 | Calcular cuánto cubre un cobro en la moneda de la reserva, con una sola cotización, la del par de monedas del cobro y de la reserva: la vigente a la hora del cobro en un cobro del chofer y la que cargó la manager en uno de la oficina o de un proveedor. | Sistema | Alta | R10 |
+| RF7.4 | Guardar cada mañana la cotización oficial del BCRA de cada par de monedas de la operación. | Sistema | Alta | |
 | RF7.5 | Si no se pudo obtener la cotización del día, seguir con la última guardada y dar un aviso a la manager. | Sistema | Media | |
-| RF7.6 | Fijar la cotización del día de cada moneda, y desactivar o volver a activar la carga automática. | Manager | Alta |  |
-| RF7.7 | Corregir la cotización o el monto de un cobro con un registro nuevo vinculado al original y, opcionalmente, usar esa cotización como la del día. | Manager | Alta | R9 |
+| RF7.6 | Fijar la cotización del día de cada par de monedas, y desactivar o volver a activar la carga automática. | Manager | Alta |  |
+| RF7.7 | Corregir cualquier dato que registró una persona en un cobro con un registro nuevo vinculado al original, y anular un cobro duplicado. | Manager | Alta | R9 |
 | RF7.8 | Ver las reservas con cobro pendiente y los cobros no realizados, con su motivo. | Manager, Dirección | Alta | |
 | RF7.9 | Ver los cobros de un período, por quién cobró, moneda y medio de pago. | Manager, Dirección | Alta | R10 |
 
@@ -193,7 +194,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | Código | Requisito | Usuarios | Prioridad | Origen |
 |---|---|---|---|---|
 | RF10.1 | Mostrar los avisos para la manager en el despacho a medida que se generan. | Manager, Dirección | Alta |  |
-| RF10.2 | Enviar cada aviso para la manager como notificación a su celular, sin montos ni datos de pasajeros. | Sistema | Alta |  |
+| RF10.2 | Enviar cada aviso para la manager como notificación a su celular, sin montos, datos de pasajeros, contactos ni posición. | Sistema | Alta |  |
 | RF10.3 | Registrar quién cambió qué y cuándo en reservas, servicios, catálogos, usuarios, tablets, cotizaciones y parámetros. | Sistema | Alta |  |
 | RF10.4 | Ver el registro de cambios. | Manager, Dirección | Media | |
 | RF10.5 | Configurar los parámetros del sistema sin tocar el código. | Administrador | Alta | |

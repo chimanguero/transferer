@@ -154,8 +154,10 @@ en parte. El registro de cambios guarda quién lo armó y cuándo (RF10.3).
 2. El sistema muestra las reservas del día no cubiertas o cubiertas en parte, con su hora,
    origen, destino, cantidad de pasajeros, tipo de traslado y modalidad.
 3. La manager elige una o varias reservas.
-4. El sistema arma las paradas con el origen y el destino de cada reserva. Las reservas
-   que suben o bajan en el mismo lugar comparten la parada.
+4. El sistema arma las paradas con el origen y el destino de cada reserva. Comparten
+   parada de subida solo las reservas con el mismo origen y la misma hora. Las reservas
+   con el mismo destino comparten parada de bajada. Una subida y una bajada en el mismo
+   lugar van en paradas distintas.
 5. La manager ordena las paradas (RF4.7) y carga la hora estimada de inicio y la de fin,
    en la hora de la operación (R5).
 6. La manager guarda.
@@ -175,6 +177,11 @@ en parte. El registro de cambios guarda quién lo armó y cuándo (RF10.3).
   2. Vuelve al paso 3.
 - **3C. La reserva tiene más pasajeros de los que van en este servicio.**
   1. La manager reparte la reserva entre varios servicios (CU-04.05).
+- **4A. Dos reservas suben en el mismo lugar a horas distintas.**
+  1. El sistema arma una parada de subida por cada hora, en el mismo lugar.
+- **4B. Una reserva baja en el lugar donde sube otra.**
+  1. El sistema arma una parada de bajada y una de subida, en el mismo lugar.
+  2. La manager las ordena en el paso 5.
 - **5A. Una reserva baja antes de subir.**
   1. Pasa cuando la parada de destino de una reserva queda antes que la de origen.
   2. El sistema no guarda y señala la reserva.
@@ -253,6 +260,11 @@ versión anterior. El registro de cambios guarda quién cambió qué y cuándo (
 - **3C. La manager saca todas las reservas.**
   1. El sistema no guarda. Un servicio lleva al menos una reserva.
   2. Para deshacer el servicio, la manager lo cancela (CU-04.08).
+- **3D. El servicio está en conflicto porque cambió la hora de una reserva que compartía
+  parada de subida.**
+  1. La reserva quedó en una parada de subida propia, en el mismo lugar (CU-03.02, 6E).
+  2. El sistema muestra la parada nueva y el motivo del conflicto.
+  3. La manager ordena las paradas y sigue en el paso 4.
 - **5A. El horario nuevo deja el servicio en conflicto.**
   1. Pasa cuando el horario nuevo superpone el servicio con otro del mismo vehículo o
      chofer, usa el vehículo cuando no está disponible (CU-02.06) o deja una reserva
@@ -274,10 +286,9 @@ versión anterior. El registro de cambios guarda quién cambió qué y cuándo (
   2. El sistema no guarda y señala la regla y la reserva o el tramo con que choca.
   3. Vuelve al paso 3.
 - **5C. El servicio está tercerizado.**
-  1. El sistema no controla capacidad, superposición ni disponibilidad de vehículos, que
-     son del proveedor (CU-04.07). Sigue controlando que una reserva grupal no comparta
-     servicio, y marca en conflicto el servicio que deja una reserva afuera de lo que
-     cubre el servicio (5A).
+  1. El sistema no controla capacidad, superposición ni disponibilidad de vehículos
+     (CU-04.07). Sigue controlando que una reserva grupal no comparta servicio, y marca en
+     conflicto el servicio que deja una reserva afuera de lo que cubre el servicio (5A).
 - **5D. El servicio estaba en conflicto.**
   1. El sistema acepta el cambio si no suma otro incumplimiento. Si lo suma, sigue como
      en 5A o 5B.
@@ -285,9 +296,11 @@ versión anterior. El registro de cambios guarda quién cambió qué y cuándo (
   1. La superposición y el vehículo no disponible se resuelven cambiando el horario. La
      reserva que quedó afuera de lo que cubre el servicio, por un cambio de horario (5A)
      o de la reserva (CU-03.02, 6A), se resuelve cambiando el horario o las paradas, o
-     sacándola. La capacidad superada y la reserva grupal junto con otras, que llegan por
-     un cambio de la reserva, se resuelven sacando reservas. El servicio sin reservas se
-     resuelve sumándole una.
+     sacándola. La reserva que pasó a una parada de subida propia porque cambió su hora
+     (CU-03.02, 6E) se resuelve cuando la manager guarda el orden de las paradas. La
+     capacidad superada y la reserva grupal junto con otras, que llegan por un cambio de
+     la reserva, se resuelven sacando reservas. El servicio sin reservas se resuelve
+     sumándole una.
   2. El sistema saca la marca de conflicto.
   3. Si el servicio estaba publicado, el arreglo queda pendiente de publicar (CU-04.10).
      Hasta que se publica, el chofer sigue viendo la versión anterior, con la marca de
@@ -304,7 +317,7 @@ solo si cobra el chofer (R13).
 
 **Relaciones.**
 
-- Este caso extiende CU-02.06, CU-03.02 (6A y 6C), CU-03.04 (4C y 5A) y CU-03.06
+- Este caso extiende CU-02.06, CU-03.02 (6A, 6C y 6E), CU-03.04 (4C y 5A) y CU-03.06
   (7C), para resolver los servicios en conflicto. También extiende CU-04.01 (6A),
   CU-04.09 (2E) y CU-04.10 (3F).
 - CU-04.06 y CU-04.07 extienden este caso (5A).
@@ -385,8 +398,8 @@ repartió y cuándo (RF10.3).
   2. Vuelve al paso 5.
 - **7C. Un servicio del reparto deja de cumplir RF4.10.**
   1. El sistema no guarda y señala la regla, como en CU-04.04, 5B.
-  2. En un servicio tercerizado no controla la capacidad, que es del proveedor. Solo
-     controla que una reserva grupal no comparta servicio (CU-04.04, 5C).
+  2. En un servicio tercerizado no controla la capacidad. Solo controla que una reserva
+     grupal no comparta servicio (CU-04.04, 5C).
   3. Vuelve al paso 3.
 - **7D. Un servicio del reparto estaba en conflicto.**
   1. El sistema acepta el reparto si no le suma a ese servicio otro incumplimiento. Si
@@ -439,11 +452,11 @@ cancelado.
 **Postcondición.** El servicio queda con el vehículo, el chofer o los dos que eligió la
 manager. La asignación no le suma ningún incumplimiento de RF4.10. Si estaba en conflicto
 y la asignación lo resuelve, deja de estarlo. Si no, sigue en conflicto. Si estaba
-tercerizado, deja de estarlo y rige lo que dice cada reserva sobre quién cobra y el
-monto. Su estado se deriva de la asignación. Si le falta el vehículo o el
-chofer, no se publica hasta tener los dos. Si estaba publicado, el cambio queda
-pendiente de publicar o revertir (CU-04.10). El registro de cambios guarda quién asignó
-qué y cuándo (RF10.3).
+tercerizado, deja de estarlo. En las reservas que cobraba el proveedor, la manager volvió
+a elegir quién cobra, y en las demás rige lo que dice cada reserva. Su estado se deriva de
+la asignación. Si le falta el vehículo o el chofer, no se publica hasta tener los dos. Si
+estaba publicado, el cambio queda pendiente de publicar o revertir (CU-04.10). El registro
+de cambios guarda quién asignó qué y cuándo (RF10.3).
 
 **Escenario principal.**
 
@@ -469,9 +482,10 @@ qué y cuándo (RF10.3).
 - **3B. El servicio estaba tercerizado.**
   1. La asignación reemplaza al proveedor.
   2. Lo que cobra el proveedor es un dato del servicio y deja de valer (CU-04.07, 3B).
-     Rige lo que dice cada reserva sobre quién cobra y el monto.
-  3. El sistema advierte para que
-     la manager lo revise.
+  3. En cada reserva que cobra el proveedor, la manager vuelve a elegir quién cobra: el
+     chofer o la oficina, con las reglas del monto de CU-03.02.
+  4. En las demás reservas rige lo que dice cada una sobre quién cobra y el monto. El
+     sistema advierte para que la manager lo revise.
 - **3C. La manager elige solo el vehículo o solo el chofer.**
   1. El sistema valida RF4.10 con lo que se asigna y guarda.
   2. El servicio no se publica hasta tener los dos. Hasta entonces queda afuera de la
@@ -524,11 +538,12 @@ vieron (CU-05.02).
 cancelado.
 
 **Postcondición.** El servicio queda a cargo del proveedor, sin vehículo ni chofer de la
-empresa. Si los tenía, quedan libres en ese horario. Si tiene reservas que cobra el
-chofer, el servicio queda con lo que cobra el proveedor por cada una, en la moneda de la
-reserva. Su estado se deriva de la tercerización. Si estaba publicado, el cambio queda
-pendiente de publicar o revertir (CU-04.10). El registro de cambios guarda quién lo
-tercerizó y cuándo (RF10.3).
+empresa. Si los tenía, quedan libres en ese horario. En cada reserva que cobraba el
+chofer, cobra la oficina o el proveedor, según eligió la manager. En las que cobra el
+proveedor, el servicio queda con lo que cobra el proveedor, en la moneda de la reserva.
+Su estado se deriva de la tercerización. Si estaba publicado, el cambio queda pendiente de
+publicar o revertir (CU-04.10). El registro de cambios guarda quién lo tercerizó y cuándo
+(RF10.3).
 
 **Escenario principal.**
 
@@ -547,14 +562,20 @@ tercerizó y cuándo (RF10.3).
 - **2B. El servicio ya arrancó.**
   1. El sistema no lo terceriza. Desde que el servicio arranca, solo se registran hechos.
 - **3A. El servicio ya estaba tercerizado.**
-  1. La manager cambia el proveedor, o lo conserva y vuelve a fijar lo que cobra (3B).
+  1. La manager cambia el proveedor o lo conserva.
+  2. En las reservas que cobra el proveedor, vuelve a fijar lo que cobra (3B, paso 4).
 - **3B. El servicio tiene reservas que cobra el chofer.**
   1. El sistema advierte a la manager.
-  2. Por cada reserva, la manager fija lo que cobra el proveedor en este servicio, en la
-     moneda de la reserva (R10). Puede ser distinto del monto de la reserva, o nada.
-  3. Lo que cobra el proveedor es un dato del servicio. La reserva conserva su monto y
-     quién cobra.
-  4. El cobro del proveedor lo registra la oficina (CU-07.02), atribuido al proveedor.
+  2. Por cada reserva, la manager elige quién cobra: la oficina o el proveedor.
+  3. Si cobra la oficina, el cobro lo registra la oficina (CU-07.02).
+  4. Si cobra el proveedor, la manager fija lo que cobra el proveedor en este servicio,
+     en la moneda de la reserva (R10). Puede ser distinto del monto de la reserva.
+  5. Lo que cobra el proveedor es un dato del servicio. La reserva conserva su monto. Su
+     estado de cobro se compara con el monto de la reserva, y lo que el cobro del
+     proveedor no cubre queda pendiente (CU-07.01).
+  6. El cobro del proveedor lo registra la oficina (CU-07.02), atribuido al proveedor y
+     vinculado al servicio. Solo se atribuye un cobro a un proveedor con lo que cobra
+     fijado.
 - **5A. El servicio estaba en conflicto (RF4.19).**
   1. La tercerización resuelve la capacidad superada, la superposición que dejó un cambio
      de horario (CU-04.04, 5A) y el vehículo no disponible, que dejan de aplicar.
@@ -576,13 +597,15 @@ tercerizó y cuándo (RF10.3).
      le envía nada al proveedor, que no tiene usuario (R14).
 - **6B. La manager vuelve a cubrir el servicio con la flota propia.**
   1. Le asigna vehículo y chofer (CU-04.06).
-  2. Lo que cobra el proveedor, que es un dato del servicio, deja de valer. Rige lo que
-     dice cada reserva y el sistema advierte para que la manager lo revise (CU-04.06,
-     3B).
+  2. Lo que cobra el proveedor, que es un dato del servicio, deja de valer. En las
+     reservas que cobra el proveedor, la manager vuelve a elegir quién cobra. En las
+     demás rige lo que dice cada reserva y el sistema advierte para que la manager lo
+     revise (CU-04.06, 3B).
 - **6C. El servicio tercerizado avanza.**
   1. Sus hechos los registra la manager, con lo que informa el proveedor (CU-04.13).
   2. Los cobros que hace el proveedor los registra la oficina (CU-07.02), atribuidos al
-     proveedor.
+     proveedor y vinculados al servicio. Figuran entre los hechos del servicio
+     (CU-04.12).
 
 **Datos en la tablet.** El servicio tercerizado baja a la tablet con la publicación, como
 servicio ajeno de todos los choferes, sin montos ni datos de pasajeros y contactos (R13).
@@ -786,8 +809,8 @@ sincronizar. Los cambios de los servicios que quedan afuera siguen pendientes. A
 revertir, cada servicio elegido vuelve a su última versión publicada, sin versión nueva, y
 su estado se deriva de la reversión. La cancelación de una reserva no se revierte y queda
 pendiente de publicar. Los servicios que toca un mismo cambio de una reserva se publican
-o se revierten juntos. El registro de cambios guarda la
-publicación o la reversión (RF10.3).
+o se revierten juntos. El registro de cambios guarda la publicación o la reversión
+(RF10.3).
 
 **Escenario principal.**
 
@@ -982,8 +1005,11 @@ publicación o la reversión (RF10.3).
 **Extensiones.**
 
 - **2A. El servicio no tiene hechos.**
-  1. El sistema lo informa y muestra la última sincronización de la tablet del vehículo.
-     Los hechos registrados sin señal aparecen cuando la tablet sincroniza.
+  1. El sistema lo informa y muestra la última sincronización de la tablet donde el chofer
+     del servicio tiene el turno abierto, sea o no la del vehículo asignado.
+  2. Si el chofer no tiene turno abierto, el sistema lo indica, sin la última
+     sincronización.
+  3. Los hechos registrados sin señal aparecen cuando la tablet sincroniza.
 - **2B. El hecho es una llegada automática.**
   1. El sistema muestra además la posición en que se detectó (R8).
 - **2C. El hecho es un cobro.**
@@ -991,7 +1017,11 @@ publicación o la reversión (RF10.3).
      (R10).
   2. Si la moneda es otra que la de la reserva, muestra cuánto cubre en la moneda de la
      reserva y la cotización usada.
-  3. Si el cobro tiene una corrección (CU-07.06), la muestra vinculada.
+  3. Si el cobro está señalado sin cuánto cubre, por falta de cotización o porque cambió
+     la moneda de la reserva, figura destacado (CU-07.01).
+  4. Si el cobro tiene una corrección (CU-07.06), la muestra vinculada.
+  5. Si la reserva es sin cargo, el cobro figura sin cuánto cubre y destacado para que la
+     manager lo revise (CU-07.03, 2A).
 - **2D. El hecho es un cobro no realizado.**
   1. El sistema muestra el motivo.
 - **2E. Un hecho está anulado.**
@@ -999,8 +1029,15 @@ publicación o la reversión (RF10.3).
      registró y cuándo. El original se conserva (R9).
 - **2F. El hecho lo registró la manager.**
   1. El sistema muestra la hora en que pasó y la hora en que se registró.
+- **2G. El servicio está tercerizado y tiene cobros del proveedor.**
+  1. Los cobros del proveedor vinculados al servicio (CU-07.02) figuran entre sus hechos,
+     atribuidos al proveedor, como en 2C.
+- **2H. Una reserva del servicio tiene cobros de la oficina.**
+  1. No figuran entre los hechos del servicio. Se ven en el estado de cobro de la
+     reserva (CU-07.01).
 - **3A. El usuario es la manager.**
-  1. Puede registrar un hecho en lugar del chofer o anular uno (CU-04.13).
+  1. Puede registrar un hecho en lugar del chofer o anular uno (CU-04.13), o registrar un
+     cobro de la oficina o de un proveedor (CU-07.02).
 - **3B. El usuario quiere ver el recorrido del servicio.**
   1. Lo consulta con CU-06.03.
 - **3C. El usuario es Dirección.**
@@ -1013,7 +1050,8 @@ datos de pasajeros. R13 rige en la tablet.
 
 - CU-04.01 incluye este caso.
 - CU-04.13 extiende este caso (3A).
-- CU-06.02 incluye este caso.
+- CU-07.02 extiende este caso (3A).
+- CU-06.02 extiende este caso.
 - CU-06.03 extiende este caso (3B).
 - CU-07.06 extiende este caso (2C).
 
@@ -1056,12 +1094,15 @@ incluido el nuevo. Las reservas y las asignaciones no cambian (R6, R8).
   1. Es un cobro que recibió el chofer, en cualquier reserva de sus servicios, la cobre
      él o no. El servidor lo imputa a la reserva. El cobro de la oficina y el del
      proveedor se registran con CU-07.02.
-  2. La manager indica el chofer que lo cobró y carga lo recibido, su moneda (ARS, CLP o
-     USD) y el medio de pago (R10, R11).
+  2. La manager indica el chofer que lo cobró y carga lo recibido, mayor que cero, su
+     moneda (ARS, CLP o USD) y el medio de pago (R10, R11). Una devolución no se
+     registra como cobro.
   3. El cobro se atribuye al chofer que lo cobró y guarda a la manager como quien lo
      registró (RF7.9).
   4. El servidor calcula cuánto cubre en la moneda de la reserva, con la cotización
      vigente a la hora del cobro que indicó la manager (CU-07.03).
+  5. Si la reserva es sin cargo, el cobro se registra sin cuánto cubre, la reserva sigue
+     sin cargo y el cobro se destaca para que la manager lo revise (CU-07.03, 2A).
 - **3B. El hecho es un cobro no realizado.**
   1. La manager elige el motivo de una lista configurable (CU-10.04) y puede agregar un
      texto.
@@ -1073,18 +1114,20 @@ incluido el nuevo. Las reservas y las asignaciones no cambian (R6, R8).
      Incluye la llegada automática mal detectada (R8).
   2. El sistema registra un hecho de anulación vinculado al original, con quién y cuándo.
      El original se conserva (R9).
-  3. Para corregir el monto o la cotización de un cobro, la manager usa CU-07.06.
+  3. Para corregir cualquier dato de un cobro o anular un cobro duplicado, la manager usa
+     CU-07.06.
   4. Es el mismo registro de la anulación que hace el chofer en la tablet (CU-05.10).
 - **3E. El servicio está tercerizado.**
   1. La manager registra los hechos con lo que informa el proveedor (CU-04.07).
   2. Si el proveedor cobra una reserva, la oficina registra el cobro con CU-07.02,
-     atribuido al proveedor.
+     atribuido al proveedor y vinculado al servicio.
 - **4A. La hora es posterior al momento del registro.**
   1. El sistema no guarda y señala la hora.
   2. Vuelve al paso 4.
 - **6A. Falta un dato obligatorio o un dato no es válido.**
-  1. El sistema señala el dato y no guarda.
-  2. Vuelve al paso 4.
+  1. Incluye lo recibido de un cobro que no es mayor que cero.
+  2. El sistema señala el dato y no guarda.
+  3. Vuelve al paso 4.
 - **6B. La tablet envía después el mismo hecho, registrado sin señal.**
   1. Quedan los dos hechos (R9).
   2. La manager anula el que sobra (3D).
@@ -1099,7 +1142,8 @@ moneda.
 publicación, con la hora que indicó la manager y la hora del registro (RNF3). Cuenta en
 lo que falta registrar del servicio (RF5.10). Todo monto lleva su moneda (R10). El monto
 a cobrar lo ve solo el chofer que cobra esa reserva. Lo recibido en un cobro lo ve solo el
-chofer del servicio (R13).
+chofer del servicio (R13). La corrección de un cobro del chofer (CU-07.06) también baja,
+sin la cotización ni cuánto cubre.
 
 **Relaciones.**
 
@@ -1107,3 +1151,11 @@ chofer del servicio (R13).
 - Este caso incluye CU-07.03 (3A).
 - CU-07.02 extiende este caso (3A y 3E).
 - CU-07.06 extiende este caso (3D).
+
+## Preguntas abiertas
+
+- **Reserva repartida con un servicio tercerizado (CU-04.07, 3B).** Quién cobra es de la
+  reserva. Si la cobra el chofer, está repartida y se terceriza uno de sus servicios,
+  elegir la oficina o el proveedor cambia quién cobra también en los servicios propios
+  del reparto. Recomendación: la elección vale solo para la parte del servicio
+  tercerizado, y en los demás servicios del reparto sigue cobrando el chofer.
