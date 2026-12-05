@@ -154,7 +154,7 @@ uno.
 | Código | Nombre | Actor | Nivel | Requisitos |
 |---|---|---|---|---|
 | CU-10.01 | Dar un aviso | Sistema (servidor) | Breve | RF10.2, RF10.7 |
-| CU-10.02 | Ver los avisos | Manager, Dirección | Breve | RF10.1 |
+| CU-10.02 | Ver los avisos | Manager, Dirección | Breve | RF10.1, RF10.2 |
 | CU-10.03 | Ver el registro de cambios | Manager, Dirección | Breve | RF10.4 |
 | CU-10.04 | Configurar los parámetros | Administrador | Breve | RF10.5 |
 | CU-10.05 | Ejecutar las tareas automáticas | Sistema (servidor) | Breve | RF10.6, RF10.7 |
@@ -173,7 +173,8 @@ uno.
 - **Cambio de chofer en curso.** Lo inicia el chofer nuevo al tomar turno (CU-01.14). Lo
   siguen CU-04.06 (2A), CU-04.12 (2A y 2I), CU-04.13 (3A), CU-05.01 (3D y 3E), CU-05.03
   (1C y 1D), CU-05.08 (datos en la tablet), CU-05.13 (5F), CU-06.03, CU-06.04 (4E),
-  CU-07.06 (3C), CU-08.01 y CU-08.02.
+  CU-07.06 (3C), CU-08.01, CU-08.02, CU-09.01, CU-09.02, CU-09.03, CU-09.05 y
+  CU-09.06.
 - **Servicios en conflicto.** CU-02.06, CU-03.02, CU-03.04, CU-03.06, CU-04.04 y CU-04.10
   (4E) marcan servicios en conflicto (RF4.19). La manager los resuelve con CU-04.04,
   CU-04.05, CU-04.06, CU-04.07 o CU-04.08.
@@ -184,6 +185,8 @@ uno.
   caso propio. La falla de cualquiera da un aviso al administrador (RF10.7). Si se detiene
   la vigilancia de CU-06.04, también se avisa a la manager de que los vehículos están sin
   vigilancia, y otra vez cuando la vigilancia vuelve a correr (RF6.9).
+- **Parámetros.** Los parámetros que citan los casos, incluidas las listas de los hechos
+  con datos, se reúnen en CU-10.04.
 
 ## Requisitos sin caso de uso propio
 
@@ -192,7 +195,7 @@ uno.
 - **RF5.24.** Se cubre con la extensión `*B` en cada caso completo que corre en la tablet,
   y con sus reglas en los breves.
 - **RF6.5.** Cálculo del sistema de los kilómetros y las horas de uso. Sus reglas están
-  en CU-06.03. Lo usan CU-06.03, CU-08.01 y CU-08.02.
+  en CU-06.03. Lo usan CU-06.03, CU-08.01, CU-08.02 y CU-09.06.
 - **RF8.1.** Cálculo del sistema a partir de los turnos. Sus reglas están en CU-08.01. Lo
   usan CU-06.05 y CU-08.01.
 - **RF10.3.** Se cumple en cada caso que cambia reservas, servicios, catálogos, usuarios,

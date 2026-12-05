@@ -64,10 +64,10 @@ guardada o si se calculó en la moneda anterior de la reserva. En los dos últim
 y en el primero cuando la reserva deja de ser sin cargo, queda señalado y no suma hasta
 corregirse. Todos los cobros de una reserva sin cargo figuran destacados. Si la reserva
 deja de ser sin cargo, el registrado antes de que la reserva pasara a ser sin cargo
-conserva su cuánto cubre y vuelve a sumar. Cambiar el monto o la moneda de la reserva no
-cambia sus cobros. Un error se corrige con un registro nuevo vinculado al original, y un
-cobro mal registrado se anula. Los estados del cobro se definen en los diagramas de
-estados.
+conserva su cuánto cubre y vuelve a contar en el estado de cobro. Cambiar el monto o la
+moneda de la reserva no cambia sus cobros. Un error se corrige con un registro nuevo
+vinculado al original, y un cobro mal registrado se anula. Los estados del cobro se
+definen en los diagramas de estados.
 
 **Estado de cobro.** Lo que una reserva tiene cobrado frente a su monto, en la moneda de
 la reserva: cobrada, pendiente, sin monto, sin cargo o cancelada. Queda cobrada cuando la
@@ -158,10 +158,10 @@ afectados, y se le notifica al chofer de cada uno. La marca de servicio en revis
 oficina baja con la sincronización, sin publicación.
 
 **Hoja de ruta.** Los servicios de toda la empresa para un día, en orden, con paradas,
-pasajeros y contactos. Es lo que se publica y lo que se exporta a planilla. En la tablet,
-el chofer ve el detalle de los servicios propios y, solo cuando debe cobrar él, el monto a
-cobrar. De los ajenos ve un resumen con horario, lugares, vehículo, chofer, cantidad de
-pasajeros y modalidad. Ve el día en curso y, una vez publicado, el siguiente.
+pasajeros y contactos. Es lo que se publica y lo que se exporta. En la tablet, el chofer
+ve el detalle de los servicios propios y, solo cuando debe cobrar él, el monto a cobrar.
+De los ajenos ve un resumen con horario, lugares, vehículo, chofer del servicio, cantidad
+de pasajeros y modalidad. Ve el día en curso y, una vez publicado, el siguiente.
 
 **Jornada.** El día de trabajo de la operación. Termina a la hora estimada de fin del
 último servicio del día, más un margen configurable.
@@ -188,9 +188,10 @@ horario, detenido fuera de una parada, un chofer tomó turno en otro vehículo o
 servicios de otro chofer, un servicio publicado o iniciado al terminar la jornada, se
 inició un servicio con una cancelación pendiente que no se pudo revertir, no se pudo
 obtener la cotización, falló una tarea automática, se detuvo o volvió a correr la
-vigilancia de los servicios del día). Nunca cambia el estado de un servicio.
+vigilancia de los servicios del día). Nunca cambia reservas, asignaciones, servicios ni
+sus estados.
 
-**Tarea automática.** Un proceso que el sistema corre solo: copias, cotizaciones,
+**Tarea automática.** Un proceso que el servidor corre solo: copias, cotizaciones,
 vigilancia de los servicios del día, reducción de recorridos, actualizaciones y
 renovación de certificados.
 
@@ -218,11 +219,11 @@ cálculos hasta que la manager lo corrige.
 
 **Transfer-out.** Del alojamiento al aeropuerto. Lleva número de vuelo.
 
-**Embarque.** Del alojamiento al muelle, para pasajeros que suben a un crucero. Lleva el
-nombre del barco.
+**Embarque.** Del alojamiento o del aeropuerto al muelle, para pasajeros que suben a un
+crucero. Lleva el nombre del barco y, si sale del aeropuerto, el número de vuelo.
 
-**Desembarque.** Del muelle al alojamiento, para pasajeros que bajan de un crucero. Lleva
-el nombre del barco.
+**Desembarque.** Del muelle al alojamiento o al aeropuerto, para pasajeros que bajan de un
+crucero. Lleva el nombre del barco y, si va al aeropuerto, el número de vuelo.
 
 **Centro turístico.** A un destino turístico recurrente (centro de esquí, Parque Nacional,
 muelle turístico).
@@ -242,9 +243,10 @@ reserva se llama *tipo de traslado*, nunca "tipo de servicio".
 Cuando hay señal, baja la última versión publicada, la marca de servicio en revisión, los
 hechos que registró la oficina, las correcciones de los cobros del chofer, los cambios de
 chofer en curso y el monto, la moneda o el sin cargo cambiados con el servicio iniciado,
-cuando el servicio queda finalizado. Al tomar turno, baja también los hechos y las
-confirmaciones del día de los servicios del chofer. Sube los hechos, las posiciones y las
-confirmaciones de versión registrados mientras no había conexión.
+cuando el servicio queda finalizado. Baja también los parámetros y las listas que usa la
+tablet. Al tomar turno, baja también los hechos y las confirmaciones del día de los
+servicios del chofer. Sube los hechos, las posiciones y las confirmaciones de versión
+registrados mientras no había conexión.
 
 **Idempotencia.** Propiedad por la que reenviar el mismo dato no lo duplica. Cada hecho y
 cada posición nace en la tablet con un identificador único (UUID), y el servidor ignora el

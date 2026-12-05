@@ -51,6 +51,8 @@ señal (R1) ni de tablet apagada (R3). Lo que baja a la tablet se indica en
 - **2C. El día está publicado.**
   1. El sistema muestra el número de la última versión y cuántos cambios quedan
      pendientes de publicar.
+  2. El usuario exporta la hoja de ruta (CU-09.01). La manager exporta también la agenda
+     del día (CU-09.02) o la de un chofer (CU-09.03).
 - **2D. Una reserva tiene advertencias pendientes.**
   1. El sistema muestra la advertencia en la reserva y en el servicio que la cubre
      (RF3.8, RF3.18).
@@ -61,6 +63,9 @@ señal (R1) ni de tablet apagada (R3). Lo que baja a la tablet se indica en
      dos o estar tercerizado.
 - **3A. Todas las reservas del día están cubiertas.**
   1. El sistema lo informa.
+- **4A. La manager exporta los servicios tercerizados a un proveedor.**
+  1. Elige el proveedor y el período.
+  2. Sigue en CU-09.04.
 - **6A. El usuario es la manager.**
   1. Desde el calendario puede consultar la disponibilidad (CU-04.02), armar un servicio
      (CU-04.03), modificarlo (CU-04.04), repartir una reserva (CU-04.05), asignar
@@ -70,6 +75,9 @@ señal (R1) ni de tablet apagada (R3). Lo que baja a la tablet se indica en
   1. Ve lo mismo que la manager, sin ninguna acción que cambie reservas o servicios.
 - **7A. El servicio está cancelado.**
   1. El detalle muestra quién lo canceló, cuándo y el motivo, si se cargó.
+- **7B. El servicio tiene una reserva que cruza a Chile y la manager exporta la lista
+  para la frontera.**
+  1. Sigue en CU-09.05.
 
 **Datos visibles.** En la web, la manager y Dirección ven los montos y los datos de
 pasajeros y contactos. R13 rige en la tablet.
@@ -79,6 +87,9 @@ pasajeros y contactos. R13 rige en la tablet.
 - Este caso incluye CU-03.08 y CU-04.12 (7).
 - CU-04.02 a CU-04.10 extienden este caso (6A). CU-04.10 también lo extiende (2B).
 - CU-10.02 extiende este caso (2E).
+- CU-09.01, CU-09.02 y CU-09.03 extienden este caso (2C).
+- CU-09.04 extiende este caso (4A).
+- CU-09.05 extiende este caso (7B).
 
 ## CU-04.02. Consultar la disponibilidad de vehículos y choferes
 
@@ -1186,7 +1197,8 @@ incluido el nuevo. Las reservas y las asignaciones no cambian (R6, R8).
      el del proveedor se registran con CU-07.02.
   2. La manager indica el chofer que lo cobró, que es el chofer de un tramo del servicio
      (CU-06.03). Carga lo recibido, mayor que cero, su moneda (ARS, CLP o USD) y el medio
-     de pago (R10, R11). Una devolución no se registra como cobro.
+     de pago de una lista configurable (CU-10.04) (R10, R11). Una devolución no se
+     registra como cobro.
   3. El cobro se atribuye al chofer que lo cobró y guarda a la manager como quien lo
      registró (RF7.9).
   4. El servidor calcula cuánto cubre en la moneda de la reserva, con la cotización

@@ -32,7 +32,8 @@ cuándo (RF10.3).
 3. La manager elige el cliente, el tipo de traslado, la modalidad y el sentido.
 4. El sistema pide los datos propios del tipo de traslado. El número y la hora del vuelo
    en transfer-in y transfer-out. El nombre y la hora del barco en embarque y
-   desembarque.
+   desembarque. El vuelo es de la reserva. Pasajeros con vuelos distintos van en
+   reservas distintas, que pueden compartir el servicio.
 5. La manager carga esos datos, el origen, el destino, la fecha, la hora y la cantidad de
    pasajeros. La hora de la reserva es la que asigna la manager. La del vuelo o el barco
    es un dato aparte.
@@ -59,6 +60,9 @@ cuándo (RF10.3).
 - **5B. El origen o el destino no está en el catálogo de lugares.**
   1. La manager lo da de alta sin salir de la reserva (CU-02.02).
   2. Sigue en el paso 5.
+- **5C. El embarque sale del aeropuerto o el desembarque va al aeropuerto.**
+  1. El sistema pide también el número y la hora del vuelo.
+  2. La manager los carga.
 - **6A. Cobra la oficina.**
   1. El monto es optativo.
   2. Sin monto, la reserva figura en cobros como "sin monto" y lleva una advertencia de
@@ -143,6 +147,9 @@ que toca el cambio van juntos. Hasta entonces, el chofer sigue viendo la versió
 - **3B. La reserva fue generada por una reserva recurrente.**
   1. El cambio vale solo para esta reserva, que conserva el vínculo con el molde.
   2. Para cambiar las reservas desde una fecha en adelante, la manager usa CU-03.06.
+- **3C. El cambio de tipo de traslado, origen o destino cambia los datos propios.**
+  1. El sistema pide los que pasan a corresponder (CU-03.01, paso 4 y 5C).
+  2. Los que dejan de corresponder salen de la reserva.
 - **5A. Falta un dato obligatorio o un dato no es válido.**
   1. El sistema indica el dato y no guarda.
   2. Vuelve al paso 3.
@@ -174,7 +181,7 @@ que toca el cambio van juntos. Hasta entonces, el chofer sigue viendo la versió
   2. Cada cobro registrado con la reserva sin cargo sigue sin cuánto cubre. Queda
      señalado como advertencia y no suma hasta que la manager lo corrige (CU-07.06).
   3. Cada cobro registrado antes de que la reserva pasara a ser sin cargo conserva su
-     cuánto cubre y vuelve a sumar.
+     cuánto cubre y vuelve a contar en el estado de cobro.
 - **5G. La reserva pasa a ser sin cargo y tiene cobros.**
   1. Los cobros no cambian (R9).
   2. Cada uno queda destacado para que la manager lo revise (CU-07.01, CU-07.06).
@@ -640,6 +647,8 @@ original y no lleva cobros. La original no cambia.
 
 - **4A. Ninguna reserva coincide.**
   1. El sistema lo informa.
+- **4B. El usuario exporta el listado.**
+  1. Sigue en CU-09.07.
 - **6A. La reserva está cancelada.**
   1. El detalle muestra el motivo, quién la canceló y cuándo.
 - **6B. La reserva fue generada por una reserva recurrente.**
@@ -660,3 +669,4 @@ pasajeros y contactos. R13 rige en la tablet.
 
 - CU-03.02, CU-03.03, CU-03.04, CU-03.06 y CU-03.07 extienden este caso (6C).
 - CU-04.01 incluye este caso.
+- CU-09.07 extiende este caso (4B).

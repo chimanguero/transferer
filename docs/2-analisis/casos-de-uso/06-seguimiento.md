@@ -315,5 +315,4 @@ Se miden en la prueba de campo y se anotan en `docs/primera-instalacion.md`.
 - **Tiempo de la llegada automática (CU-05.04, CU-06.03).** Fija también cuánto dura la
   detención que corta el viaje vacío y el regreso. En la prueba de campo se revisa si
   sirve para los dos usos.
-- **Tiempo del aviso de detención (CU-06.04).** Propio, distinto del de la llegada
-  automática.
+- **Tiempo del aviso de detención (CU-06.04).** Un parámetro propio (CU-06.04, RF6.7).

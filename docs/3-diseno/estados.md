@@ -299,6 +299,7 @@ Las marcas Señalado y Destacado se suman a un cobro registrado o corregido (sec
 | En la tablet | La tablet se apaga | No se pierde (R3). Sube con la próxima sincronización | En la tablet |
 | En la tablet | Llega al servidor en otra moneda que la de la reserva | El servidor usa la cotización del par vigente a la hora del cobro (CU-07.03) | Registrado |
 | En la tablet | Llega sin una cotización del par guardada antes de la hora del cobro | Queda sin cuánto cubre (CU-07.03, 4A) | Registrado, señalado |
+| En la tablet | Llega con la reserva sin cargo | Sin cuánto cubre ni cotización (CU-07.03, 2A) | Registrado, destacado |
 | En la tablet | El chofer lo anula por mal registrado (CU-05.10) | Suben el cobro y la anulación. El servidor conserva los dos (R9) | Anulado |
 | Inicio | La manager registra un cobro del chofer en su lugar | Atribuido al chofer de un tramo del servicio, con la manager como quien lo registró. Usa la cotización vigente a la hora que ella indicó (CU-04.13, 3A; CU-07.03, 1B) | Registrado |
 | Inicio | La oficina registra un cobro de un proveedor | Atribuido al proveedor y vinculado a su servicio, con la cotización que carga la manager (CU-07.02, 3A) | Registrado |
@@ -306,14 +307,15 @@ Las marcas Señalado y Destacado se suman a un cobro registrado o corregido (sec
 | Inicio | La reserva no tiene monto | Cuánto cubre se calcula al registrarlo. La reserva sigue sin monto (CU-07.03, 2B) | Registrado |
 | Inicio | La reserva está cancelada | La oficina registra el cobro. Ningún servicio la cubre (CU-07.02, 1A) | Registrado |
 | Registrado | Cambia el monto de la reserva | El cobro no cambia. Se recalcula el estado de cobro | Registrado |
-| Registrado | Cambia la moneda de la reserva | El cobro no cambia (R9). No suma (CU-03.02, 5D) | Registrado, señalado |
-| Registrado | La reserva pasa a ser sin cargo | El cobro no cambia (R9, CU-03.02, 5G) | Registrado, destacado |
-| Registrado, destacado | La reserva deja de ser sin cargo y el cobro se registró con la reserva sin cargo | Pierde la marca. Sigue sin cuánto cubre y no suma hasta que la manager lo corrige (CU-03.02, 5F) | Registrado, señalado |
-| Registrado, destacado | La reserva deja de ser sin cargo y el cobro se registró antes de que pasara a serlo | Pierde la marca. Conserva su cuánto cubre y vuelve a sumar (CU-03.02, 5F) | Registrado |
+| Registrado o corregido | Cambia la moneda de la reserva | El cobro no cambia (R9). No suma (CU-03.02, 5D) | El mismo, señalado |
+| Registrado o corregido | La reserva pasa a ser sin cargo | El cobro no cambia (R9, CU-03.02, 5G) | El mismo, destacado |
+| Registrado o corregido, destacado | La reserva deja de ser sin cargo y el cobro se registró con la reserva sin cargo | Pierde la marca. Sigue sin cuánto cubre y no suma hasta que la manager lo corrige (CU-03.02, 5F) | El mismo, señalado |
+| Registrado o corregido, destacado | La reserva deja de ser sin cargo y el cobro se registró antes de que pasara a serlo | Pierde la marca. Conserva su cuánto cubre y vuelve a contar en el estado de cobro (CU-03.02, 5F) | El mismo, sin marca |
+| Registrado, destacado | La manager lo corrige y el cobro se registró antes de que la reserva pasara a sin cargo | La corrección conserva el cuánto cubre, calculado con sus valores (CU-07.03, 1D) | Corregido, destacado |
 | Registrado, destacado | Corresponde a otra reserva | La manager lo corrige y lo pasa a esa reserva (CU-07.06, 2D) | Corregido, sin la marca si la otra reserva tiene cargo |
 | Registrado, destacado | Está mal registrado | La manager lo anula (CU-07.06, 2D) | Anulado |
-| Registrado, señalado | La manager carga la cotización (CU-07.06, 2C) | Corrección vinculada, con cuánto cubre | Corregido |
-| Registrado | La manager corrige un cobro del chofer | La corrección baja a la tablet, sin cotización ni cuánto cubre (CU-07.06, 6A) | Corregido |
+| Registrado o corregido, señalado | La manager carga la cotización (CU-07.06, 2C) | Corrección vinculada, con cuánto cubre | Corregido |
+| Registrado o corregido | La manager corrige un cobro del chofer | La corrección baja a la tablet, sin cotización ni cuánto cubre (CU-07.06, 6A) | Corregido |
 | Registrado | Una corrección lo pasa a otro servicio o chofer | La corrección queda en la oficina y no baja a esa tablet | Corregido |
 | Corregido | La manager lo vuelve a corregir | La corrección nueva se vincula al original. El cobro cuenta con la última (CU-07.06, 2A) | Corregido |
 | Registrado o corregido | Está mal registrado | El chofer lo anula (CU-05.10) o la manager lo anula (CU-04.13, 3D; CU-07.06, 1A) | Anulado |
@@ -361,7 +363,7 @@ pendiente. Es final.
 | Pendiente | La reserva se cancela | Conserva sus cobros y nunca figura como pendiente | Cancelada |
 | Pendiente o cobrada | Pasa a ser sin cargo y tiene cobros | Sus cobros quedan destacados (CU-03.02, 5G) | Sin cargo |
 | Sin cargo | Recibe un cobro | El cobro queda destacado | Sin cargo |
-| Sin cargo | Deja de ser sin cargo y tenía cobros | Los registrados con la reserva sin cargo quedan señalados. Los registrados antes, con cuánto cubre, vuelven a sumar (CU-03.02, 5F) | Pendiente o cobrada |
+| Sin cargo | Deja de ser sin cargo y tenía cobros | Los registrados con la reserva sin cargo quedan señalados. Los registrados antes, con cuánto cubre, vuelven a contar en el estado de cobro (CU-03.02, 5F) | Pendiente o cobrada |
 | Cancelada | Recibe cobros de la oficina | Se registran y se muestran (CU-07.02, 1A) | Cancelada |
 
 ## Turno

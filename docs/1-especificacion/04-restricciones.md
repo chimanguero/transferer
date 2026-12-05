@@ -71,8 +71,8 @@ sin una cotización guardada o si se calculó en la moneda anterior de la reserv
 dos últimos casos, y en el primero cuando la reserva deja de ser sin cargo, queda
 señalado y no suma hasta corregirse. Todos los cobros de una reserva sin cargo figuran
 destacados. Si la reserva deja de ser sin cargo, el registrado antes de que la reserva
-pasara a ser sin cargo conserva su cuánto cubre y vuelve a sumar. La consolidación en
-pesos argentinos queda para la expansión de finanzas.
+pasara a ser sin cargo conserva su cuánto cubre y vuelve a contar en el estado de cobro.
+La consolidación en pesos argentinos queda para la expansión de finanzas.
 
 **R11. El sistema registra cobros, no los procesa.** No cobra con tarjeta, no genera links
 de pago ni se conecta con bancos o billeteras. Registra lo que el chofer o la oficina

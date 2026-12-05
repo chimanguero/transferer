@@ -129,4 +129,5 @@ las versiones publicadas en el repositorio. Ver el ADR correspondiente en `docs/
   notificación en su celular, a través de la aplicación web instalada, sin aplicaciones
   extra. Se usa el estándar Web Push. El mensaje viaja cifrado de punta a punta por el
   servicio de notificaciones del navegador (Google, en Android), que lo transporta pero no
-  puede leerlo. No tiene costo. Las notificaciones no llevan montos ni datos de pasajeros.
+  puede leerlo. No tiene costo. Las notificaciones no llevan montos, datos de pasajeros,
+  contactos ni posición.

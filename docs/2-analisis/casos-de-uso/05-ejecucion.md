@@ -65,8 +65,8 @@ llegada automática (R8). Los hechos que la manager registra o anula desde la we
    modalidad, la cantidad de pasajeros, el contacto con su teléfono, las observaciones y
    la lista de pasajeros con el nombre y el teléfono.
 5. De cada servicio ajeno, la tablet muestra un resumen con horario, lugares, vehículo,
-   chofer, cantidad de pasajeros y modalidad, sin montos ni datos de pasajeros y
-   contactos (R13).
+   chofer del servicio, cantidad de pasajeros y modalidad, sin montos ni datos de
+   pasajeros y contactos (R13).
 6. El chofer elige ver solo sus servicios o los de toda la empresa.
 7. El chofer abre un servicio propio.
 8. La tablet muestra su detalle y sus hechos, con quién registró cada uno y la hora en
@@ -112,7 +112,8 @@ llegada automática (R8). Los hechos que la manager registra o anula desde la we
   2. Si la reserva está repartida, muestra solo lo que cobra en este servicio.
   3. Si la manager cambió el monto, la moneda o el sin cargo con el servicio iniciado, la
      tablet sigue mostrando los anteriores hasta que el servicio queda finalizado
-     (CU-03.02, 5C).
+     (CU-03.02, 5C). Si después una anulación lo devuelve a en curso, la tablet sigue
+     con los nuevos.
 - **4B. Una reserva la cobra la oficina, es sin cargo o tiene monto cero en este
   servicio.**
   1. La tablet no muestra monto.
@@ -612,8 +613,8 @@ reserva (CU-07.03). El monto de la reserva y quién cobra no cambian (R6).
    monto a cobrar con su moneda (RF5.3, R10).
 2. El chofer elige una reserva y pide registrar un cobro.
 3. El chofer carga lo recibido, mayor que cero, elige su moneda (ARS, CLP o USD) y elige
-   el medio de pago de una lista configurable (RNF12). Una devolución no se registra como
-   cobro.
+   el medio de pago de una lista configurable (CU-10.04, RNF12). Una devolución no se
+   registra como cobro.
 4. Con el vehículo detenido, el chofer confirma con un toque (R22).
 5. La tablet guarda el cobro al momento, con un identificador único, la hora y el chofer
    del turno.
@@ -651,7 +652,8 @@ reserva (CU-07.03). El monto de la reserva y quién cobra no cambian (R6).
      registrar.
 - **2A. El chofer no cobró.**
   1. El chofer pide registrar un cobro no realizado.
-  2. Elige el motivo de una lista configurable y puede agregar un texto (RNF12).
+  2. Elige el motivo de una lista configurable (CU-10.04) y puede agregar un texto
+     (RNF12).
   3. Confirma con un toque.
   4. La tablet guarda el hecho de cobro no realizado y lo saca de lo que falta registrar.
 - **3A. Lo recibido es menos o más que el monto a cobrar.**
@@ -716,8 +718,8 @@ cambian (R6).
 **Escenario principal.**
 
 1. En su servicio, el chofer pide registrar una incidencia.
-2. El chofer elige el tipo de incidencia de una lista configurable y puede agregar una
-   descripción (RNF12).
+2. El chofer elige el tipo de incidencia de una lista configurable (CU-10.04) y puede
+   agregar una descripción (RNF12).
 3. Con el vehículo detenido, el chofer confirma con un toque (R22).
 4. La tablet guarda la incidencia al momento, con un identificador único, la hora y el
    chofer del turno.
@@ -928,10 +930,10 @@ versión y las posiciones registrados en la tablet, cada uno con la hora en que 
 hora de llegada (RNF3). La tablet tiene la última versión publicada del día en curso y, si
 está publicado, del siguiente, la marca de revisión de cada servicio, los hechos que
 registró la oficina, las correcciones de los cobros del chofer, los cambios de chofer en
-curso y el monto, la moneda o el sin cargo cambiados con el servicio iniciado, si el
-servicio ya quedó finalizado (CU-03.02, 5C). El servidor sabe qué versión recibió la
-tablet y cuándo (CU-04.11). La tablet muestra cuántos hechos faltan enviar y la hora de
-esta sincronización (RF5.21).
+curso y el monto, la moneda o el sin cargo cambiados con el servicio iniciado, cuando el
+servicio queda finalizado (CU-03.02, 5C), y los parámetros y las listas que usa
+(CU-10.04). El servidor sabe qué versión recibió la tablet y cuándo (CU-04.11). La
+tablet muestra cuántos hechos faltan enviar y la hora de esta sincronización (RF5.21).
 
 **Escenario principal.**
 
@@ -946,8 +948,8 @@ esta sincronización (RF5.21).
    del siguiente, con el detalle de todos los servicios (RF5.22). Baja también la marca de
    revisión de cada servicio, los hechos que registró la oficina, las correcciones de los
    cobros del chofer y los cambios de chofer en curso. Baja también el monto, la moneda o
-   el sin cargo
-cambiados con    el servicio iniciado, cuando el servicio queda finalizado (CU-03.02, 5C).
+   el sin cargo cambiados con el servicio iniciado, cuando el servicio queda finalizado
+   (CU-03.02, 5C), y los parámetros y las listas que usa la tablet (CU-10.04).
 6. La tablet informa al servidor la versión que recibió.
 7. La tablet guarda la hora de la sincronización y la muestra con la cantidad de hechos
    que faltan enviar (RF5.21).
