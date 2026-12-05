@@ -59,13 +59,15 @@ de pago y monedas. Cada cobro guarda su moneda y su monto originales y cuánto c
 moneda de la reserva, con una sola cotización, la del par de monedas del cobro y de la
 reserva. En un cobro del chofer es la vigente a la hora del cobro. En uno de la oficina o
 de un proveedor, la carga la manager. La equivalencia la calcula el servidor. Un cobro
-queda sin cuánto cubre en una reserva sin cargo, sin una cotización guardada, si se
-calculó en la moneda anterior de la reserva o si la reserva dejó de ser sin cargo. En
-los tres últimos casos queda señalado y no suma hasta corregirse. Un cobro de una reserva
-sin cargo, o de una que pasa a serlo, queda destacado. Cambiar el monto o la moneda de la
-reserva no cambia sus cobros. Un error se corrige con un registro nuevo vinculado al
-original, y un cobro duplicado se anula. Los estados del cobro se definen en los
-diagramas de estados.
+queda sin cuánto cubre si se registró con la reserva sin cargo, sin una cotización
+guardada o si se calculó en la moneda anterior de la reserva. En los dos últimos casos,
+y en el primero cuando la reserva deja de ser sin cargo, queda señalado y no suma hasta
+corregirse. Todos los cobros de una reserva sin cargo figuran destacados. Si la reserva
+deja de ser sin cargo, el registrado antes de que la reserva pasara a ser sin cargo
+conserva su cuánto cubre y vuelve a sumar. Cambiar el monto o la moneda de la reserva no
+cambia sus cobros. Un error se corrige con un registro nuevo vinculado al original, y un
+cobro mal registrado se anula. Los estados del cobro se definen en los diagramas de
+estados.
 
 **Estado de cobro.** Lo que una reserva tiene cobrado frente a su monto, en la moneda de
 la reserva: cobrada, pendiente, sin monto, sin cargo o cancelada. Queda cobrada cuando la
@@ -92,20 +94,20 @@ ventana horaria y un itinerario de paradas. Agrupa una o varias reservas. Es lo 
 asigna, lo que se terceriza y lo que ve el chofer.
 
 **Chofer del servicio.** El chofer a cargo de un servicio en cada momento. Es el chofer
-asignado hasta que otro chofer toma turno en la tablet con el servicio arrancado. Desde
+asignado hasta que otro chofer toma turno en la tablet con el servicio iniciado. Desde
 ese momento es el chofer de ese turno, y el asignado sigue figurando en el despacho. Un
 servicio es propio del chofer del servicio y ajeno para los demás choferes.
 
-**Servicio arrancado.** Un servicio en espera o en curso. Arranca con su primer hecho,
+**Servicio iniciado.** Un servicio en espera o en curso. Se inicia con su primer hecho,
 incluida la llegada automática.
 
 **Cambio de chofer en curso.** Otro chofer toma turno en la tablet donde el chofer del
-servicio tiene el turno abierto, con el servicio arrancado, y sigue con él en el mismo
+servicio tiene el turno abierto, con el servicio iniciado, y sigue con él en el mismo
 vehículo. La asignación no cambia. El chofer nuevo pasa a ser el chofer del servicio. El
 anterior lo ve como ajeno y deja de registrar sus hechos.
 
 **Cambio de vehículo en curso.** La manager reasigna el vehículo y el chofer de un
-servicio ya arrancado que sigue en otro vehículo. Los hechos registrados quedan. La
+servicio ya iniciado que sigue en otro vehículo. Los hechos registrados quedan. La
 asignación guarda desde qué hora rige cada vehículo y cada chofer. El cambio se publica
 en el momento.
 
@@ -183,8 +185,9 @@ frecuencia configurable durante el turno. Las posiciones forman el *recorrido*.
 **Aviso.** Una señal del sistema a la manager o al administrador, calculada a partir de
 horarios, posiciones, hechos de la operación o fallas del sistema (no llegó a una parada a
 horario, detenido fuera de una parada, un chofer tomó turno en otro vehículo o en uno con
-servicios de otro chofer, un servicio publicado o arrancado al terminar la jornada, no
-se pudo obtener la cotización, falló una tarea automática, se detuvo o volvió a correr la
+servicios de otro chofer, un servicio publicado o iniciado al terminar la jornada, se
+inició un servicio con una cancelación pendiente que no se pudo revertir, no se pudo
+obtener la cotización, falló una tarea automática, se detuvo o volvió a correr la
 vigilancia de los servicios del día). Nunca cambia el estado de un servicio.
 
 **Tarea automática.** Un proceso que el sistema corre solo: copias, cotizaciones,
@@ -237,10 +240,11 @@ reserva se llama *tipo de traslado*, nunca "tipo de servicio".
 
 **Sincronización sin conexión.** La tablet trabaja siempre contra su almacenamiento local.
 Cuando hay señal, baja la última versión publicada, la marca de servicio en revisión, los
-hechos que registró la oficina, las correcciones de los cobros del chofer y los cambios de
-chofer en curso. Al tomar turno, baja también los hechos y las confirmaciones del día de
-los servicios del chofer. Sube los hechos, las posiciones y las confirmaciones de versión
-registrados mientras no había conexión.
+hechos que registró la oficina, las correcciones de los cobros del chofer, los cambios de
+chofer en curso y el monto, la moneda o el sin cargo cambiados con el servicio iniciado,
+cuando el servicio queda finalizado. Al tomar turno, baja también los hechos y las
+confirmaciones del día de los servicios del chofer. Sube los hechos, las posiciones y las
+confirmaciones de versión registrados mientras no había conexión.
 
 **Idempotencia.** Propiedad por la que reenviar el mismo dato no lo duplica. Cada hecho y
 cada posición nace en la tablet con un identificador único (UUID), y el servidor ignora el

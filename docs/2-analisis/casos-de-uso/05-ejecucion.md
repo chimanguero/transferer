@@ -1,7 +1,7 @@
 # Módulo 5. Ejecución del servicio
 
 Casos de uso de la aplicación del chofer: la hoja de ruta, la confirmación de cada
-versión, el servicio arrancado, los hechos del viaje, la sincronización y el borrado de
+versión, el servicio iniciado, los hechos del viaje, la sincronización y el borrado de
 los datos de los días terminados. Las convenciones están en `README.md`, incluidas las
 extensiones `*A` y `*B`.
 
@@ -11,7 +11,7 @@ la tablet. Un servicio es propio del chofer cuando él es el chofer del servicio
 son ajenos.
 
 Si otro chofer toma turno en la tablet donde el chofer del servicio tiene el turno
-abierto, con el servicio arrancado (CU-01.14), es un cambio de chofer en curso. Desde el
+abierto, con el servicio iniciado (CU-01.14), es un cambio de chofer en curso. Desde el
 cambio, el chofer nuevo es el chofer del servicio. Ve su detalle y, en las reservas que
 cobra el chofer, el monto a cobrar (R13), y registra los hechos que faltan. El chofer
 anterior lo ve como ajeno y deja de registrar sus hechos. La asignación no cambia (R6).
@@ -99,17 +99,20 @@ llegada automática (R8). Los hechos que la manager registra o anula desde la we
      conflicto (CU-04.10).
 - **3C. Un servicio está cancelado en la versión.**
   1. La tablet lo muestra cancelado.
-- **3D. Otro chofer tomó turno con un servicio arrancado de este chofer.**
+- **3D. Otro chofer tomó turno con un servicio iniciado de este chofer.**
   1. Es un cambio de chofer en curso. Desde el cambio, la tablet muestra el servicio
      como ajeno, en resumen, sin montos ni datos de pasajeros y contactos (R13).
   2. El chofer no registra sus hechos.
   3. Si el cambio pasó en otra tablet, esta lo sabe cuando sincroniza (CU-05.13, 5F).
-- **3E. El chofer tomó turno con un servicio arrancado de otro chofer.**
+- **3E. El chofer tomó turno con un servicio iniciado de otro chofer.**
   1. Es un cambio de chofer en curso. La tablet muestra el servicio como propio, con su
      detalle y sus hechos (CU-05.03, 1C).
 - **4A. Una reserva la cobra el chofer.**
   1. La tablet muestra el monto con su moneda (RF5.3, R10).
   2. Si la reserva está repartida, muestra solo lo que cobra en este servicio.
+  3. Si la manager cambió el monto, la moneda o el sin cargo con el servicio iniciado, la
+     tablet sigue mostrando los anteriores hasta que el servicio queda finalizado
+     (CU-03.02, 5C).
 - **4B. Una reserva la cobra la oficina, es sin cargo o tiene monto cero en este
   servicio.**
   1. La tablet no muestra monto.
@@ -122,7 +125,7 @@ llegada automática (R8). Los hechos que la manager registra o anula desde la we
 - **5A. Un servicio ajeno está tercerizado.**
   1. El resumen lo muestra como tercerizado, con el proveedor en lugar del vehículo y el
      chofer.
-- **7A. El chofer abre su servicio arrancado.**
+- **7A. El chofer abre su servicio iniciado.**
   1. Sigue en CU-05.03.
 - **8A. El chofer quiere llamar al contacto de una reserva.**
   1. Sigue en CU-05.12.
@@ -204,7 +207,7 @@ reservas no cambian.
 - **3B. La versión le suma un servicio o le asigna uno que era de otro chofer.**
   1. La tablet muestra el detalle del servicio, con el monto solo de las reservas que
      cobra él (RF5.3).
-  2. Si el servicio ya arrancó, es un cambio de vehículo en curso (CU-05.03, 1E).
+  2. Si el servicio ya se inició, es un cambio de vehículo en curso (CU-05.03, 1E).
 - **3C. La versión publica el arreglo de un servicio con la marca de revisión.**
   1. La tablet muestra el servicio resuelto y la marca se va (RF5.26).
 - **4A. El chofer ya confirmó la versión en otra tablet.**
@@ -219,12 +222,12 @@ turno. Siguen las reglas de CU-05.01 sobre montos y datos de pasajeros y contact
 
 - Este caso extiende CU-05.01 (1A) y CU-05.13 (5A).
 
-## CU-05.03. Ver el servicio arrancado
+## CU-05.03. Ver el servicio iniciado
 
 | Campo | Contenido |
 |---|---|
 | Código | CU-05.03 |
-| Nombre | Ver el servicio arrancado |
+| Nombre | Ver el servicio iniciado |
 | Actor | Chofer |
 | Nivel | Completo |
 | Requisitos | RF5.6, RF5.7, RF5.10 |
@@ -236,8 +239,8 @@ turno. Siguen las reglas de CU-05.01 sobre montos y datos de pasajeros y contact
 
 **Escenario principal.**
 
-1. El chofer pide su servicio arrancado.
-2. La tablet muestra el servicio arrancado del chofer, con sus paradas en orden y sus
+1. El chofer pide su servicio iniciado.
+2. La tablet muestra el servicio iniciado del chofer, con sus paradas en orden y sus
    reservas, y un mapa con las paradas y la posición del vehículo (RF5.6).
 3. La tablet marca como visitadas las paradas con una llegada registrada y no anulada.
 4. La tablet muestra lo que falta registrar para completar el servicio (RF5.10):
@@ -262,29 +265,29 @@ turno. Siguen las reglas de CU-05.01 sobre montos y datos de pasajeros y contact
   1. El caso no registra nada. No se pierde nada y los hechos registrados antes siguen en
      la tablet.
   2. Al encender, la aplicación se abre sola (RF5.24) y el chofer vuelve al paso 1.
-- **1A. Ningún servicio del chofer está arrancado.**
+- **1A. Ningún servicio del chofer está iniciado.**
   1. La tablet muestra el próximo servicio del chofer en el día, y el chofer registra en
      él los hechos que correspondan.
-  2. Un servicio arranca con su primer hecho, incluida la llegada automática (CU-05.04).
+  2. Un servicio se inicia con su primer hecho, incluida la llegada automática (CU-05.04).
      Las reglas del estado del servicio están en los diagramas de estados.
 - **1B. Al chofer no le quedan servicios en el día.**
   1. La tablet lo informa y muestra la hoja de ruta (CU-05.01).
-- **1C. El chofer tomó turno en la tablet con un servicio arrancado de otro chofer.**
+- **1C. El chofer tomó turno en la tablet con un servicio iniciado de otro chofer.**
   1. Es un cambio de chofer en curso. Desde el cambio, el chofer es el chofer del
      servicio.
-  2. La tablet muestra ese servicio como el servicio arrancado del chofer, con su detalle
+  2. La tablet muestra ese servicio como el servicio iniciado del chofer, con su detalle
      y los hechos ya registrados.
   3. El chofer registra los hechos que faltan. La asignación no cambia (R6).
   4. El chofer anterior ve el servicio como ajeno (1D).
-- **1D. Otro chofer tomó turno con el servicio arrancado de este chofer.**
-  1. Desde el cambio, la tablet no muestra ese servicio como servicio arrancado del
+- **1D. Otro chofer tomó turno con el servicio iniciado de este chofer.**
+  1. Desde el cambio, la tablet no muestra ese servicio como servicio iniciado del
      chofer. Lo muestra como ajeno (CU-05.01, 3D).
   2. El chofer no registra sus hechos. Si registró alguno sin saber del cambio, el
      servidor lo guarda y la manager lo ve (CU-05.13, 3B).
-- **1E. La manager cambió el vehículo y el chofer del servicio arrancado (CU-04.06, 2B).**
+- **1E. La manager cambió el vehículo y el chofer del servicio iniciado (CU-04.06, 2B).**
   1. El cambio baja con la versión nueva (CU-05.02).
   2. En la tablet del vehículo nuevo, el chofer que sigue ve el servicio como su servicio
-     arrancado, con los hechos ya registrados (CU-05.13, 1B), y registra los que faltan.
+     iniciado, con los hechos ya registrados (CU-05.13, 1B), y registra los que faltan.
   3. Si cambió el chofer, el anterior ve el servicio como ajeno desde que recibe la
      versión.
 - **2A. La tablet no tiene posición del GPS.**
@@ -343,7 +346,7 @@ sus hechos. Las reservas y las asignaciones no cambian (R8).
 
 1. La tablet registra las posiciones del vehículo durante el turno (CU-06.01).
 2. El vehículo queda detenido, durante un tiempo configurable, dentro del radio de
-   parada de una parada sin llegada del servicio arrancado del chofer del turno. Está
+   parada de una parada sin llegada del servicio iniciado del chofer del turno. Está
    detenido cuando sus posiciones no salen del radio de movimiento. El tiempo y los dos
    radios son parámetros (CU-10.04).
 3. La tablet registra la llegada como un hecho automático, con un identificador único, la
@@ -364,10 +367,10 @@ sus hechos. Las reservas y las asignaciones no cambian (R8).
   1. La tablet no registra la llegada. El chofer la registra a mano (CU-05.05).
 - **2B. La parada ya tiene una llegada registrada y no anulada.**
   1. La tablet no registra otra, sea la anterior del chofer, de la tablet o de la oficina.
-- **2C. La parada no es del servicio arrancado del chofer.**
-  1. Si el chofer no tiene un servicio arrancado, la tablet detecta la llegada en las
+- **2C. La parada no es del servicio iniciado del chofer.**
+  1. Si el chofer no tiene un servicio iniciado, la tablet detecta la llegada en las
      paradas de su próximo servicio propio del día, como en el paso 2. Con esa llegada,
-     el servicio arranca.
+     el servicio se inicia.
   2. Si la parada es de un servicio ajeno o de otro servicio propio, la tablet no
      registra nada.
   3. Las reglas del estado del servicio están en los diagramas de estados.
@@ -924,9 +927,11 @@ un vehículo (CU-01.10).
 versión y las posiciones registrados en la tablet, cada uno con la hora en que pasó y la
 hora de llegada (RNF3). La tablet tiene la última versión publicada del día en curso y, si
 está publicado, del siguiente, la marca de revisión de cada servicio, los hechos que
-registró la oficina, las correcciones de los cobros del chofer y los cambios de chofer en
-curso. El servidor sabe qué versión recibió la tablet y cuándo (CU-04.11). La tablet
-muestra cuántos hechos faltan enviar y la hora de esta sincronización (RF5.21).
+registró la oficina, las correcciones de los cobros del chofer, los cambios de chofer en
+curso y el monto, la moneda o el sin cargo cambiados con el servicio iniciado, si el
+servicio ya quedó finalizado (CU-03.02, 5C). El servidor sabe qué versión recibió la
+tablet y cuándo (CU-04.11). La tablet muestra cuántos hechos faltan enviar y la hora de
+esta sincronización (RF5.21).
 
 **Escenario principal.**
 
@@ -940,7 +945,9 @@ muestra cuántos hechos faltan enviar y la hora de esta sincronización (RF5.21)
 5. La tablet baja la última versión publicada del día en curso y, si está publicado, la
    del siguiente, con el detalle de todos los servicios (RF5.22). Baja también la marca de
    revisión de cada servicio, los hechos que registró la oficina, las correcciones de los
-   cobros del chofer y los cambios de chofer en curso.
+   cobros del chofer y los cambios de chofer en curso. Baja también el monto, la moneda o
+   el sin cargo
+cambiados con    el servicio iniciado, cuando el servicio queda finalizado (CU-03.02, 5C).
 6. La tablet informa al servidor la versión que recibió.
 7. La tablet guarda la hora de la sincronización y la muestra con la cantidad de hechos
    que faltan enviar (RF5.21).
@@ -969,7 +976,7 @@ muestra cuántos hechos faltan enviar y la hora de esta sincronización (RF5.21)
 - **1B. Un chofer toma turno en la tablet (CU-01.14).**
   1. La tablet baja también los hechos y las confirmaciones del día de los servicios de
      ese chofer, registrados en otras tablets.
-  2. Hace lo mismo cuando una versión le asigna al chofer del turno un servicio arrancado
+  2. Hace lo mismo cuando una versión le asigna al chofer del turno un servicio iniciado
      (CU-04.06, 2B).
   3. Sin señal, los baja en la próxima sincronización.
 - **3A. Sube un cobro.**
@@ -981,9 +988,14 @@ muestra cuántos hechos faltan enviar y la hora de esta sincronización (RF5.21)
      (CU-04.12). Las reservas y las asignaciones no cambian (R6).
   2. Si el servicio cambió o pasó a otro chofer en una versión posterior, el hecho cuenta
      sobre la versión nueva. El estado del servicio se deriva con él.
-  3. Si el servicio se canceló, sigue cancelado. El hecho no cambia su estado.
-  4. Si el chofer perdió el servicio por un cambio de chofer en curso, el hecho no
-     cambia el estado del servicio (CU-05.03, 1D).
+  3. Si el servicio se canceló, sigue cancelado. El hecho se guarda y se ve, sin cambiar
+     su estado (CU-04.10, 4E).
+  4. Si el servicio tuvo un cambio de chofer en curso (CU-05.03, 1D) o un cambio de
+     vehículo en curso (CU-04.06, 2B), el hecho con hora anterior al cambio cuenta sobre
+     la versión nueva. El hecho con hora posterior, de quien ya no es el chofer del
+     servicio, se guarda y se ve sin cambiar el estado del servicio.
+  5. El corte por la hora del cambio vale solo para los hechos que llegan al servidor
+     después de registrado el cambio. Los ya recibidos siguen contando (R9).
 - **3C. Un hecho repite uno que registró la oficina.**
   1. Quedan los dos (R9). El chofer anula el suyo (CU-05.10), o la manager anula uno de
      los dos desde la web (CU-04.13).
@@ -1089,11 +1101,3 @@ pasajeros y contactos (R13, RNF11).
 - Este caso extiende CU-01.16, a la hora del cierre automático de la madrugada siguiente
   al día.
 - Este caso extiende CU-05.13 (1A).
-
-## Preguntas abiertas
-
-- **Hecho tardío de un servicio cancelado (CU-05.13, 3B).** Un hecho sin señal que llega
-  después de un cambio publicado cuenta sobre la versión nueva. Si la versión nueva
-  canceló el servicio, el hecho muestra que el servicio había arrancado antes de que se
-  publicara la cancelación. Falta fijar si el servicio sigue cancelado, como está escrito,
-  o si vuelve a derivar su estado de los hechos.

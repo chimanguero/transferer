@@ -31,7 +31,7 @@ disponibilidad de vehículos y choferes, y las horas y servicios acumulados de c
 en el período para repartir el trabajo de forma pareja. Armado y modificación de servicios
 agrupando reservas, reparto de un grupo grande en varios vehículos, orden de las paradas,
 asignación de vehículo y chofer o tercerización a un proveedor, y cambio de vehículo y
-chofer de un servicio ya arrancado que sigue en otro vehículo. El sistema impide superar
+chofer de un servicio ya iniciado que sigue en otro vehículo. El sistema impide superar
 la capacidad de un vehículo, superponer servicios del mismo vehículo o chofer y usar un
 vehículo no disponible. Si un cambio en una reserva o en la disponibilidad de un vehículo
 rompe esas reglas o deja un servicio sin reservas, marca los servicios afectados en
@@ -43,7 +43,7 @@ el chofer la confirmó. Registro de hechos en lugar del chofer cuando hace falta
 **5. Ejecución del servicio (aplicación del chofer).** Hoja de ruta del día en la tablet,
 con los servicios de toda la empresa, los cambios de cada versión destacados, la
 confirmación de que el chofer los vio y la marca de servicio en revisión por la oficina.
-Vista del servicio arrancado con un mapa de sus paradas y la posición del vehículo,
+Vista del servicio iniciado con un mapa de sus paradas y la posición del vehículo,
 también sin señal. Detección automática de la llegada a cada parada por GPS. Lo que falta
 registrar en cada servicio. Registro de los hechos del viaje con un toque: pasajeros a
 bordo, no se presentó, entregados, cobro (parcial o total, con medio de pago), cobro no
@@ -80,12 +80,13 @@ pendientes.
 *Avisos:* cuando el sistema detecta algo que la manager debe atender (un vehículo que no
 llegó a una parada a horario, un vehículo detenido demasiado tiempo, un chofer que tomó
 turno en otro vehículo o en uno con servicios de otro chofer, un servicio publicado o
-arrancado al terminar la jornada, una cotización que no se pudo obtener, los vehículos que
-quedan sin vigilancia porque se detuvo la vigilancia de los servicios del día, y cuando la
-vigilancia vuelve a correr), se lo muestra en la pantalla del despacho y como
-notificación push en su celular, para que se entere aunque no esté frente a la
-computadora. Al dueño no le llegan notificaciones; puede ver los avisos al entrar al
-sistema. El administrador recibe un aviso cuando falla una tarea automática.
+iniciado al terminar la jornada, un servicio que se inició con una cancelación pendiente
+que no se pudo revertir, una cotización que no se pudo obtener, los vehículos que quedan
+sin vigilancia porque se detuvo la vigilancia de los servicios del día, y cuando la
+vigilancia vuelve a correr), se lo muestra en la pantalla del despacho y como notificación
+push en su celular, para que se entere fuera de la computadora. Al dueño no le llegan
+notificaciones; puede ver los avisos al entrar al sistema. El administrador recibe un
+aviso cuando falla una tarea automática.
 *Además:* registro de cambios con quién cambió qué, parámetros configurables sin tocar el
 código (por ejemplo, frecuencia del GPS o tiempo de detención que dispara un aviso) y
 copias de seguridad.

@@ -48,10 +48,13 @@ realizados.
   reserva que cobra la oficina. Cuando cobra el chofer o el proveedor, el monto es
   obligatorio.
 - **Sin cargo.** La reserva no lleva monto. Figura como "sin cargo", sin advertencia. Un
-  cobro en una reserva sin cargo no tiene cuánto cubre y se destaca para que la manager
-  lo revise (CU-07.06). La reserva sigue sin cargo. Si la reserva pasa a ser sin cargo
-  con cobros, sus cobros quedan destacados (CU-03.02, 5G). Si la reserva deja de ser sin
-  cargo, el cobro sigue sin cuánto cubre y queda señalado hasta que la manager lo corrige.
+  cobro registrado con la reserva sin cargo no tiene cuánto cubre. La reserva sigue sin
+  cargo. Todos los cobros de una reserva sin cargo figuran destacados para que la manager
+  los revise (CU-07.06), también los de una reserva que pasa a ser sin cargo (CU-03.02,
+  5G). Si la reserva deja de ser sin cargo, el cobro registrado con la reserva sin cargo
+  sigue sin cuánto cubre y queda señalado hasta que la manager lo corrige. El registrado
+  antes de que la reserva pasara a ser sin cargo conserva su cuánto cubre y vuelve a
+  sumar (CU-03.02, 5F).
 - **Qué cobros suman.** Los del chofer, los de la oficina y los de un proveedor, con los
   valores de su última corrección (CU-07.06). Los cobros anulados no suman (CU-04.13,
   CU-05.10, CU-07.06).
@@ -59,8 +62,8 @@ realizados.
 - **Cobros señalados.** Un cobro sin cuánto cubre en la moneda de la reserva no suma y
   queda señalado como advertencia en la reserva. Pasa cuando faltó la cotización
   (CU-07.03, 4A), cuando cambió la moneda de la reserva después del cobro (CU-03.02, 5D)
-  o cuando la reserva dejó de ser sin cargo (CU-03.02, 5F). La manager corrige el cobro
-  (CU-07.06).
+  o cuando se registró con la reserva sin cargo y la reserva dejó de serlo (CU-03.02,
+  5F). La manager corrige el cobro (CU-07.06).
 - **Cambio del monto o la moneda de la reserva.** Los cobros no cambian (R9). El estado de
   cobro se recalcula con el monto nuevo.
 - **Cobro del proveedor.** Suma por lo que cubre, como cualquier cobro. El estado de cobro
@@ -86,8 +89,9 @@ realizados.
   operación (R5). Los cobros registrados sin señal cuentan cuando la tablet sincroniza
   (CU-05.13).
 - **Servicio cobrado.** Cuando todas sus reservas con monto están cobradas. Las reservas
-  sin cargo y las sin monto no cuentan. Las sin monto conservan su advertencia. Las
-  reglas del estado del servicio están en los diagramas de estados.
+  sin cargo y las sin monto no cuentan. Las sin monto conservan su advertencia. Un
+  servicio sin reservas con monto queda finalizado. Las reglas del estado del servicio
+  están en los diagramas de estados.
 - **Desde la consulta.** La manager registra un cobro de la oficina o de un proveedor
   (CU-07.02), o corrige o anula un cobro (CU-07.06).
 - **Datos visibles.** En la web, la manager y Dirección ven los montos, los cobros y lo
@@ -162,7 +166,7 @@ reserva no cambian.
      reserva.
   2. El cobro no baja a la tablet. El chofer sigue viendo el monto a cobrar.
   3. La manager le avisa al chofer por teléfono, por fuera del sistema.
-  4. Si el servicio no arrancó, la manager cambia quién cobra (CU-03.02) y publica el
+  4. Si el servicio no se inició, la manager cambia quién cobra (CU-03.02) y publica el
      cambio (CU-04.10).
 - **4A. Lo recibido es menos o más que lo que falta cobrar.**
   1. El sistema registra lo recibido sin clasificarlo como parcial o excedente. El estado
@@ -193,7 +197,7 @@ reserva no cambian.
   2. Una devolución no se registra como cobro.
   3. El sistema indica el dato y no guarda.
   4. Vuelve al paso 4.
-- **10A. El cobro está mal registrado o duplicado.**
+- **10A. El cobro está mal registrado.**
   1. La manager lo corrige o lo anula (CU-07.06).
 
 **Datos visibles.** En la web, la manager y Dirección ven el cobro con su moneda, quién lo
@@ -461,8 +465,9 @@ afectada (CU-07.01). El monto, la moneda y quién cobra de la reserva no cambian
 
 **Extensiones.**
 
-- **1A. El cobro está duplicado.**
-  1. La manager pide anularlo y confirma.
+- **1A. El cobro está mal registrado.**
+  1. La manager pide anularlo y confirma. Puede anular cualquier cobro mal registrado. El
+     chofer anula los que registró él (CU-05.10).
   2. El sistema registra una anulación vinculada al cobro, sin motivo, con quién la
      registró y cuándo. El original se conserva (R9).
   3. Si el cobro es un hecho del servicio, la anulación es el mismo hecho de anulación de
@@ -476,14 +481,14 @@ afectada (CU-07.01). El monto, la moneda y quién cobra de la reserva no cambian
   1. El sistema no ofrece corregirlo ni anularlo. Un cobro anulado no suma (CU-07.01).
 - **2C. El cobro está señalado sin cuánto cubre.**
   1. Pasa cuando faltó la cotización (CU-07.03, 4A), cuando cambió la moneda de la
-     reserva después del cobro (CU-03.02, 5D) o cuando la reserva dejó de ser sin cargo
-     (CU-03.02, 5F).
+     reserva después del cobro (CU-03.02, 5D) o cuando se registró con la reserva sin
+     cargo y la reserva dejó de serlo (CU-03.02, 5F).
   2. La manager carga la cotización del par de monedas del cobro y de la reserva. Si las
      dos monedas son iguales, el cobro no lleva cotización.
   3. Sigue en el paso 5.
 - **2D. El cobro es de una reserva sin cargo.**
   1. Si corresponde a otra reserva, la manager la cambia (paso 3).
-  2. Si está duplicado, la manager lo anula (1A).
+  2. Si está mal registrado, la manager lo anula (1A).
 - **3A. La moneda del cobro queda igual a la de la reserva.**
   1. El cobro no lleva cotización. Cubre lo recibido.
 - **3B. La manager cambia la reserva.**
@@ -558,7 +563,8 @@ cubre no bajan. Lo que queda de un día terminado no se muestra a ningún chofer
 - **Anulados.** Figuran marcados como anulados y no suman (R9).
 - **Señalados.** Los cobros que no suman hasta corregirse figuran con su advertencia, sin
   cuánto cubre (CU-07.01).
-- **En reservas sin cargo.** Los cobros figuran destacados, sin cuánto cubre (CU-07.01).
+- **En reservas sin cargo.** Todos los cobros figuran destacados. Los registrados con la
+  reserva sin cargo, sin cuánto cubre (CU-07.01).
 - **Cobros sin señal.** Aparecen cuando la tablet sincroniza (CU-05.13).
 - **Desde la consulta.** La manager corrige o anula un cobro (CU-07.06). El listado se
   exporta con CU-09.07.

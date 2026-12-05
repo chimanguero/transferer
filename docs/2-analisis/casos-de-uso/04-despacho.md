@@ -250,9 +250,9 @@ versión anterior. El registro de cambios guarda quién cambió qué y cuándo (
 
 **Extensiones.**
 
-- **2A. El servicio ya arrancó.**
-  1. El sistema lo muestra sin permitir cambios. El servicio ya arrancó (`README.md`,
-     "Servicios arrancados"). Sus hechos se registran con CU-04.13.
+- **2A. El servicio ya se inició.**
+  1. El sistema lo muestra sin permitir cambios. El servicio ya se inició (`README.md`,
+     "Servicios iniciados"). Sus hechos se registran con CU-04.13.
   2. Si el servicio sigue en otro vehículo, la manager cambia el vehículo y el chofer
      con CU-04.06 (2B).
 - **3A. La manager suma una reserva.**
@@ -374,10 +374,10 @@ repartió y cuándo (RF10.3).
   1. Cada servicio del reparto lleva solo esta reserva (RF4.10).
 - **3B. La reserva es de ida y vuelta.**
   1. La ida y la vuelta se reparten por separado.
-- **3C. Un servicio que cubre la reserva ya arrancó.**
-  1. El reparto no cambia ese servicio. El servicio ya arrancó (`README.md`, "Servicios
-     arrancados").
-  2. La manager reparte entre los servicios que no arrancaron.
+- **3C. Un servicio que cubre la reserva ya se inició.**
+  1. El reparto no cambia ese servicio. El servicio ya se inició (`README.md`, "Servicios
+     iniciados").
+  2. La manager reparte entre los servicios que no se iniciaron.
 - **3D. Ningún servicio del día sirve para el reparto.**
   1. La manager arma uno nuevo (CU-04.03).
   2. Sigue en el paso 3.
@@ -487,20 +487,22 @@ guarda quién asignó qué y cuándo (RF10.3).
 
 **Extensiones.**
 
-- **2A. El servicio ya arrancó y sigue en el mismo vehículo.**
-  1. El sistema no permite cambiar la asignación. El servicio ya arrancó (`README.md`,
-     "Servicios arrancados").
+- **2A. El servicio ya se inició y sigue en el mismo vehículo.**
+  1. El sistema no permite cambiar la asignación. El servicio ya se inició (`README.md`,
+     "Servicios iniciados").
   2. Si otro chofer sigue con el servicio en el mismo vehículo, toma turno en la tablet
      donde el chofer del servicio tiene el turno abierto (CU-01.14). Es un cambio de
      chofer en curso. La asignación no cambia, y el chofer nuevo es el chofer del
      servicio y registra los hechos que faltan (CU-05.03, 1C). Hasta entonces, la manager
      los registra (CU-04.13).
-- **2B. El servicio ya arrancó y sigue en otro vehículo.**
+- **2B. El servicio ya se inició y sigue en otro vehículo.**
   1. Es el cambio de vehículo en curso (RF4.20). La manager elige el vehículo y el chofer
      que siguen con el servicio, que pueden ser el mismo chofer o otro.
   2. La manager carga la hora del cambio, en la hora de la operación (R5). El valor
-     inicial es la del registro. Si es posterior al momento del registro, el sistema no
-     guarda e indica la hora.
+     inicial es la del registro. Si es posterior al momento del registro, anterior al
+     primer hecho del servicio o anterior a un cambio de chofer o de vehículo en curso
+     anterior del mismo servicio, el sistema no guarda e indica la hora. Si es anterior a
+     hechos del tramo anterior, el sistema muestra una advertencia y deja guardar.
   3. El sistema valida RF4.10 para lo que falta del servicio, desde la hora del cambio
      hasta su hora estimada de fin. El vehículo nuevo tiene capacidad para los pasajeros
      a bordo en los tramos que faltan, está disponible, y ni el vehículo ni el chofer
@@ -607,9 +609,9 @@ revertir (CU-04.10). El registro de cambios guarda quién lo tercerizó y cuánd
 - **2A. El proveedor no está en el catálogo.**
   1. La manager lo da de alta sin salir del servicio (CU-02.03).
   2. Sigue en el paso 3.
-- **2B. El servicio ya arrancó.**
-  1. El sistema no lo terceriza. El servicio ya arrancó (`README.md`, "Servicios
-     arrancados").
+- **2B. El servicio ya se inició.**
+  1. El sistema no lo terceriza. El servicio ya se inició (`README.md`, "Servicios
+     iniciados").
 - **3A. El servicio ya estaba tercerizado.**
   1. La manager cambia el proveedor o lo conserva.
   2. En las reservas que cobra el proveedor, vuelve a fijar lo que cobra (3B, paso 5).
@@ -712,8 +714,9 @@ cancelación (RF10.3).
 
 **Extensiones.**
 
-- **2A. El servicio ya arrancó.**
-  1. El sistema no cancela. El servicio ya arrancó (`README.md`, "Servicios arrancados").
+- **2A. El servicio ya se inició.**
+  1. El sistema no cancela. El servicio ya se inició (`README.md`, "Servicios
+     iniciados").
 - **2B. El servicio está en conflicto por quedar sin reservas.**
   1. El sistema muestra que no cubre ninguna reserva.
   2. Sigue en el paso 3.
@@ -731,8 +734,13 @@ cancelación (RF10.3).
      se va (RF5.26).
   4. Si la revierte, el servicio sigue publicado, con sus reservas, su vehículo y su
      chofer.
-  5. Si el servicio arranca antes de publicarla, la cancelación ya no se publica
+  5. Mientras la cancelación está pendiente, el servicio no admite otros cambios. La
+     manager solo la publica o la revierte.
+  6. Si el servicio se inicia antes de publicarla, la cancelación se revierte sola. Si no
+     se puede revertir, el servicio queda en conflicto y la manager recibe un aviso
      (CU-04.10, 4E).
+  7. Si el servicio se inició sin que el servidor lo supiera y la cancelación ya se
+     publicó, el servicio sigue cancelado (CU-04.10, 4E).
 
 **Datos en la tablet.** La cancelación baja a la tablet con la publicación. Hasta
 entonces, el chofer sigue viendo la versión anterior.
@@ -855,7 +863,7 @@ La tablet borra los datos de pasajeros y contactos de los días terminados (CU-0
 | Nombre | Publicar o revertir los cambios |
 | Actor | Manager |
 | Nivel | Completo |
-| Requisitos | RF4.12, RF4.19, RF5.26 |
+| Requisitos | RF4.12, RF4.19, RF4.21, RF5.26 |
 | Restricciones | R1, R6, R13, R18 |
 
 **Precondición.** La manager ingresó a la aplicación web. El día está publicado.
@@ -945,12 +953,21 @@ o se revierten juntos. El registro de cambios guarda la publicación o la revers
 - **4D. Un servicio elegido no tiene vehículo y chofer, ni está tercerizado.**
   1. Queda afuera y figura en el resumen, hasta que la manager le asigna los dos
      (CU-04.06) o lo terceriza (CU-04.07).
-- **4E. Un servicio elegido arrancó con cambios pendientes.**
+- **4E. Un servicio elegido se inició con cambios pendientes.**
   1. Sus cambios ya no se publican. Queda afuera y figura en el resumen.
   2. La manager puede revertirlo (3A).
   3. Si el servicio sigue en otro vehículo, la manager cambia el vehículo y el chofer con
      CU-04.06 (2B). Ese cambio se publica en el momento, sin pasar por este caso.
-  4. Si el cambio pendiente era su cancelación, el servicio no se cancela (CU-04.08, 5A).
+  4. Si el cambio pendiente era su cancelación, el servicio no se cancela. El sistema
+     revierte la cancelación solo y registra la reversión (CU-04.08, 5A).
+  5. Si la reversión rompe RF4.10 o deja una reserva cubierta dos veces (3F), el sistema
+     no la revierte. El servicio queda en conflicto (RF4.19) y la manager recibe un aviso
+     (RF4.21). La reversión no se reintenta sola. La manager libera el vehículo, el chofer
+     o la reserva en el otro servicio con el que choca (CU-04.04 a CU-04.07) y vuelve a
+     revertir con 3A.
+  6. Si el hecho que inició el servicio llega después de publicada su cancelación, el
+     servicio sigue cancelado. El servidor guarda el hecho y la manager lo ve en los
+     hechos del servicio (CU-04.12), sin que cambie el estado (CU-05.13, 3B).
 - **5A. La manager desiste.**
   1. Los cambios siguen pendientes.
 - **6A. El cambio es un servicio armado después de publicar el día.**
@@ -990,6 +1007,7 @@ o se revierten juntos. El registro de cambios guarda la publicación o la revers
 - CU-04.06 y CU-04.07 extienden este caso (4D).
 - CU-04.06 extiende este caso (4E).
 - CU-04.11 extiende este caso (7).
+- Este caso incluye CU-10.01 (4E).
 
 ## CU-04.11. Consultar la recepción de cada versión
 
@@ -1083,11 +1101,11 @@ o se revierten juntos. El registro de cambios guarda la publicación o la revers
   2. Si la moneda es otra que la de la reserva, muestra cuánto cubre en la moneda de la
      reserva y la cotización usada.
   3. Si el cobro está señalado sin cuánto cubre, por falta de cotización, porque cambió
-     la moneda de la reserva o porque la reserva dejó de ser sin cargo, figura con su
-     advertencia (CU-07.01).
+     la moneda de la reserva o porque se registró con la reserva sin cargo y la reserva
+     dejó de serlo, figura con su advertencia (CU-07.01).
   4. Si el cobro tiene una corrección (CU-07.06), la muestra vinculada.
-  5. Si la reserva es sin cargo, el cobro figura sin cuánto cubre y destacado para que la
-     manager lo revise (CU-07.03, 2A).
+  5. Si la reserva es sin cargo, el cobro figura destacado para que la manager lo revise.
+     Si se registró con la reserva sin cargo, figura sin cuánto cubre (CU-07.03, 2A).
 - **2D. El hecho es un cobro no realizado.**
   1. El sistema muestra el motivo.
 - **2E. Un hecho está anulado.**
@@ -1104,6 +1122,8 @@ o se revierten juntos. El registro de cambios guarda la publicación o la revers
 - **2I. El servicio tuvo un cambio de chofer o de vehículo en curso.**
   1. El sistema muestra cada tramo del servicio, con su vehículo, su chofer y la hora en
      que empezó. Cada hecho figura con el chofer que lo registró.
+- **2J. Un hecho no cuenta.**
+  1. Figura marcado, con el motivo (CU-05.13, 3B).
 - **3A. El usuario es la manager.**
   1. Puede registrar un hecho en lugar del chofer o anular uno (CU-04.13), o registrar un
      cobro de la oficina o de un proveedor (CU-07.02).
@@ -1184,8 +1204,8 @@ incluido el nuevo. Las reservas y las asignaciones no cambian (R6, R8).
      Incluye la llegada automática mal detectada (R8).
   2. El sistema registra un hecho de anulación vinculado al original, con quién y cuándo.
      El original se conserva (R9).
-  3. Para corregir cualquier dato de un cobro o anular un cobro duplicado, la manager usa
-     CU-07.06.
+  3. Para corregir cualquier dato de un cobro o anular un cobro mal registrado, la
+     manager usa CU-07.06.
   4. Es el mismo registro de la anulación que hace el chofer en la tablet (CU-05.10).
 - **3E. El servicio está tercerizado.**
   1. La manager registra los hechos con lo que informa el proveedor (CU-04.07).

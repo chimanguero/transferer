@@ -44,7 +44,7 @@ avisos no cambian reservas, asignaciones ni estados.
 - **Conservación.** La tablet conserva las posiciones enviadas hasta que el servidor
   confirma una copia nocturna posterior (RF5.25).
 - **Datos.** Las posiciones no llevan montos ni datos de pasajeros y contactos (R13).
-- **Usos.** El mapa del servicio arrancado (CU-05.03), la llegada automática (CU-05.04),
+- **Usos.** El mapa del servicio iniciado (CU-05.03), la llegada automática (CU-05.04),
   el mapa de la flota (CU-06.02), los recorridos y sus kilómetros (CU-06.03, RF6.5) y los
   avisos (CU-06.04). La posición no cambia reservas ni asignaciones (R8).
 
@@ -60,17 +60,17 @@ avisos no cambian reservas, asignaciones ni estados.
 | Restricciones | R5, R7, R17 |
 
 **Objetivo.** Ver dónde está cada vehículo en turno, con el chofer y el servicio
-arrancado.
+iniciado.
 
 **Reglas.**
 
 - **Qué muestra.** De cada vehículo con un chofer en turno, la última posición recibida,
-  su antigüedad, el chofer y el servicio arrancado, en la hora de la operación (R5).
+  su antigüedad, el chofer y el servicio iniciado, en la hora de la operación (R5).
 - **Antigüedad.** Se cuenta desde la hora en que pasó la última posición recibida (RNF3).
 - **Vehículos sin turno.** No aparecen (R7, R17).
 - **Fin del turno.** El vehículo sale del mapa cuando el cierre del turno llega al
   servidor o a la hora del cierre automático de los turnos (RF1.18).
-- **Sin servicio arrancado.** El mapa muestra el vehículo y el chofer, sin servicio.
+- **Sin servicio iniciado.** El mapa muestra el vehículo y el chofer, sin servicio.
 - **Servicios tercerizados.** No aparecen.
 - **Chofer en otro vehículo.** El mapa muestra el vehículo en el que está en turno. El
   aviso de que tomó turno en un vehículo distinto del de sus servicios, o en uno con
@@ -132,11 +132,11 @@ arrancado.
 - **Vehículo de los kilómetros.** Los kilómetros de un servicio suman al vehículo que
   hizo el recorrido, el de la tablet de donde salen las posiciones, sea o no el asignado.
 - **Cambio de chofer en curso.** Si otro chofer toma turno en la tablet donde el chofer
-  del servicio tiene el turno abierto, con el servicio arrancado (CU-01.14), el servicio
+  del servicio tiene el turno abierto, con el servicio iniciado (CU-01.14), el servicio
   tiene un tramo por chofer. Hasta el cambio, con las posiciones del turno del chofer
   anterior. Desde el cambio, con las del turno del nuevo.
 - **Cambio de vehículo en curso.** Si la manager cambia el vehículo y el chofer del
-  servicio arrancado (CU-04.06, 2B), el servicio tiene un tramo por vehículo. La hora del
+  servicio iniciado (CU-04.06, 2B), el servicio tiene un tramo por vehículo. La hora del
   cambio la carga la manager. Las posiciones de cada tramo salen de la tablet del
   vehículo del tramo. El tramo anterior termina a la hora del cambio, sin regreso. El
   nuevo empieza a esa hora e incluye el viaje del vehículo nuevo hasta donde sigue el
@@ -178,7 +178,7 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
 **Escenario principal.**
 
 1. En cada sincronización de una tablet (CU-05.13) y cada minuto, el servidor revisa los
-   servicios del día en curso que están publicados o arrancados, según su última versión
+   servicios del día en curso que están publicados o iniciados, según su última versión
    publicada.
 2. De cada parada sin una llegada registrada y no anulada, el servidor compara su hora
    prevista más un margen configurable (CU-10.04) con la hora actual, en la hora de la
@@ -189,7 +189,7 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
    con el vehículo, el chofer, el servicio, la parada, su hora prevista, la última
    sincronización de la tablet donde el chofer del servicio tiene el turno abierto y la
    hora de su última posición (RF6.6). Da un solo aviso por parada.
-4. De cada servicio arrancado, el servidor revisa las posiciones recibidas de la tablet
+4. De cada servicio iniciado, el servidor revisa las posiciones recibidas de la tablet
    donde el chofer del servicio tiene el turno abierto (CU-06.01), sea o no la del
    vehículo asignado.
 5. Si el vehículo está detenido fuera de las paradas del servicio más de un tiempo
@@ -246,19 +246,19 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
      en el cambio de vehículo en curso (4F).
   2. El aviso de que tomó turno en un vehículo distinto del de sus servicios lo da
      CU-01.14 (RF1.20).
-- **4C. El chofer está en turno sin un servicio arrancado.**
+- **4C. El chofer está en turno sin un servicio iniciado.**
   1. No hay aviso de detención.
 - **4D. Las posiciones llegan tarde, con la sincronización.**
   1. El servidor revisa las posiciones que recibió, en orden de la hora en que pasaron
      (RNF3).
   2. Da el aviso de detención solo si la detención sigue en la última posición recibida.
      Una detención ya terminada se ve en el recorrido (CU-06.03).
-- **4E. Otro chofer toma turno en la tablet con el servicio arrancado (CU-01.14).**
+- **4E. Otro chofer toma turno en la tablet con el servicio iniciado (CU-01.14).**
   1. Es un cambio de chofer en curso. Desde el cambio, el chofer nuevo es el chofer del
      servicio.
   2. El servidor usa las posiciones de su turno, como el recorrido (CU-06.03). El aviso
      del paso 3 lleva la última sincronización de la tablet donde tomó turno.
-- **4F. La manager cambió el vehículo y el chofer del servicio arrancado (CU-04.06, 2B).**
+- **4F. La manager cambió el vehículo y el chofer del servicio iniciado (CU-04.06, 2B).**
   1. Desde la hora del cambio, el servidor revisa el servicio con el vehículo y el chofer
      nuevos, con las posiciones de la tablet del vehículo nuevo, como el recorrido
      (CU-06.03).

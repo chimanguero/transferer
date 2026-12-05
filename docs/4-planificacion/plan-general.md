@@ -86,7 +86,7 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
   ruta, hechos (incluidos los cobros, con la equivalencia calculada en el servidor) y
   sincronización sin conexión; horas reales por chofer.
 - **4.3 Entrega 3 - Seguimiento.** Posiciones, detección de llegadas, mapa en vivo,
-  recorridos y kilómetros; mapa del servicio arrancado en la tablet; avisos y Web Push;
+  recorridos y kilómetros; mapa del servicio iniciado en la tablet; avisos y Web Push;
   reducción nocturna de recorridos de más de 12 meses.
 - **4.4 Entrega 4 - Control.** Horas y kilómetros por chofer; estadísticas y vistas de
   control para Dirección.

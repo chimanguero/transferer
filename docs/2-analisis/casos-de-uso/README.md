@@ -83,7 +83,7 @@ uno.
 | CU-04.07 | Tercerizar un servicio | Manager | Completo | RF4.9, RF4.19 |
 | CU-04.08 | Cancelar un servicio | Manager | Completo | RF4.14, RF4.19 |
 | CU-04.09 | Publicar el día | Manager | Completo | RF4.11, RF4.19 |
-| CU-04.10 | Publicar o revertir los cambios | Manager | Completo | RF4.12, RF4.19, RF5.26 |
+| CU-04.10 | Publicar o revertir los cambios | Manager | Completo | RF4.12, RF4.19, RF4.21, RF5.26 |
 | CU-04.11 | Consultar la recepción de cada versión | Manager, Dirección | Completo | RF4.13 |
 | CU-04.12 | Consultar los hechos de un servicio | Manager, Dirección | Completo | RF4.16 |
 | CU-04.13 | Registrar un hecho en lugar del chofer | Manager | Completo | RF4.17, RF5.17 |
@@ -94,7 +94,7 @@ uno.
 |---|---|---|---|---|
 | CU-05.01 | Ver la hoja de ruta | Chofer | Completo | RF5.1, RF5.2, RF5.3, RF5.22, RF5.26 |
 | CU-05.02 | Confirmar una versión | Chofer | Completo | RF5.4, RF5.5 |
-| CU-05.03 | Ver el servicio arrancado | Chofer | Completo | RF5.6, RF5.7, RF5.10 |
+| CU-05.03 | Ver el servicio iniciado | Chofer | Completo | RF5.6, RF5.7, RF5.10 |
 | CU-05.04 | Detectar la llegada a una parada | Sistema (tablet) | Completo | RF5.8 |
 | CU-05.05 | Registrar la llegada a una parada | Chofer | Completo | RF5.9 |
 | CU-05.06 | Registrar la búsqueda de los pasajeros | Chofer | Completo | RF5.11, RF5.12 |
@@ -166,19 +166,19 @@ uno.
 - **Cambios sobre lo publicado.** Todo caso que cambia una reserva o un servicio ya
   publicado se relaciona con CU-04.10. El cambio de vehículo en curso (CU-04.06, 2B) se
   publica en el momento, sin quedar pendiente.
-- **Servicios arrancados.** Desde que un servicio arranca, solo se registran hechos, salvo
-  el cambio de vehículo en curso (CU-04.06, 2B), el cambio del monto, la moneda o el sin
-  cargo de sus reservas, que no se publica (CU-03.02, 5C), y la reversión de sus cambios
-  pendientes (CU-04.10, 4E).
+- **Servicios iniciados.** Desde que un servicio se inicia, solo se registran hechos,
+  salvo el cambio de vehículo en curso (CU-04.06, 2B), el cambio del monto, la moneda o
+  el sin cargo de sus reservas, que no se publica (CU-03.02, 5C), y la reversión de sus
+  cambios pendientes (CU-04.10, 4E).
 - **Cambio de chofer en curso.** Lo inicia el chofer nuevo al tomar turno (CU-01.14). Lo
   siguen CU-04.06 (2A), CU-04.12 (2A y 2I), CU-04.13 (3A), CU-05.01 (3D y 3E), CU-05.03
   (1C y 1D), CU-05.08 (datos en la tablet), CU-05.13 (5F), CU-06.03, CU-06.04 (4E),
   CU-07.06 (3C), CU-08.01 y CU-08.02.
-- **Servicios en conflicto.** CU-02.06, CU-03.02, CU-03.04, CU-03.06 y CU-04.04 marcan
-  servicios en conflicto (RF4.19). La manager los resuelve con CU-04.04, CU-04.05,
-  CU-04.06, CU-04.07 o CU-04.08.
-- **Avisos.** CU-01.14, CU-01.17, CU-06.04, CU-06.05, CU-07.04 y CU-10.05 dan sus avisos
-  con CU-10.01.
+- **Servicios en conflicto.** CU-02.06, CU-03.02, CU-03.04, CU-03.06, CU-04.04 y CU-04.10
+  (4E) marcan servicios en conflicto (RF4.19). La manager los resuelve con CU-04.04,
+  CU-04.05, CU-04.06, CU-04.07 o CU-04.08.
+- **Avisos.** CU-01.14, CU-01.17, CU-04.10, CU-06.04, CU-06.05, CU-07.04 y CU-10.05 dan
+  sus avisos con CU-10.01.
 - **Tareas automáticas.** Corren en el servidor. CU-10.05 cubre la copia nocturna, las
   actualizaciones y la renovación de certificados. CU-06.04, CU-06.05 y CU-07.04 tienen
   caso propio. La falla de cualquiera da un aviso al administrador (RF10.7). Si se detiene

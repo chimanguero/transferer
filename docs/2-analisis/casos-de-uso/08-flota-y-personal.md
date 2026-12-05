@@ -56,7 +56,7 @@ usados por cada chofer en un período.
   tramos, el vehículo al que suman, el turno sin servicios y los cambios de chofer y de
   vehículo en curso siguen CU-06.03.
 - **Servicios.** Los servicios del período en que el chofer es el asignado o el chofer de
-  un tramo, con su estado (RF4.15), incluidos los que todavía no arrancaron. Los
+  un tramo, con su estado (RF4.15), incluidos los que todavía no se iniciaron. Los
   cancelados y los tercerizados no figuran. Un servicio con un cambio de chofer o de
   vehículo en curso figura en cada chofer de sus tramos, cada uno con su tramo.
 - **Servicio sin recorrido.** Un servicio del chofer sin posiciones de su turno figura sin
