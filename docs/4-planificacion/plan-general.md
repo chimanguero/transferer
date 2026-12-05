@@ -34,7 +34,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 - **1.2 Casos de uso.** Tablas por módulo, diagramas de actores y de casos de uso
   (PlantUML).
 - **1.3 Modelo de datos y estados.** Diagrama entidad-relación por módulo y diagramas de
-  estados de servicio, reserva y turno (Mermaid).
+  estados de servicio, reserva, avance en el itinerario, cobro, turno y publicación del
+  día (Mermaid).
 - **1.4 ADRs técnicos.** Stack; una sola webapp y su empaquetado con Capacitor para las
   tablets; sincronización sin conexión; PostGIS; acceso en dos niveles; Web Push;
   cotizaciones del BCRA; mapas sin conexión (MapLibre y teselas propias); retención y
@@ -85,7 +86,7 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
   ruta, hechos (incluidos los cobros, con la equivalencia calculada en el servidor) y
   sincronización sin conexión; horas reales por chofer.
 - **4.3 Entrega 3 - Seguimiento.** Posiciones, detección de llegadas, mapa en vivo,
-  recorridos y kilómetros; mapa del servicio en curso en la tablet; avisos y Web Push;
+  recorridos y kilómetros; mapa del servicio arrancado en la tablet; avisos y Web Push;
   reducción nocturna de recorridos de más de 12 meses.
 - **4.4 Entrega 4 - Control.** Horas y kilómetros por chofer; estadísticas y vistas de
   control para Dirección.

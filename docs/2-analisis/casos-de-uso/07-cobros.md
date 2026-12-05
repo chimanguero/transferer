@@ -35,27 +35,32 @@ realizados.
 
 **Reglas.**
 
-- **Estados de cobro.** Cobrada, pendiente, sin monto o sin cargo (RF7.1). El estado
-  compara lo que cubren los cobros con el monto de la reserva, en la moneda de la
-  reserva.
+- **Estados de cobro.** Cobrada, pendiente, sin monto, sin cargo o cancelada (RF7.1). El
+  estado compara lo que cubren los cobros con el monto de la reserva, en la moneda de la
+  reserva. Las reglas están en los diagramas de estados.
 - **Cobrada.** La suma de lo que cubren sus cobros llega al monto o lo pasa.
 - **Pendiente.** La reserva tiene monto y la suma no llega. Lo que falta cobrar es la
   diferencia, en la moneda de la reserva.
 - **Sin monto.** La reserva la cobra la oficina y no tiene monto. Nunca figura como
   cobrada ni como pendiente, y lleva la advertencia de monto faltante (RF3.18). Puede
-  recibir cobros, que se muestran. Pasa a cobrada o pendiente cuando se carga el monto
-  (CU-03.02).
+  recibir cobros, que se muestran. Cuánto cubre cada cobro se calcula al registrarlo.
+  Pasa a cobrada o pendiente cuando se carga el monto (CU-03.02). Solo queda sin monto una
+  reserva que cobra la oficina. Cuando cobra el chofer o el proveedor, el monto es
+  obligatorio.
 - **Sin cargo.** La reserva no lleva monto. Figura como "sin cargo", sin advertencia. Un
   cobro en una reserva sin cargo no tiene cuánto cubre y se destaca para que la manager
-  lo revise (CU-07.06). La reserva sigue sin cargo.
+  lo revise (CU-07.06). La reserva sigue sin cargo. Si la reserva pasa a ser sin cargo
+  con cobros, sus cobros quedan destacados (CU-03.02, 5G). Si la reserva deja de ser sin
+  cargo, el cobro sigue sin cuánto cubre y queda señalado hasta que la manager lo corrige.
 - **Qué cobros suman.** Los del chofer, los de la oficina y los de un proveedor, con los
   valores de su última corrección (CU-07.06). Los cobros anulados no suman (CU-04.13,
   CU-05.10, CU-07.06).
 - **Cobros en otra moneda.** Suman lo que cubren en la moneda de la reserva (CU-07.03).
 - **Cobros señalados.** Un cobro sin cuánto cubre en la moneda de la reserva no suma y
   queda señalado como advertencia en la reserva. Pasa cuando faltó la cotización
-  (CU-07.03, 4A) o cuando cambió la moneda de la reserva después del cobro (CU-03.02,
-  5D). La manager corrige el cobro (CU-07.06).
+  (CU-07.03, 4A), cuando cambió la moneda de la reserva después del cobro (CU-03.02, 5D)
+  o cuando la reserva dejó de ser sin cargo (CU-03.02, 5F). La manager corrige el cobro
+  (CU-07.06).
 - **Cambio del monto o la moneda de la reserva.** Los cobros no cambian (R9). El estado de
   cobro se recalcula con el monto nuevo.
 - **Cobro del proveedor.** Suma por lo que cubre, como cualquier cobro. El estado de cobro
@@ -68,8 +73,9 @@ realizados.
   vinculadas.
 - **Reserva repartida.** El estado es de la reserva, con los cobros de todos sus
   servicios.
-- **Reserva cancelada.** Figura como cancelada, con sus cobros (R9), y nunca entre las
-  reservas con cobro pendiente. Puede recibir cobros de la oficina (CU-07.02).
+- **Reserva cancelada.** Su estado de cobro es "cancelada", con sus cobros (R9). Nunca
+  figura entre las reservas con cobro pendiente. Puede recibir cobros de la oficina
+  (CU-07.02).
 - **Cobros pendientes (RF7.8).** Las reservas de un período con cobro pendiente, con lo
   que falta cobrar en la moneda de cada una. Los cobros anulados no figuran.
 - **Cobros no realizados (RF7.8).** Los hechos de cobro no realizado de un período, con la
@@ -166,7 +172,7 @@ reserva no cambian.
 - **4C. Un mismo pago cubre varias reservas.**
   1. La manager registra un cobro en cada reserva. Un cobro es de una sola reserva.
 - **5A. La hora es posterior al momento del registro.**
-  1. El sistema no guarda y señala la hora.
+  1. El sistema no guarda e indica la hora.
   2. Vuelve al paso 5.
 - **6A. La moneda del cobro es la de la reserva.**
   1. El cobro no lleva cotización. Cubre lo recibido.
@@ -185,7 +191,7 @@ reserva no cambian.
   1. La cotización falta cuando la moneda del cobro es otra que la de la reserva y la
      reserva no es sin cargo.
   2. Una devolución no se registra como cobro.
-  3. El sistema señala el dato y no guarda.
+  3. El sistema indica el dato y no guarda.
   4. Vuelve al paso 4.
 - **10A. El cobro está mal registrado o duplicado.**
   1. La manager lo corrige o lo anula (CU-07.06).
@@ -231,8 +237,8 @@ cambio posterior del monto o la moneda de la reserva no cambia el cobro (CU-03.0
 2. El servidor toma la moneda de la reserva.
 3. Si la moneda del cobro es la de la reserva, el cobro cubre lo recibido, sin cotización.
 4. Si es otra, el servidor toma la cotización del par de monedas del cobro y de la
-   reserva. En un cobro del chofer es la vigente a la hora del cobro: la última del par
-   guardada antes de esa hora, sea la del BCRA (CU-07.04) o la que fijó la manager
+   reserva. En un cobro del chofer es la vigente a la hora del cobro. Es la última del
+   par guardada antes de esa hora, sea la del BCRA (CU-07.04) o la que fijó la manager
    (CU-07.05).
 5. El servidor calcula cuánto cubre con esa cotización y lo redondea a la unidad mínima
    de la moneda de la reserva.
@@ -260,6 +266,8 @@ cambio posterior del monto o la moneda de la reserva no cambia el cobro (CU-03.0
   1. El servidor guarda el cobro sin cuánto cubre ni cotización.
   2. La reserva sigue sin cargo. El cobro se destaca para que la manager lo revise
      (CU-07.01).
+  3. Si la reserva deja de ser sin cargo (CU-03.02, 5F), el cobro no cambia. Queda
+     señalado y no suma hasta que la manager lo corrige (CU-07.06, 2C).
 - **2B. La reserva no tiene monto.**
   1. El servidor calcula cuánto cubre en la moneda de la reserva, como en el paso 4.
   2. La reserva sigue "sin monto" hasta que se carga el monto (CU-03.02).
@@ -325,11 +333,15 @@ registro de cambios guarda la carga (RF10.3).
   2. Ese par no da aviso de falla.
 - **2B. La manager ya fijó la cotización del día de un par (CU-07.05).**
   1. El servidor no la reemplaza. La que fijó la manager rige el resto del día.
+- **2C. El par no incluye ARS.**
+  1. El servidor pide la relación entre las dos monedas que publica el BCRA (tipo de
+     pase). El ADR de cotizaciones fija de qué publicación sale.
 - **3A. El BCRA no responde, responde con un error o no trae la cotización de un par.**
   1. Las cotizaciones que llegaron se guardan como en el paso 4.
-  2. El servidor vuelve a pedir las que faltan, a intervalos, durante la mañana.
-  3. Si falla el último intento, el servidor sigue con la última cotización guardada de
-     ese par (RF7.5).
+  2. El servidor vuelve a pedir las que faltan cada cierto intervalo, hasta una hora
+     límite. El intervalo y la hora límite son parámetros (CU-10.04).
+  3. Si a la hora límite sigue sin la cotización de un par, el servidor sigue con la
+     última guardada de ese par (RF7.5).
   4. El servidor da un aviso a la manager (RF7.5) y otro al administrador (RF10.7), con
      CU-10.01.
   5. La manager puede fijar la cotización del día (CU-07.05).
@@ -393,7 +405,7 @@ par, queda así. El registro de cambios guarda quién cambió qué y cuándo (RF
   1. Fijar la cotización del día no cambia los cobros anteriores.
   2. La manager los corrige uno por uno (CU-07.06).
 - **4A. El valor falta o no es mayor que cero.**
-  1. El sistema señala el valor y no guarda.
+  1. El sistema indica el valor y no guarda.
   2. Vuelve al paso 3.
 - **4B. La manager desiste.**
   1. Nada cambia.
@@ -438,8 +450,8 @@ afectada (CU-07.01). El monto, la moneda y quién cobra de la reserva no cambian
    moneda, el medio de pago, la cotización, la reserva, quién lo cobró o la hora del
    cobro, si la cargó la manager.
 4. Si la moneda del cobro y la de la reserva quedan distintas, el sistema propone la
-   cotización: la que usa el cobro o, si cambió el par de monedas, la vigente del par
-   nuevo a la hora del cobro. La manager la deja o carga otra.
+   cotización que usa el cobro o, si cambió el par de monedas, la vigente del par nuevo a
+   la hora del cobro. La manager la deja o carga otra.
 5. La manager guarda.
 6. El sistema registra la corrección vinculada al cobro original, con quién la registró y
    cuándo.
@@ -463,8 +475,9 @@ afectada (CU-07.01). El monto, la moneda y quién cobra de la reserva no cambian
 - **2B. El cobro está anulado.**
   1. El sistema no ofrece corregirlo ni anularlo. Un cobro anulado no suma (CU-07.01).
 - **2C. El cobro está señalado sin cuánto cubre.**
-  1. Pasa cuando faltó la cotización (CU-07.03, 4A) o cuando cambió la moneda de la
-     reserva después del cobro (CU-03.02, 5D).
+  1. Pasa cuando faltó la cotización (CU-07.03, 4A), cuando cambió la moneda de la
+     reserva después del cobro (CU-03.02, 5D) o cuando la reserva dejó de ser sin cargo
+     (CU-03.02, 5F).
   2. La manager carga la cotización del par de monedas del cobro y de la reserva. Si las
      dos monedas son iguales, el cobro no lleva cotización.
   3. Sigue en el paso 5.
@@ -480,10 +493,11 @@ afectada (CU-07.01). El monto, la moneda y quién cobra de la reserva no cambian
 - **3C. La manager cambia quién lo cobró.**
   1. Un proveedor, solo el de un servicio tercerizado que cubre la reserva y tiene fijado
      lo que cobra el proveedor en ella (CU-07.02, 3A).
-  2. Un chofer, solo el de un servicio que cubre la reserva (CU-04.13, 3A).
+  2. Un chofer, solo el chofer de un tramo de un servicio que cubre la reserva (CU-04.13,
+     3A).
 - **5A. Falta un dato, lo recibido o la cotización no es mayor que cero, o la hora es
   posterior al momento del registro.**
-  1. El sistema señala el dato y no guarda.
+  1. El sistema indica el dato y no guarda.
   2. Vuelve al paso 3.
 - **5B. La manager desiste.**
   1. Nada cambia.
@@ -491,8 +505,11 @@ afectada (CU-07.01). El monto, la moneda y quién cobra de la reserva no cambian
   1. La corrección baja a la tablet con la sincronización, sin publicación (CU-05.13).
   2. La tablet muestra el cobro con lo recibido, la moneda y el medio de pago corregidos
      (CU-05.08, 7A). La cotización y cuánto cubre no bajan.
-  3. Si la corrección cambia la reserva o quién lo cobró, lo que muestra la tablet queda
-     abierto (ver Preguntas abiertas).
+  3. Si la corrección saca el cobro de los servicios del chofer, porque cambia la reserva
+     o quién lo cobró, la tablet lo muestra como corregido por la oficina, sin los datos
+     nuevos.
+  4. Si la corrección pasa el cobro a una reserva de otro servicio o a otro chofer, el
+     cobro no baja a la tablet de ese servicio ni de ese chofer. Queda en la oficina.
 - **6B. El cobro es de la oficina o de un proveedor.**
   1. La corrección no baja a la tablet.
 
@@ -507,8 +524,8 @@ cubre no bajan. Lo que queda de un día terminado no se muestra a ningún chofer
 
 **Relaciones.**
 
-- Este caso extiende CU-03.02 (5D), CU-04.12 (2C), CU-04.13 (3D), CU-05.08 (\*A, 5A y
-  7A), CU-05.10 (3B), CU-07.02 (10A), CU-07.03 (4A y 4C) y CU-07.05 (3C).
+- Este caso extiende CU-03.02 (5D, 5F y 5G), CU-04.12 (2C), CU-04.13 (3D), CU-05.08
+  (\*A, 5A y 7A), CU-05.10 (3B), CU-07.02 (10A), CU-07.03 (4A y 4C) y CU-07.05 (3C).
 - Este caso incluye CU-07.03 (7).
 
 ## CU-07.07. Consultar los cobros de un período
@@ -539,30 +556,19 @@ cubre no bajan. Lo que queda de un día terminado no se muestra a ningún chofer
 - **Correcciones.** El cobro figura con los valores de su última corrección y el original
   vinculado (CU-07.06).
 - **Anulados.** Figuran marcados como anulados y no suman (R9).
-- **Señalados.** Los cobros sin cuánto cubre figuran destacados (CU-07.01).
+- **Señalados.** Los cobros que no suman hasta corregirse figuran con su advertencia, sin
+  cuánto cubre (CU-07.01).
+- **En reservas sin cargo.** Los cobros figuran destacados, sin cuánto cubre (CU-07.01).
 - **Cobros sin señal.** Aparecen cuando la tablet sincroniza (CU-05.13).
 - **Desde la consulta.** La manager corrige o anula un cobro (CU-07.06). El listado se
   exporta con CU-09.07.
 - **Datos visibles.** En la web, la manager y Dirección ven todos los montos. La consulta
   no baja a la tablet (R13).
 
-## Preguntas abiertas
+## Valores pendientes
 
-- **Pares sin ARS (CU-07.04).** Un cobro en USD de una reserva en CLP, o al revés, usa la
-  cotización del par USD-CLP. Falta de dónde sale. Recomendación: el BCRA publica, por
-  cada moneda, su valor en pesos argentinos y su tipo de pase contra el dólar. El par
-  USD-CLP es el tipo de pase del peso chileno. Confirmarlo en el ADR de cotizaciones.
-- **Reintentos de la carga (CU-07.04).** Cada cuánto se reintenta y cuál es el último
-  intento. Recomendación: dos parámetros (CU-10.04), con los valores de la primera
-  instalación en `docs/primera-instalacion.md`.
-- **Reserva que cobra el proveedor sin monto (CU-07.01, CU-03.02).** "Sin monto" se define
-  para la reserva que cobra la oficina. Falta si una reserva que cobra el proveedor puede
-  quedar sin monto. Recomendación: el monto es obligatorio, como cuando cobra el chofer.
-- **Cobro en una reserva que deja de ser sin cargo (CU-07.03, CU-03.02).** El cobro quedó
-  sin cuánto cubre. Cambiar la reserva no cambia sus cobros. Recomendación: el cobro
-  sigue señalado como advertencia y la manager lo corrige (CU-07.06, 2C).
-- **Corrección que saca un cobro del chofer de sus servicios (CU-07.06, 6A).** Si la
-  corrección pasa el cobro a una reserva de otro servicio, o se lo atribuye a la oficina,
-  a un proveedor o a otro chofer, qué muestra la tablet. Recomendación: la tablet del
-  servicio original lo muestra como corregido por la oficina, sin los datos nuevos, y
-  fuera de lo que falta registrar. La tablet del otro servicio no lo recibe.
+Se anotan en `docs/primera-instalacion.md`.
+
+- **Hora de la carga automática (CU-07.04).**
+- **Intervalo de los reintentos (CU-07.04).**
+- **Hora límite de los reintentos (CU-07.04).**

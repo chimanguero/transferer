@@ -25,9 +25,8 @@ sistema cuando alguien hace un pedido. Se describe con tres ejes independientes 
 
 - **Tipo de traslado:** transfer-in, transfer-out, embarque, desembarque, centro
   turístico o interurbano (ver abajo).
-- **Modalidad:** *grupal* (contrató el vehículo entero, típico de agencia con grupo
-  cerrado) o *individual* (contrató un asiento en un vehículo que puede compartirse con
-  otras reservas).
+- **Modalidad:** *grupal* (contrató el vehículo entero) o *individual* (contrató un
+  asiento en un vehículo que puede compartirse con otras reservas).
 - **Sentido:** ida, vuelta, o ida y vuelta. Sigue siendo una sola reserva en los tres
   casos.
 
@@ -35,21 +34,18 @@ sistema cuando alguien hace un pedido. Se describe con tres ejes independientes 
 Los estados y sus reglas se definen en los diagramas de estados.
 
 **Reserva recurrente.** El molde de reservas que se repiten, con el mismo cliente, origen,
-destino y horario, en un rango de fechas y días de la semana (por ejemplo, un esquiador
-que va al centro de esquí los diez días de su estadía). Puede tener cualquier sentido.
-Genera una reserva por día, que se edita sola y conserva el vínculo con el molde. No
-decide vehículo ni chofer.
+destino y horario, en un rango de fechas y días de la semana. Puede tener cualquier
+sentido. Genera una reserva por día, que se edita sola y conserva el vínculo con el
+molde. No decide vehículo ni chofer.
 
 **Pasajero.** El detalle de una persona que viaja dentro de una reserva: nombre, apellido,
-nacionalidad, documento y teléfono. La carga es opcional y casi nunca completa; hace falta
-para el cruce a Chile o ante un reclamo.
+nacionalidad, documento y teléfono. La carga es opcional.
 
 **Cliente.** Quien contrata la reserva (agencia, hotel, empresa o particular). Puede tener
 sus datos fiscales.
 
 **Contacto.** El guía o TC que la empresa contratante designa para coordinar la búsqueda
-de los pasajeros. Es externo, no usa el sistema, y se guarda en un catálogo porque se
-repite entre reservas.
+de los pasajeros. Es externo, no usa el sistema y se guarda en un catálogo.
 
 **Proveedor.** Empresa o chofer independiente al que se le terceriza un servicio cuando la
 flota propia no alcanza. La relación puede ser simétrica. Un proveedor también puede
@@ -62,17 +58,22 @@ oficina o un proveedor. Una reserva puede cobrarse en varios cobros, con distint
 de pago y monedas. Cada cobro guarda su moneda y su monto originales y cuánto cubre en la
 moneda de la reserva, con una sola cotización, la del par de monedas del cobro y de la
 reserva. En un cobro del chofer es la vigente a la hora del cobro. En uno de la oficina o
-de un proveedor, la carga la manager. La equivalencia la calcula el servidor. Cambiar el
-monto o la moneda de la reserva no cambia sus cobros. Un error se corrige con un registro
-nuevo vinculado al original, y un cobro duplicado se anula.
+de un proveedor, la carga la manager. La equivalencia la calcula el servidor. Un cobro
+queda sin cuánto cubre en una reserva sin cargo, sin una cotización guardada, si se
+calculó en la moneda anterior de la reserva o si la reserva dejó de ser sin cargo. En
+los tres últimos casos queda señalado y no suma hasta corregirse. Un cobro de una reserva
+sin cargo, o de una que pasa a serlo, queda destacado. Cambiar el monto o la moneda de la
+reserva no cambia sus cobros. Un error se corrige con un registro nuevo vinculado al
+original, y un cobro duplicado se anula. Los estados del cobro se definen en los
+diagramas de estados.
 
 **Estado de cobro.** Lo que una reserva tiene cobrado frente a su monto, en la moneda de
-la reserva: cobrada, pendiente, sin monto o sin cargo. Queda cobrada cuando la suma de lo
-que cubren sus cobros llega al monto o lo pasa, y pendiente mientras no llega. Una reserva
-que cobra la oficina y no tiene monto figura como "sin monto", nunca como cobrada ni como
-pendiente, y puede recibir cobros. Una reserva sin cargo figura como "sin cargo". Una
-reserva cancelada conserva sus cobros y nunca figura como pendiente. Lo calcula el
-servidor.
+la reserva: cobrada, pendiente, sin monto, sin cargo o cancelada. Queda cobrada cuando la
+suma de lo que cubren sus cobros llega al monto o lo pasa, y pendiente mientras no llega.
+Una reserva que cobra la oficina y no tiene monto figura como "sin monto", nunca como
+cobrada ni como pendiente, y puede recibir cobros. Una reserva sin cargo figura como "sin
+cargo". Una reserva cancelada figura como "cancelada", conserva sus cobros y nunca figura
+como pendiente. Lo calcula el servidor.
 
 **Cotización.** El valor oficial de una moneda en otra, para un par de monedas de la
 operación. El sistema guarda cada mañana la última que publicó el BCRA de cada par, que
@@ -90,6 +91,39 @@ R13.
 ventana horaria y un itinerario de paradas. Agrupa una o varias reservas. Es lo que se
 asigna, lo que se terceriza y lo que ve el chofer.
 
+**Chofer del servicio.** El chofer a cargo de un servicio en cada momento. Es el chofer
+asignado hasta que otro chofer toma turno en la tablet con el servicio arrancado. Desde
+ese momento es el chofer de ese turno, y el asignado sigue figurando en el despacho. Un
+servicio es propio del chofer del servicio y ajeno para los demás choferes.
+
+**Servicio arrancado.** Un servicio en espera o en curso. Arranca con su primer hecho,
+incluida la llegada automática.
+
+**Cambio de chofer en curso.** Otro chofer toma turno en la tablet donde el chofer del
+servicio tiene el turno abierto, con el servicio arrancado, y sigue con él en el mismo
+vehículo. La asignación no cambia. El chofer nuevo pasa a ser el chofer del servicio. El
+anterior lo ve como ajeno y deja de registrar sus hechos.
+
+**Cambio de vehículo en curso.** La manager reasigna el vehículo y el chofer de un
+servicio ya arrancado que sigue en otro vehículo. Los hechos registrados quedan. La
+asignación guarda desde qué hora rige cada vehículo y cada chofer. El cambio se publica
+en el momento.
+
+**Tramo de servicio.** La parte de un servicio que hace un mismo vehículo con un mismo
+chofer, desde el inicio de su viaje vacío, o desde el cambio, hasta el fin de su regreso,
+o hasta el cambio. Un servicio tiene un tramo, o varios si tuvo un cambio de chofer o de
+vehículo en curso.
+
+**Viaje vacío.** El recorrido de un vehículo desde la última detención antes de salir
+hacia la primera parada de un servicio hasta esa parada.
+
+**Regreso.** El recorrido de un vehículo desde la última parada de un servicio hasta la
+primera detención después de salir de ella.
+
+**Detención.** Un período en que las posiciones del vehículo no salen del radio de
+movimiento. Corta el viaje vacío y el regreso cuando dura al menos el tiempo de la
+llegada automática.
+
 **Reparto de una reserva.** Cuando un grupo no entra en un solo vehículo, una misma
 reserva se reparte entre varios servicios, indicando cuántos pasajeros van en cada uno,
 opcionalmente cuáles y, si cobra el chofer, cuánto cobra el de cada servicio. Una reserva
@@ -101,8 +135,8 @@ mismo lugar y a la misma hora. Comparten una parada de bajada las reservas que b
 mismo lugar. Una subida y una bajada en el mismo lugar van en paradas distintas.
 
 **Lugar.** Un punto conocido de la operación (aeropuerto, muelle, hotel, centro de esquí,
-ciudad) con su país y su ubicación en el mapa. Se guarda en un catálogo para no tipearlo
-cada vez. Una reserva con origen o destino en un lugar de Chile cruza la frontera.
+ciudad) con su país y su ubicación en el mapa. Se guarda en un catálogo. Una reserva con
+origen o destino en un lugar de Chile cruza la frontera.
 
 **Hecho del servicio (evento).** El registro de algo que pasó (llegó a una parada,
 subieron los pasajeros, no se presentaron, entregó, cobró, no cobró, hubo una incidencia,
@@ -123,9 +157,9 @@ oficina baja con la sincronización, sin publicación.
 
 **Hoja de ruta.** Los servicios de toda la empresa para un día, en orden, con paradas,
 pasajeros y contactos. Es lo que se publica y lo que se exporta a planilla. En la tablet,
-el chofer ve el detalle de sus servicios y, solo cuando debe cobrar él, el monto a cobrar.
-De los ajenos ve un resumen con horario, lugares, vehículo, chofer, cantidad de pasajeros
-y modalidad. Ve el día en curso y, una vez publicado, el siguiente.
+el chofer ve el detalle de los servicios propios y, solo cuando debe cobrar él, el monto a
+cobrar. De los ajenos ve un resumen con horario, lugares, vehículo, chofer, cantidad de
+pasajeros y modalidad. Ve el día en curso y, una vez publicado, el siguiente.
 
 **Jornada.** El día de trabajo de la operación. Termina a la hora estimada de fin del
 último servicio del día, más un margen configurable.
@@ -134,10 +168,14 @@ y modalidad. Ve el día en curso y, una vez publicado, el siguiente.
 turnos de la madrugada siguiente.
 
 **Turno.** El período en que un chofer está a cargo de un vehículo, desde que se
-identifica en la tablet hasta que cierra el turno o el sistema lo cierra solo. Los hechos
-que registra y las posiciones GPS se atribuyen al chofer del turno. Un turno cerrado
-automáticamente cuenta hasta lo que ocurra más tarde entre el último hecho y el último
-movimiento del vehículo.
+identifica en la tablet hasta que cierra el turno, otro chofer toma turno en la misma
+tablet (cierre por otro chofer) o el sistema lo cierra a la hora configurable (cierre
+automático). Los hechos que registra y las posiciones GPS se atribuyen al chofer del
+turno. Un turno con cierre automático cuenta hasta lo que ocurra más tarde entre el último
+hecho y el último movimiento del vehículo.
+
+**Horas trabajadas.** El tiempo de los turnos de un chofer en un período. El tiempo en que
+dos turnos del mismo chofer se superponen cuenta una vez.
 
 **Posición.** Un punto GPS del vehículo con su hora, registrado por la tablet con una
 frecuencia configurable durante el turno. Las posiciones forman el *recorrido*.
@@ -145,21 +183,31 @@ frecuencia configurable durante el turno. Las posiciones forman el *recorrido*.
 **Aviso.** Una señal del sistema a la manager o al administrador, calculada a partir de
 horarios, posiciones, hechos de la operación o fallas del sistema (no llegó a una parada a
 horario, detenido fuera de una parada, un chofer tomó turno en otro vehículo o en uno con
-servicios de otro chofer, un servicio sigue en curso al terminar la jornada, no se pudo
-obtener la cotización, falló una tarea automática, se detuvo o volvió a correr la
+servicios de otro chofer, un servicio publicado o arrancado al terminar la jornada, no
+se pudo obtener la cotización, falló una tarea automática, se detuvo o volvió a correr la
 vigilancia de los servicios del día). Nunca cambia el estado de un servicio.
 
-**Tarea automática.** Un proceso que el sistema corre solo, por ejemplo: copias,
-cotizaciones, vigilancia de los servicios del día, reducción de recorridos,
-actualizaciones y renovación de certificados.
+**Tarea automática.** Un proceso que el sistema corre solo: copias, cotizaciones,
+vigilancia de los servicios del día, reducción de recorridos, actualizaciones y
+renovación de certificados.
 
 **Ocupación de la flota.** La parte del tiempo y de los asientos de cada vehículo usada en
 servicios en un período.
 
-**Horas de uso.** El tiempo que un vehículo estuvo en turno en un período.
+**Horas de uso.** La suma del tiempo de los tramos de servicio de un servicio, o de los
+de un vehículo en un período. Cada tramo cuenta desde el inicio de su viaje vacío, o desde
+el cambio, hasta el fin de su regreso, o hasta el cambio, lo mismo que sus kilómetros.
+
+**Odómetro.** El contador de kilómetros del vehículo. La manager registra sus lecturas,
+que no cambian los kilómetros calculados de los servicios.
 
 **Advertencia.** Un dato que falta o no cierra, que el sistema le señala a la manager
 mientras carga o modifica algo. Nunca impide la acción.
+
+**Señalado.** Un dato que no cierra, que figura con su advertencia y no cuenta en los
+cálculos hasta que la manager lo corrige.
+
+**Destacado.** Un dato resaltado en pantalla para que se vea, sin que cambie cómo cuenta.
 
 ### Tipos de traslado
 
@@ -174,27 +222,25 @@ nombre del barco.
 el nombre del barco.
 
 **Centro turístico.** A un destino turístico recurrente (centro de esquí, Parque Nacional,
-muelle turístico). Es el caso típico de servicio compartido, con varias reservas
-individuales en el mismo vehículo.
+muelle turístico).
 
 **Interurbano.** Viaje entre ciudades, hacia Tolhuin, Río Grande o Punta Arenas (Chile,
 con cruce de frontera).
 
 ### Trampa de vocabulario
 
-En el habla de la empresa, "servicio" a veces significa lo que acá se llama reserva
-("me pidieron tres servicios para mañana"). En Transferer, **servicio es siempre el
-movimiento del vehículo**. Por eso la categoría de una reserva se llama *tipo de traslado*
-y nunca "tipo de servicio".
+En el habla de la empresa, "servicio" a veces significa lo que acá se llama reserva. En
+Transferer, **servicio es siempre el movimiento del vehículo**. La categoría de una
+reserva se llama *tipo de traslado*, nunca "tipo de servicio".
 
 ## Términos técnicos
 
 **Sincronización sin conexión.** La tablet trabaja siempre contra su almacenamiento local.
 Cuando hay señal, baja la última versión publicada, la marca de servicio en revisión, los
-hechos que registró la oficina y las correcciones de los cobros del chofer. Al tomar
-turno, baja también los hechos y las confirmaciones del día de los servicios del chofer.
-Sube los hechos, las posiciones y las confirmaciones de versión registrados mientras no
-había conexión.
+hechos que registró la oficina, las correcciones de los cobros del chofer y los cambios de
+chofer en curso. Al tomar turno, baja también los hechos y las confirmaciones del día de
+los servicios del chofer. Sube los hechos, las posiciones y las confirmaciones de versión
+registrados mientras no había conexión.
 
 **Idempotencia.** Propiedad por la que reenviar el mismo dato no lo duplica. Cada hecho y
 cada posición nace en la tablet con un identificador único (UUID), y el servidor ignora el

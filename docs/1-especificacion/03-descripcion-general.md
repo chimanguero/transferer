@@ -30,7 +30,8 @@ para el cruce a Chile. Cancelación.
 disponibilidad de vehículos y choferes, y las horas y servicios acumulados de cada chofer
 en el período para repartir el trabajo de forma pareja. Armado y modificación de servicios
 agrupando reservas, reparto de un grupo grande en varios vehículos, orden de las paradas,
-asignación de vehículo y chofer o tercerización a un proveedor. El sistema impide superar
+asignación de vehículo y chofer o tercerización a un proveedor, y cambio de vehículo y
+chofer de un servicio ya arrancado que sigue en otro vehículo. El sistema impide superar
 la capacidad de un vehículo, superponer servicios del mismo vehículo o chofer y usar un
 vehículo no disponible. Si un cambio en una reserva o en la disponibilidad de un vehículo
 rompe esas reglas o deja un servicio sin reservas, marca los servicios afectados en
@@ -42,8 +43,8 @@ el chofer la confirmó. Registro de hechos en lugar del chofer cuando hace falta
 **5. Ejecución del servicio (aplicación del chofer).** Hoja de ruta del día en la tablet,
 con los servicios de toda la empresa, los cambios de cada versión destacados, la
 confirmación de que el chofer los vio y la marca de servicio en revisión por la oficina.
-Vista del servicio en curso con un mapa de sus paradas y la posición del vehículo, también
-sin señal. Detección automática de la llegada a cada parada por GPS. Lo que falta
+Vista del servicio arrancado con un mapa de sus paradas y la posición del vehículo,
+también sin señal. Detección automática de la llegada a cada parada por GPS. Lo que falta
 registrar en cada servicio. Registro de los hechos del viaje con un toque: pasajeros a
 bordo, no se presentó, entregados, cobro (parcial o total, con medio de pago), cobro no
 realizado e incidencias. Acceso a la navegación y al teléfono del contacto. Funciona sin
@@ -78,13 +79,13 @@ pendientes.
 **10. Transversales y configuración.**
 *Avisos:* cuando el sistema detecta algo que la manager debe atender (un vehículo que no
 llegó a una parada a horario, un vehículo detenido demasiado tiempo, un chofer que tomó
-turno en otro vehículo o en uno con servicios de otro chofer, un servicio que sigue en
-curso al terminar la jornada, una cotización que no se pudo obtener, los vehículos que
-quedan sin vigilancia porque se detuvo la vigilancia de los servicios del día, y la vuelta
-de esa vigilancia), se lo muestra en la pantalla del despacho y como notificación push en
-su celular, para que se entere aunque no esté frente a la computadora. Al dueño no le
-llegan notificaciones; puede ver los avisos al entrar al sistema. El administrador recibe
-un aviso cuando falla una tarea automática.
+turno en otro vehículo o en uno con servicios de otro chofer, un servicio publicado o
+arrancado al terminar la jornada, una cotización que no se pudo obtener, los vehículos que
+quedan sin vigilancia porque se detuvo la vigilancia de los servicios del día, y cuando la
+vigilancia vuelve a correr), se lo muestra en la pantalla del despacho y como
+notificación push en su celular, para que se entere aunque no esté frente a la
+computadora. Al dueño no le llegan notificaciones; puede ver los avisos al entrar al
+sistema. El administrador recibe un aviso cuando falla una tarea automática.
 *Además:* registro de cambios con quién cambió qué, parámetros configurables sin tocar el
 código (por ejemplo, frecuencia del GPS o tiempo de detención que dispara un aviso) y
 copias de seguridad.
@@ -94,7 +95,7 @@ copias de seguridad.
 Quedan fuera de la primera versión, pero el diseño no debe impedirlas:
 
 - **Mantenimiento de vehículos:** vencimientos (VTV, seguro, habilitaciones) y service por
-  kilometraje, a partir de los kilómetros que ya registra el módulo de seguimiento.
+  kilometraje, a partir del odómetro de cada vehículo (RF8.4).
 - **Finanzas:** cuentas corrientes por cliente y por proveedor, saldo neto cuando un
   proveedor es también cliente, consolidación en pesos con la cotización oficial del BCRA,
   facturación electrónica ante ARCA a partir de los datos fiscales de los clientes, y
@@ -127,8 +128,8 @@ Ejecuta los servicios y registra lo que pasa en el viaje. Nunca modifica reserva
 asignaciones, solo registra hechos. Es un usuario sin contraseña que se identifica con su
 PIN y usa exclusivamente la tablet del vehículo, sin acceso a la aplicación web. Ve los
 servicios de toda la empresa del día y, una vez publicado, los del día siguiente. De los
-suyos ve el detalle y de los ajenos, un resumen. Solo ve montos de dinero cuando le toca
-cobrar a él. Son seis.
+servicios en los que es el chofer del servicio ve el detalle y de los demás, un resumen.
+Solo ve montos de dinero cuando le toca cobrar a él. Son seis.
 
 **Dirección.** El dueño de la empresa. Ve toda la operación (despacho, mapa de la flota,
 recorridos, cobros y estadísticas) pero no crea, asigna, publica ni modifica nada. Esas

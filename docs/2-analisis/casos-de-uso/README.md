@@ -18,6 +18,10 @@ uno.
   "Datos visibles": qué se muestra, a quién y cuándo se borra.
 - **Extensiones en cualquier paso.** En los casos que corren en la tablet, `*A` es sin
   señal (RF5.20) y `*B` es la tablet que se apaga (RF5.24).
+- **Relaciones.** Si el caso X tiene en el paso N una extensión que lleva al caso Y, X
+  escribe "Y extiende este caso (N)" e Y escribe "Este caso extiende X (N)". Si el caso X
+  incluye al caso Y en el paso N, X escribe "Este caso incluye Y (N)" e Y escribe "X
+  incluye este caso (N)". En un caso breve, N es el título de la regla.
 
 ## Módulo 1. Cuentas, roles y dispositivos
 
@@ -39,7 +43,7 @@ uno.
 | CU-01.14 | Tomar turno | Chofer | Completo | RF1.15, RF1.16, RF1.18, RF1.19, RF1.20 |
 | CU-01.15 | Cerrar el turno | Chofer | Completo | RF1.17, RF1.19 |
 | CU-01.16 | Cerrar los turnos abiertos | Sistema (tablet) | Completo | RF1.18, RF1.19 |
-| CU-01.17 | Avisar los servicios en curso al terminar la jornada | Sistema (servidor) | Breve | RF1.21 |
+| CU-01.17 | Avisar los servicios sin finalizar al terminar la jornada | Sistema (servidor) | Breve | RF1.21 |
 
 ## Módulo 2. Catálogos
 
@@ -75,7 +79,7 @@ uno.
 | CU-04.03 | Armar un servicio | Manager | Completo | RF4.5, RF4.7, RF4.10 |
 | CU-04.04 | Modificar un servicio | Manager | Completo | RF4.18, RF4.10, RF4.19 |
 | CU-04.05 | Repartir una reserva entre servicios | Manager | Completo | RF4.6, RF4.10, RF4.19 |
-| CU-04.06 | Asignar vehículo y chofer a un servicio | Manager | Completo | RF4.8, RF4.10, RF4.19 |
+| CU-04.06 | Asignar vehículo y chofer a un servicio | Manager | Completo | RF4.8, RF4.10, RF4.19, RF4.20 |
 | CU-04.07 | Tercerizar un servicio | Manager | Completo | RF4.9, RF4.19 |
 | CU-04.08 | Cancelar un servicio | Manager | Completo | RF4.14, RF4.19 |
 | CU-04.09 | Publicar el día | Manager | Completo | RF4.11, RF4.19 |
@@ -90,7 +94,7 @@ uno.
 |---|---|---|---|---|
 | CU-05.01 | Ver la hoja de ruta | Chofer | Completo | RF5.1, RF5.2, RF5.3, RF5.22, RF5.26 |
 | CU-05.02 | Confirmar una versión | Chofer | Completo | RF5.4, RF5.5 |
-| CU-05.03 | Ver el servicio en curso | Chofer | Completo | RF5.6, RF5.7, RF5.10 |
+| CU-05.03 | Ver el servicio arrancado | Chofer | Completo | RF5.6, RF5.7, RF5.10 |
 | CU-05.04 | Detectar la llegada a una parada | Sistema (tablet) | Completo | RF5.8 |
 | CU-05.05 | Registrar la llegada a una parada | Chofer | Completo | RF5.9 |
 | CU-05.06 | Registrar la búsqueda de los pasajeros | Chofer | Completo | RF5.11, RF5.12 |
@@ -160,7 +164,16 @@ uno.
 - **Casos que necesitan llegar al servidor.** CU-01.11 y CU-01.12 son los únicos casos del
   chofer que necesitan señal de datos (R1). CU-05.12 necesita señal de teléfono.
 - **Cambios sobre lo publicado.** Todo caso que cambia una reserva o un servicio ya
-  publicado se relaciona con CU-04.10.
+  publicado se relaciona con CU-04.10. El cambio de vehículo en curso (CU-04.06, 2B) se
+  publica en el momento, sin quedar pendiente.
+- **Servicios arrancados.** Desde que un servicio arranca, solo se registran hechos, salvo
+  el cambio de vehículo en curso (CU-04.06, 2B), el cambio del monto, la moneda o el sin
+  cargo de sus reservas, que no se publica (CU-03.02, 5C), y la reversión de sus cambios
+  pendientes (CU-04.10, 4E).
+- **Cambio de chofer en curso.** Lo inicia el chofer nuevo al tomar turno (CU-01.14). Lo
+  siguen CU-04.06 (2A), CU-04.12 (2A y 2I), CU-04.13 (3A), CU-05.01 (3D y 3E), CU-05.03
+  (1C y 1D), CU-05.08 (datos en la tablet), CU-05.13 (5F), CU-06.03, CU-06.04 (4E),
+  CU-07.06 (3C), CU-08.01 y CU-08.02.
 - **Servicios en conflicto.** CU-02.06, CU-03.02, CU-03.04, CU-03.06 y CU-04.04 marcan
   servicios en conflicto (RF4.19). La manager los resuelve con CU-04.04, CU-04.05,
   CU-04.06, CU-04.07 o CU-04.08.
@@ -178,10 +191,11 @@ uno.
   y con sus reglas en los breves.
 - **RF5.24.** Se cubre con la extensión `*B` en cada caso completo que corre en la tablet,
   y con sus reglas en los breves.
-- **RF6.5.** Cálculo del sistema. Sus reglas están en CU-06.03. Lo usan CU-06.03,
-  CU-08.01 y CU-08.02.
-- **RF8.1.** Cálculo del sistema a partir de los turnos. Lo usa CU-08.01.
+- **RF6.5.** Cálculo del sistema de los kilómetros y las horas de uso. Sus reglas están
+  en CU-06.03. Lo usan CU-06.03, CU-08.01 y CU-08.02.
+- **RF8.1.** Cálculo del sistema a partir de los turnos. Sus reglas están en CU-08.01. Lo
+  usan CU-06.05 y CU-08.01.
 - **RF10.3.** Se cumple en cada caso que cambia reservas, servicios, catálogos, usuarios,
-  tablets, cotizaciones o parámetros.
+  tablets, cotizaciones, parámetros o lecturas del odómetro.
 
 Los requisitos no funcionales no se cubren con casos de uso.

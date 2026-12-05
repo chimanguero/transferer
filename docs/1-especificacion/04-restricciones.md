@@ -40,9 +40,8 @@ Todos los instantes se guardan en UTC y se muestran en la zona de la operación
 
 **R6. Autoridad única de la manager.** Solo la manager decide quién hace qué. El chofer
 registra hechos, nunca cambia una reserva ni una asignación, ni cambia a mano el estado de
-un servicio. Si
-en la calle pasa algo distinto de lo planeado (otro chofer tomó el vehículo, por ejemplo),
-el sistema lo registra y se lo muestra a la manager; no lo corrige solo.
+un servicio. Si en la calle pasa algo distinto de lo planeado, el sistema lo registra y
+se lo muestra a la manager. No lo corrige solo.
 
 **R7. Rastreo solo durante el turno.** La posición del vehículo se registra únicamente
 mientras hay un chofer en turno. Fuera del turno no se registra nada. Las posiciones son
@@ -67,7 +66,11 @@ lo garantiza. Es lo que hace confiable la auditoría de cobros.
 **R10. Todo monto lleva su moneda.** La operación cobra en ARS, CLP y USD. Ningún importe
 existe sin moneda, y el monto original nunca se reemplaza por su conversión. Un cobro en
 otra moneda guarda, además, cuánto cubre en la moneda de la reserva y la cotización con
-que se calculó. La consolidación en pesos argentinos queda para la expansión de finanzas.
+que se calculó. Un cobro queda sin cuánto cubre en una reserva sin cargo, sin una
+cotización guardada, si se calculó en la moneda anterior de la reserva o si la reserva
+dejó de ser sin cargo. En los tres últimos casos queda señalado y no suma hasta
+corregirse. Un cobro de una reserva sin cargo, o de una que pasa a serlo, queda
+destacado. La consolidación en pesos argentinos queda para la expansión de finanzas.
 
 **R11. El sistema registra cobros, no los procesa.** No cobra con tarjeta, no genera links
 de pago ni se conecta con bancos o billeteras. Registra lo que el chofer o la oficina
@@ -80,11 +83,12 @@ la ruta es la agenda del chofer.
 **R13. Montos y datos visibles solo a quien corresponde.** En la tablet, el chofer ve el
 monto de una reserva únicamente cuando le toca cobrarla. La tablet es compartida entre
 choferes, así que al cerrar el turno no queda información del chofer anterior en pantalla.
-De las reservas de sus servicios ve el nombre y el teléfono de los pasajeros, y el
-documento solo en las reservas que cruzan a Chile. El resumen de los servicios de otros
-choferes no muestra montos, datos de pasajeros ni contactos. La tablet guarda los
-servicios del día en curso y, una vez publicado, del siguiente, y borra los datos de
-pasajeros y contactos de los días terminados, una vez enviados sus hechos (Ley 25.326).
+De las reservas de los servicios en los que es el chofer del servicio (ver el glosario) ve
+el nombre y el teléfono de los pasajeros, y el documento solo en las reservas que cruzan a
+Chile. El resumen de los demás servicios no muestra montos, datos de pasajeros ni
+contactos. La tablet guarda los servicios del día en curso y, una vez publicado, del
+siguiente, y borra los datos de pasajeros y contactos de los días terminados, una vez
+enviados sus hechos (Ley 25.326).
 Las agendas que la manager comparte con los choferes siguen la misma regla. La del día de
 toda la empresa no lleva montos ni datos de pasajeros y contactos. La de un chofer lleva
 el monto de las reservas que le toca cobrar, los nombres de los pasajeros y el teléfono
