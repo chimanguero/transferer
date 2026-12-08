@@ -39,7 +39,7 @@ uno.
 | CU-01.10 | Asociar una tablet a un vehículo | Manager | Breve | RF1.11 |
 | CU-01.11 | Elegir el PIN | Chofer | Completo | RF1.12, RF1.13 |
 | CU-01.12 | Cambiar el PIN | Chofer | Completo | RF1.12, RF1.16 |
-| CU-01.13 | Restablecer el PIN de un chofer | Manager, Dirección | Breve | RF1.14 |
+| CU-01.13 | Restablecer el PIN de un chofer | Manager | Breve | RF1.14 |
 | CU-01.14 | Tomar turno | Chofer | Completo | RF1.15, RF1.16, RF1.18, RF1.19, RF1.20 |
 | CU-01.15 | Cerrar el turno | Chofer | Completo | RF1.17, RF1.19 |
 | CU-01.16 | Cerrar los turnos abiertos | Sistema (tablet) | Completo | RF1.18, RF1.19 |
@@ -51,7 +51,7 @@ uno.
 |---|---|---|---|---|
 | CU-02.01 | Gestionar clientes | Manager | Breve | RF2.1, RF2.9 |
 | CU-02.02 | Gestionar lugares | Manager | Breve | RF2.2, RF2.9 |
-| CU-02.03 | Gestionar proveedores | Manager | Breve | RF2.3, RF2.4, RF2.9 |
+| CU-02.03 | Gestionar proveedores | Manager | Breve | RF2.3, RF2.9 |
 | CU-02.04 | Gestionar contactos | Manager | Breve | RF2.5, RF2.9 |
 | CU-02.05 | Gestionar vehículos | Manager | Breve | RF2.6, RF2.9, RF4.19 |
 | CU-02.06 | Marcar un vehículo como no disponible | Manager | Breve | RF2.7, RF4.19 |
@@ -114,7 +114,7 @@ uno.
 | CU-06.01 | Registrar la posición del vehículo | Sistema (tablet) | Breve | RF6.1 |
 | CU-06.02 | Ver el mapa de la flota | Manager, Dirección | Breve | RF6.2 |
 | CU-06.03 | Consultar un recorrido | Manager, Dirección | Breve | RF6.3, RF6.4 |
-| CU-06.04 | Vigilar los servicios del día | Sistema (servidor) | Completo | RF6.6, RF6.7, RF6.9, RF10.7 |
+| CU-06.04 | Vigilar los servicios del día | Sistema (servidor) | Completo | RF6.6, RF6.7, RF10.7 |
 | CU-06.05 | Reducir los recorridos antiguos | Sistema (servidor) | Breve | RF6.8, RF10.7 |
 
 ## Módulo 7. Cobros
@@ -165,19 +165,25 @@ uno.
   chofer que necesitan señal de datos (R1). El PIN restablecido (CU-01.13) también se
   elige con señal (CU-01.11). CU-05.12 necesita señal de teléfono.
 - **Cambios sobre lo publicado.** Todo caso que cambia una reserva o un servicio ya
-  publicado se relaciona con CU-04.10.
-- **Servicios iniciados.** Desde que un servicio se inicia, solo se registran hechos,
-  salvo el cambio del monto, la moneda o el sin cargo de sus reservas, que no se publica
-  (CU-03.02, 5C), la reversión de sus cambios pendientes y la publicación o la reversión
-  de su cancelación pendiente (CU-04.10, 4E).
-- **Servicio que no puede seguir en su vehículo.** La asignación no cambia. Si el chofer
-  asignado sigue en otro vehículo, toma turno en la tablet de ese vehículo (CU-01.14) y
-  registra los hechos que faltan. Si sigue otro chofer en otro vehículo, la manager
-  registra los hechos en su lugar (CU-04.13). Lo que pasó queda como incidencia
-  (CU-05.09, CU-04.13).
+  publicado se relaciona con CU-04.10, salvo con el servicio iniciado o finalizado (nota
+  siguiente).
+- **Servicios iniciados o finalizados.** La manager cambia cualquier dato de un servicio
+  iniciado o finalizado y de sus reservas: horario, paradas, reservas, pasajeros, monto,
+  moneda, sin cargo, asignación, tercerización y cancelación. El cambio no queda
+  pendiente ni se publica. Baja enseguida a la tablet, que le muestra al chofer asignado
+  que el servicio fue modificado (CU-03.02, 5C; CU-05.01, 3E). Los hechos ya registrados
+  se conservan y cuentan con su hora. La manager puede avisarle al chofer por teléfono
+  (R18). Si el servicio es de un día terminado, el cambio no baja a la tablet.
+- **Servicio que no puede seguir en su vehículo.** La asignación no cambia sola. Si el
+  chofer asignado sigue en otro vehículo, toma turno en la tablet de ese vehículo
+  (CU-01.14) y registra los hechos que faltan. La manager cambia el vehículo, el chofer o
+  los dos (CU-04.06, 2A), o registra los hechos en lugar del chofer (CU-04.13). Los
+  kilómetros y las horas de uso del servicio salen del vehículo asignado, sin tramos
+  (CU-06.03). Lo que pasó queda como incidencia (CU-05.09, CU-04.13).
 - **Otro chofer en un vehículo con un servicio iniciado.** La asignación no cambia sola.
-  Sale el aviso de RF1.20 (CU-01.14) y la manager registra los hechos que faltan con
-  CU-04.13. Los hechos que registre esa tablet cuentan con su hora.
+  Sale el aviso de RF1.20 (CU-01.14) y la manager le cambia el chofer al servicio
+  (CU-04.06, 2A) o registra los hechos que faltan con CU-04.13. Los hechos que registre
+  esa tablet cuentan con su hora.
 - **Servicios en conflicto.** Un cambio que incumple RF4.10 se guarda, con una
   advertencia que dice qué choca, y deja el servicio en conflicto. Los datos inválidos
   siguen sin guardarse. CU-02.05, CU-02.06, CU-03.02, CU-03.03 (3D), CU-03.04, CU-03.06,
@@ -188,9 +194,9 @@ uno.
   con CU-10.01.
 - **Tareas automáticas.** Corren en el servidor. CU-10.05 cubre la copia nocturna, las
   actualizaciones y la renovación de certificados. CU-06.04, CU-06.05 y CU-07.04 tienen
-  caso propio. La falla de cualquiera da un aviso al administrador (RF10.7). Si se detiene
-  la vigilancia de CU-06.04, también se avisa a la manager de que los vehículos están sin
-  vigilancia, y otra vez cuando la vigilancia vuelve a correr (RF6.9).
+  caso propio. La falla de cualquiera, incluida la detención de la vigilancia de
+  CU-06.04, da un aviso al administrador (RF10.7). El aviso de fin de jornada (CU-01.17)
+  corre dentro de esa vigilancia.
 - **Vehículo habitual.** Cada chofer tiene un vehículo habitual, que es un dato del chofer
   (CU-01.07). CU-04.06 lo propone al asignar el chofer, y la manager lo cambia.
 - **Parámetros.** Los parámetros que citan los casos, incluidas las listas de los hechos

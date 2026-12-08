@@ -32,7 +32,7 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 
 - **1.1 Requisitos.** Funcionales por módulo y no funcionales, en el formato de Huella.
 - **1.2 Casos de uso.** Tablas por módulo, diagramas de actores y de casos de uso
-  (PlantUML).
+  (Mermaid).
 - **1.3 Modelo de datos y estados.** Diagrama entidad-relación por módulo y diagramas de
   estados de servicio, reserva, avance en el itinerario, cobro, turno y publicación del
   día (Mermaid).

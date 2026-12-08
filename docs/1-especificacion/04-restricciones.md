@@ -27,7 +27,7 @@ hasta que el habitáculo se calienta, y si la batería se agota se apaga sin avi
 la aplicación guarda todo en la tablet al momento de registrarlo, se abre sola al encender
 y retoma la sincronización donde quedó, sin perder nada.
 
-**R4. Cruce de frontera.** Los traslados a Punta Arenas cruzan a Chile. El chofer nunca
+**R4. Cruce de frontera.** Los traslados a Chile cruzan la frontera. El chofer nunca
 cobra en la frontera. Esas reservas se facturan desde la oficina en Argentina. Es una
 regla de la operación que el sistema no controla en la primera versión. Para el cruce
 puede hacer falta la lista de pasajeros con sus documentos.
@@ -68,9 +68,9 @@ existe sin moneda, y el monto original nunca se reemplaza por su conversión. Un
 otra moneda guarda, además, cuánto cubre en la moneda de la reserva y la cotización con
 que se calculó, también si la reserva es sin cargo. Un cobro sin cuánto cubre en la
 moneda actual de la reserva, por falta de cotización o porque la reserva cambió de
-moneda, queda señalado y no suma hasta corregirse. La reserva sin cargo muestra sus
-cobros y no los cuenta en su estado de cobro. La consolidación en pesos argentinos queda
-para la expansión de finanzas.
+moneda, queda señalado y no suma en el estado de cobro hasta corregirse. La reserva sin
+cargo muestra sus cobros y no los cuenta en su estado de cobro. La consolidación en pesos
+argentinos queda para la expansión de finanzas.
 
 **R11. El sistema registra cobros, no los procesa.** No cobra con tarjeta, no genera links
 de pago ni se conecta con bancos o billeteras. Registra lo que el chofer o la oficina
@@ -93,8 +93,8 @@ enviados sus hechos (Ley 25.326).
 Las agendas que la manager comparte con los choferes siguen la misma regla. La del día de
 toda la empresa no lleva montos, nombres de referencia ni datos de pasajeros y contactos.
 La de un chofer lleva el monto de las reservas que le toca cobrar, el nombre de
-referencia, los nombres de los pasajeros con su lugar y su vuelo propios y el teléfono del
-contacto, sin documentos ni teléfonos de pasajeros.
+referencia, los nombres de los pasajeros con su lugar y su vuelo propios y su
+observación, y el teléfono del contacto, sin documentos ni teléfonos de pasajeros.
 
 ## Del alcance
 
@@ -116,7 +116,8 @@ ve en el mapa.
 
 **R18. Sin mensajería en la primera versión.** No hay mensajes entre la oficina y los
 choferes. La comunicación urgente sigue siendo por teléfono; el sistema comunica los
-cambios a través de las publicaciones. La mensajería queda planteada como expansión futura
+cambios a través de las publicaciones y, en un servicio iniciado o finalizado, con el
+cambio mismo, que baja a la tablet. La mensajería queda planteada como expansión futura
 (ver `03-descripcion-general.md`).
 
 ## Técnicas y de mantenimiento

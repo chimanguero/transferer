@@ -100,8 +100,8 @@ iniciado.
 - **De un vehículo.** El usuario elige el vehículo y el período. Solo hay posiciones de
   los turnos (R7). Entre turnos no hay recorrido. Los kilómetros son la suma de los de
   los servicios que recorrió en el período.
-- **De un servicio.** Las posiciones del turno del chofer asignado desde el inicio del
-  viaje vacío hasta el fin del regreso, con sus paradas y sus llegadas.
+- **De un servicio.** Las posiciones del vehículo asignado desde el inicio del viaje vacío
+  hasta el fin del regreso, con sus paradas y sus llegadas.
 - **Kilómetros de un servicio.** Incluyen el viaje vacío hasta su primera parada, el
   itinerario y el regreso después de la última parada.
 - **Primera y última parada.** La primera y la última con una llegada registrada y no
@@ -115,28 +115,26 @@ iniciado.
   el turno se cierra antes, termina con el turno.
 - **Servicios seguidos.** Los recorridos de dos servicios no se superponen. El recorrido
   entre la última parada de un servicio y la primera del siguiente cuenta una sola vez,
-  como viaje vacío del siguiente. El viaje vacío nunca empieza antes de la última
-  llegada del servicio anterior en el mismo turno.
+  como viaje vacío del siguiente.
 - **Horas de uso.** Cada servicio cuenta el tiempo del mismo recorrido que sus
   kilómetros, desde el inicio del viaje vacío hasta el fin del regreso.
 - **Kilómetros por vehículo y por chofer.** La suma de los de sus servicios. Los de un
   servicio suman al chofer asignado. Los movimientos fuera de los servicios no suman. Un
   turno sin servicios no suma kilómetros a ningún servicio. El recorrido del vehículo
   muestra sus posiciones.
-- **Chofer asignado.** El recorrido y los kilómetros del servicio salen de las posiciones
-  de la tablet donde el chofer asignado tiene el turno abierto, sea o no la del vehículo
-  asignado. Sin turno abierto del chofer asignado, el servicio no tiene recorrido. Las
-  posiciones de otro chofer en el vehículo asignado son de su turno y no cuentan para el
-  servicio (CU-01.14, 5B).
-- **Vehículo de los kilómetros.** Los kilómetros y las horas de uso de un servicio suman
-  al vehículo que hizo el recorrido, el de la tablet de donde salen las posiciones, sea o
-  no el asignado.
+- **Vehículo asignado.** El recorrido, los kilómetros y las horas de uso del servicio
+  salen de las posiciones del vehículo asignado, con el chofer que esté en turno en él, y
+  suman a ese vehículo. Sin turnos en el vehículo asignado, el servicio no tiene
+  recorrido. Las posiciones de otro vehículo no cuentan para el servicio, también si el
+  chofer asignado siguió en él sin que cambiara la asignación (CU-01.14, 8A).
+- **Cambio de vehículo con el servicio iniciado.** El recorrido, los kilómetros y las
+  horas de uso de todo el servicio salen del vehículo asignado al momento del cálculo,
+  sin tramos por vehículo (CU-04.06, 2A).
 - **Datos sin señal.** El recorrido muestra las posiciones que llegaron al servidor. Las
   que la tablet guardó sin señal aparecen cuando sincroniza (CU-05.13).
-- **Tablet apagada en un servicio.** El período apagado queda sin posiciones. Las horas
-  de uso cuentan ese tiempo. Sus kilómetros son la distancia en línea recta entre la
-  última posición antes del apagado y la primera después. El servicio figura con el
-  recorrido incompleto.
+- **Tablet apagada en un servicio.** El período apagado queda sin posiciones y sin
+  kilómetros. Las horas de uso cuentan ese tiempo. El servicio figura con el recorrido
+  incompleto.
 - **Servicios tercerizados.** No tienen recorrido.
 - **Recorridos de más de 12 meses.** Muestran las posiciones que se conservan y los
   kilómetros calculados antes de reducirlos (CU-06.05).
@@ -153,7 +151,7 @@ iniciado.
 | Nombre | Vigilar los servicios del día |
 | Actor | Sistema (servidor) |
 | Nivel | Completo |
-| Requisitos | RF6.6, RF6.7, RF6.9, RF10.7 |
+| Requisitos | RF6.6, RF6.7, RF10.7 |
 | Restricciones | R1, R5, R6, R7, R8, R16, R17, R19 |
 
 **Precondición.** Hay servicios publicados en el día en curso. Para el servidor, el día en
@@ -161,13 +159,15 @@ curso va hasta la hora del cierre automático de los turnos de la madrugada sigu
 (RF1.18).
 
 **Postcondición.** Quedan los avisos dados a la manager o al administrador (CU-10.01). Las
-reservas, las asignaciones, los servicios y sus estados no cambian (R8).
+reservas, las asignaciones, los servicios y sus estados no cambian (R8), salvo el
+servicio tercerizado sin hechos, que queda finalizado al terminar la jornada (1E).
 
 **Escenario principal.**
 
 1. En cada sincronización de una tablet (CU-05.13) y cada minuto, el servidor revisa los
-   servicios del día en curso que están publicados o iniciados, según su última versión
-   publicada.
+   servicios del día en curso que están publicados o iniciados, según lo que tiene el
+   chofer: la última versión publicada y los cambios de los servicios iniciados, que
+   bajan sin publicación (CU-03.02, 5C).
 2. De cada parada sin una llegada registrada y no anulada, el servidor compara su hora
    prevista más un margen configurable (CU-10.04) con la hora actual, en la hora de la
    operación (R5). La hora prevista de una parada de subida es la hora de sus reservas.
@@ -179,7 +179,8 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
    de su última posición (RF6.6). Da un solo aviso por parada.
 4. De cada servicio iniciado, el servidor revisa las posiciones recibidas de la tablet
    donde el chofer asignado tiene el turno abierto (CU-06.01), sea o no la del vehículo
-   asignado.
+   asignado. Si el chofer tiene turnos abiertos en dos tablets, vale el más reciente,
+   también para la última sincronización del paso 3.
 5. Si el vehículo está detenido fuera de las paradas del servicio más de un tiempo
    configurable (CU-10.04), el servidor da un aviso a la manager (CU-10.01) con el
    vehículo, el chofer, el servicio, la posición, desde cuándo está detenido y la hora de
@@ -200,12 +201,12 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
   1. El servidor lo revisa según la última versión publicada, la que tiene el chofer
      (RF5.26).
 - **1D. La vigilancia se detiene.**
-  1. El sistema da un aviso al administrador (CU-10.01, RF10.7).
-  2. El sistema da un aviso a la manager de que los vehículos están sin vigilancia
-     (CU-10.01, RF6.9).
-  3. Cuando la vigilancia vuelve a correr, el sistema da un aviso a la manager de que los
-     vehículos vuelven a estar vigilados (CU-10.01, RF6.9).
-  4. Sigue en el paso 1.
+  1. El sistema da un aviso al administrador (CU-10.01, RF10.7). La manager no recibe
+     aviso.
+  2. Cuando la vigilancia vuelve a correr, sigue en el paso 1, sin aviso.
+- **1E. Termina la jornada del día.**
+  1. La vigilancia da el aviso de los servicios sin finalizar y finaliza los tercerizados
+     sin hechos (CU-01.17).
 - **2A. La llegada se registró en la tablet sin señal y no llegó al servidor.**
   1. El servidor da el aviso igual. La última sincronización y la última posición
      indican la antigüedad de los datos de la tablet (R1).
@@ -215,7 +216,7 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
   1. Cuenta igual que la de la tablet.
 - **2C. Se anula la llegada de una parada (CU-05.10, CU-04.13).**
   1. La parada vuelve a estar sin llegada. Sigue en el paso 2.
-  2. Pasados su hora prevista y el margen, el servidor da otro aviso por esa parada.
+  2. Si el servidor ya dio el aviso de esa parada, no lo repite.
 - **2D. La parada es de bajada y no es la última del servicio.**
   1. No tiene hora prevista ni da aviso de llegada.
 - **2E. Dentro del margen se registró la llegada a otra parada del mismo servicio.**
@@ -252,6 +253,7 @@ posición se ve en el despacho. Los avisos no bajan a la tablet.
 **Relaciones.**
 
 - Este caso incluye CU-10.01 (3, 5 y 1D).
+- CU-01.17 extiende este caso (1E).
 
 ## CU-06.05. Reducir los recorridos antiguos
 

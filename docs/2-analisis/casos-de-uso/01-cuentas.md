@@ -58,8 +58,9 @@ identidad con un segundo paso.
   se bloquea unos minutos. Las direcciones atacantes también se bloquean por un tiempo.
   Ningún bloqueo es permanente (RNF9).
 - **Usuario desactivado.** No ingresa (CU-01.06).
-- **Sesión.** Queda abierta en ese equipo hasta que el usuario la cierra o se cierra con
-  CU-01.04, CU-01.05, CU-01.06 o CU-01.08.
+- **Sesión.** Queda abierta en ese equipo hasta que el usuario la cierra, se cierra con
+  CU-01.04, CU-01.05, CU-01.06 o CU-01.08, o vence. El plazo de vencimiento es largo y
+  lo fija el diseño.
 - **Qué ve.** Lo que permite su rol (RF1.8). Las horas, en la hora de la operación (R5).
 - **Desde una notificación.** Sin una sesión abierta, tocar una notificación pide este
   ingreso (CU-10.02).
@@ -203,7 +204,8 @@ Administrador, y asignarles su rol.
 - **Rol.** Uno solo por usuario: Manager, Dirección o Administrador (RF1.8). Los roles y
   sus permisos son fijos y no se configuran.
 - **Choferes.** Se gestionan con CU-01.07. Un usuario de la web no pasa a chofer, ni un
-  chofer a usuario de la web.
+  chofer a usuario de la web. Una persona puede tener un usuario de la web y además ser
+  chofer, con dos accesos separados: la contraseña en la web y el PIN en la tablet.
 - **Alta.** El sistema genera una contraseña provisional y la muestra una sola vez al
   administrador, que se la pasa al usuario por fuera del sistema. En el primer ingreso,
   el usuario la cambia y registra el segundo paso (CU-01.01).
@@ -246,15 +248,17 @@ Administrador, y asignarles su rol.
   (CU-01.11). Figura en la lista de choferes de cada tablet desde su próxima
   sincronización (CU-05.13).
 - **PIN.** Ni la manager ni Dirección lo ven ni lo cargan. Se restablece con CU-01.13.
-- **Detalle.** Muestra si el chofer ya eligió su PIN y la fecha y la hora de su
-  conformidad con los términos de uso y el registro de la ubicación del vehículo
-  durante el turno (RF1.13, R7).
+- **Detalle.** Muestra si el chofer ya eligió su PIN y su conformidad con los términos de
+  uso y el registro de la ubicación del vehículo durante el turno, con la fecha, la hora
+  y la versión de los términos que aceptó (RF1.13, R7).
+- **Términos nuevos.** Si cambian los términos de uso, los choferes que ya dieron su
+  conformidad no la dan de nuevo. Cada uno conserva la versión que aceptó.
 - **Desactivar.** El chofer no figura en la lista de las tablets desde su próxima
   sincronización, no toma turno y no se asigna (CU-04.02). Un turno abierto sigue hasta
   que se cierra (CU-01.15, CU-01.16). Conserva sus turnos, hechos y cobros, y figura en
   las consultas del período en que tuvo actividad (CU-08.01).
 - **Chofer con servicios.** El sistema no desactiva a un chofer asignado a servicios que
-  no se iniciaron ni están cancelados. Lista esos servicios para que la manager los
+  no están finalizados ni cancelados. Lista esos servicios para que la manager los
   reasigne (CU-04.06).
 - **Volver a activar.** El chofer toma turno con el PIN que tenía.
 - **Sin borrado.** Un chofer no se borra. Se desactiva.
@@ -358,6 +362,7 @@ asociación.
 - **En la tablet.** La asociación baja con la sincronización (CU-05.13). Sin señal, la
   tablet sigue con la que tiene (R1).
 - **Tablet sin vehículo.** No permite tomar turno (CU-01.14, 1B).
+- **Vehículo desactivado.** Su tablet queda sin vehículo (CU-02.05).
 - **Desde la tablet.** El chofer no cambia la asociación (R6).
 - **Registro de cambios.** Guarda quién asoció qué tablet a qué vehículo y cuándo
   (RF10.3, CU-10.03).
@@ -379,7 +384,8 @@ porque se lo restablecieron (CU-01.13).
 
 **Postcondición.** El servidor guarda el PIN del chofer como resumen (R23) y, si es la
 primera vez, su conformidad con los términos de uso y con el registro de la ubicación del
-vehículo durante el turno, con la fecha y la hora (RF1.13, R7). El chofer toma turno en
+vehículo durante el turno, con la fecha, la hora y la versión de los términos (RF1.13,
+R7). El chofer toma turno en
 cada tablet desde que la tablet recibe su PIN. En esta tablet, el turno queda abierto
 (CU-01.14). Las reservas y las asignaciones no cambian (R6).
 
@@ -390,12 +396,11 @@ cada tablet desde que la tablet recibe su PIN. En esta tablet, el turno queda ab
 2. La tablet muestra los términos de uso y que la ubicación del vehículo se registra solo
    durante el turno (R7).
 3. El chofer acepta con un toque.
-4. Con el vehículo detenido, el chofer elige un PIN y lo repite (R22). El largo lo fija el
-   diseño.
+4. Con el vehículo detenido, el chofer elige un PIN de 4 dígitos y lo repite (R22).
 5. La tablet envía al servidor el PIN y la conformidad, por la red privada, con su
    credencial (R25).
-6. El servidor guarda el PIN como resumen y la conformidad con la fecha y la hora, y lo
-   confirma (RF1.12).
+6. El servidor guarda el PIN como resumen y la conformidad con la fecha, la hora y la
+   versión de los términos, y lo confirma (RF1.12).
 7. La tablet guarda el PIN como resumen y sigue en CU-01.14, paso 5, sin pedir de nuevo el
    PIN.
 8. Las demás tablets reciben el PIN con su sincronización (CU-05.13).
@@ -413,13 +418,14 @@ cada tablet desde que la tablet recibe su PIN. En esta tablet, el turno queda ab
   2. Si el PIN ya llegó al servidor, el chofer toma turno con ese PIN cuando la tablet lo
      recibe con la sincronización (CU-05.13).
 - **1A. El chofer ya dio su conformidad, porque se le restableció el PIN.**
-  1. La tablet no muestra los términos. La conformidad guardada sigue valiendo.
+  1. La tablet no muestra los términos. La conformidad guardada sigue valiendo, con la
+     versión de los términos que aceptó, también si los términos cambiaron después.
   2. Sigue en el paso 4.
 - **3A. El chofer no acepta.**
   1. No se guarda nada. Sin PIN, el chofer no toma turno.
   2. La tablet vuelve a la toma de turno. La manager ve en el detalle del chofer que no
      tiene PIN (CU-01.07).
-- **4A. Los dos PIN no coinciden o el PIN no es válido.**
+- **4A. Los dos PIN no coinciden o el PIN no tiene 4 dígitos.**
   1. La tablet lo indica y no envía nada.
   2. Vuelve al paso 4.
 - **6A. El servidor no guarda el PIN.**
@@ -459,7 +465,7 @@ cuándo, sin el valor (RF10.3, CU-10.03).
 1. El chofer pide cambiar su PIN.
 2. Con el vehículo detenido, el chofer pone su PIN actual (R22).
 3. La tablet verifica el PIN actual.
-4. El chofer elige el PIN nuevo y lo repite.
+4. El chofer elige el PIN nuevo, de 4 dígitos, y lo repite.
 5. La tablet envía el PIN nuevo al servidor, por la red privada, con su credencial (R25).
 6. El servidor guarda el PIN nuevo como resumen y lo confirma.
 7. La tablet guarda el PIN nuevo como resumen e informa que quedó cambiado.
@@ -478,7 +484,7 @@ cuándo, sin el valor (RF10.3, CU-10.03).
   1. La tablet lo indica. Cuenta como intento incorrecto, con la espera de RF1.16
      (CU-01.14, 3A).
   2. Vuelve al paso 2.
-- **4A. Los dos PIN nuevos no coinciden o el PIN no es válido.**
+- **4A. Los dos PIN nuevos no coinciden o el PIN no tiene 4 dígitos.**
   1. La tablet lo indica y no envía nada.
   2. Vuelve al paso 4.
 - **4B. El chofer desiste.**
@@ -498,7 +504,7 @@ el caso pide el PIN actual.
 |---|---|
 | Código | CU-01.13 |
 | Nombre | Restablecer el PIN de un chofer |
-| Actor | Manager, Dirección |
+| Actor | Manager |
 | Nivel | Breve |
 | Requisitos | RF1.14 |
 | Restricciones | R1, R13, R23 |
@@ -507,7 +513,7 @@ el caso pide el PIN actual.
 
 **Reglas.**
 
-- **Quién.** La manager, Dirección y el administrador.
+- **Quién.** La manager y el administrador. Dirección no restablece el PIN.
 - **Qué hace.** El chofer queda sin PIN. El PIN anterior deja de valer en cada tablet
   desde que la tablet lo sabe con la sincronización (CU-05.13). Hasta entonces, una
   tablet sin señal lo acepta.
@@ -555,7 +561,8 @@ cerrado por otro chofer (RF1.18) y la pantalla no muestra nada del chofer anteri
    y las confirmaciones del día de los servicios del chofer registrados en otras tablets
    (CU-05.13, 1B).
 9. Al recibir el turno, el servidor lo compara con los servicios no cancelados del chofer
-   y del vehículo en la última versión publicada del día (RF1.20).
+   y del vehículo en la última versión publicada del día y los cambios de los servicios
+   iniciados (CU-03.02, 5C; RF1.20).
 
 **Extensiones.**
 
@@ -589,7 +596,7 @@ cerrado por otro chofer (RF1.18) y la pantalla no muestra nada del chofer anteri
      espera cada vez más antes del próximo intento, hasta un máximo de 2 minutos. Nunca
      bloquea al chofer (RF1.16).
 - **3B. El chofer olvidó su PIN.**
-  1. Llama a la oficina. La manager o Dirección lo restablecen (CU-01.13).
+  1. Llama a la oficina. La manager lo restablece (CU-01.13).
   2. Cuando la tablet lo sabe, sigue en 2A.
 - **5A. La tablet tenía un turno abierto de otro chofer (1A).**
   1. La tablet cierra ese turno con cierre por otro chofer, a la hora del turno nuevo
@@ -598,26 +605,30 @@ cerrado por otro chofer (RF1.18) y la pantalla no muestra nada del chofer anteri
      y las posiciones se atribuyen al chofer nuevo.
   3. El cierre sube con la sincronización, junto con el turno nuevo.
 - **5B. El chofer anterior es el asignado de un servicio iniciado.**
-  1. Sigue en 5A. La asignación no cambia (R6).
+  1. Sigue en 5A. La asignación no cambia sola (R6).
   2. El servicio sigue siendo del chofer asignado. El chofer nuevo lo ve como ajeno, sin
      montos ni datos de pasajeros y contactos (R13), y no registra sus hechos (CU-05.01,
      3D).
-  3. Las posiciones del turno nuevo no cuentan para el servicio (CU-06.03).
-  4. Al recibir el turno, el servidor da el aviso de 9B. La manager registra los hechos
-     que faltan en lugar del chofer (CU-04.13). Los hechos que registró la tablet cuentan
-     con su hora (CU-05.13, 3B).
+  3. Los kilómetros y las horas de uso del servicio salen del vehículo asignado
+     (CU-06.03).
+  4. Al recibir el turno, el servidor da el aviso de 9B. La manager le cambia el chofer al
+     servicio (CU-04.06, 2A) o registra los hechos que faltan en su lugar (CU-04.13). Los
+     hechos que registró la tablet cuentan con su hora (CU-05.13, 3B).
 - **5C. El chofer tiene un turno abierto en otra tablet.**
   1. Los dos turnos siguen abiertos. El otro se cierra en su tablet (CU-01.15, CU-01.16 o
      el cierre por otro chofer).
-  2. El tiempo superpuesto cuenta una sola vez en las horas trabajadas (CU-08.01).
+  2. Cada turno cuenta entero en las horas trabajadas (CU-08.01).
+  3. Donde el sistema usa la tablet en la que el chofer tiene el turno abierto, vale el
+     turno más reciente (CU-04.12, CU-06.04).
 - **8A. El chofer asignado sigue en otro vehículo.**
   1. El chofer de un servicio iniciado toma turno en la tablet de otro vehículo.
   2. La tablet le muestra el servicio como propio, con los hechos ya registrados en la
      otra tablet (CU-05.13, 1B), y el chofer registra los que faltan (CU-05.03, 1D).
-  3. La asignación no cambia (R6). El servidor da el aviso de 9A.
+  3. La asignación no cambia sola (R6). El servidor da el aviso de 9A. La manager puede
+     cambiar el vehículo del servicio (CU-04.06, 2A).
 - **9A. El vehículo de la tablet es distinto del de los servicios del chofer en el día.**
   1. El chofer tiene servicios no cancelados en la última versión publicada del día y
-     ninguno es con el vehículo de la tablet.
+     los cambios de los servicios iniciados, y ninguno es con el vehículo de la tablet.
   2. El servidor da un aviso a la manager con el chofer, el vehículo de la tablet y el de
      sus servicios (CU-10.01, RF1.20).
   3. Si el chofer no tiene servicios en el día, no hay aviso por este motivo.
@@ -625,6 +636,8 @@ cerrado por otro chofer (RF1.18) y la pantalla no muestra nada del chofer anteri
   1. El servidor da un aviso a la manager con el chofer del turno, el vehículo y el
      chofer asignado (CU-10.01, RF1.20).
   2. Incluye el vehículo con un servicio iniciado del chofer anterior (5B).
+  3. Si el chofer del turno también tiene servicios del día con ese vehículo, no hay
+     aviso por este motivo.
 - **9C. Se dan 9A y 9B.**
   1. El servidor da los dos avisos.
 
@@ -752,8 +765,7 @@ tablet (CU-05.14). Los servicios, las reservas y las asignaciones no cambian (R6
   2. La manager recibe el aviso de fin de jornada (CU-01.17). Registra lo que falta en
      lugar del chofer (CU-04.13).
 - **2C. El turno no tuvo hechos ni movimiento del vehículo.**
-  1. El servidor lo cuenta con cero horas y lo marca para que la manager lo revise
-     (CU-08.01).
+  1. El servidor lo cuenta con cero horas (CU-08.01).
 
 **Datos en la tablet.** Al cerrarse el turno, la pantalla no muestra montos, nombres de
 referencia ni datos de pasajeros y contactos (R13).
@@ -781,8 +793,12 @@ publicados o iniciados.
 - **Fin de la jornada.** La hora estimada de fin del último servicio no cancelado del
   día, más el margen de la jornada, un parámetro (CU-10.04). En la hora de la operación
   (R5).
-- **Qué avisa.** Los servicios del día publicados o iniciados, incluido un tercerizado
-  sin hechos (RF1.21).
+- **Dónde corre.** Dentro de la vigilancia de los servicios del día. Este caso extiende
+  CU-06.04 (1E).
+- **Qué avisa.** Los servicios del día publicados o iniciados (RF1.21).
+- **Tercerizado sin hechos.** Al terminar la jornada, un servicio tercerizado publicado
+  sin hechos queda finalizado, sin aviso. Un tercerizado iniciado se avisa como cualquier
+  servicio.
 - **Un aviso.** Uno por día, con la lista de esos servicios, por CU-10.01. Si no queda
   ninguno, no hay aviso.
 - **Día sin servicios.** No hay jornada ni aviso.

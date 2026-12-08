@@ -44,22 +44,21 @@ usados por cada chofer en un período.
 - **Cierre automático.** El turno cuenta hasta lo que ocurra más tarde entre el último
   hecho que registró la tablet en el turno y el último movimiento del vehículo en el
   turno (CU-01.16). Figura marcado.
-- **Cierre automático sin hechos ni movimiento.** El turno cuenta cero horas y figura
-  marcado para que la manager lo revise.
+- **Cierre automático sin hechos ni movimiento.** El turno cuenta cero horas.
 - **Tablet apagada.** El turno sigue abierto. El tiempo con la tablet apagada cuenta
   dentro del turno.
 - **Turno olvidado.** Si otra persona mueve el vehículo con un turno abierto, las horas se
   cargan al chofer del turno.
-- **Turnos superpuestos.** Si el chofer tiene turnos abiertos a la vez en dos tablets, el
-  tiempo superpuesto cuenta una sola vez.
+- **Turnos superpuestos.** Si el chofer tiene turnos abiertos a la vez en dos tablets,
+  cada turno cuenta entero.
 - **Kilómetros.** La suma de los kilómetros de los servicios del chofer (RF6.5). El
   vehículo al que suman y el turno sin servicios siguen CU-06.03.
 - **Servicios.** Los servicios del período en que el chofer es el asignado, con su estado
   (RF4.15), incluidos los que todavía no se iniciaron. Los cancelados y los tercerizados
   no figuran.
-- **Servicio sin recorrido.** Un servicio del chofer sin posiciones de su turno figura sin
-  kilómetros. Pasa cuando el chofer no tuvo turno abierto y la manager registró los
-  hechos en su lugar (CU-04.13).
+- **Servicio sin recorrido.** Un servicio del chofer sin posiciones del vehículo asignado
+  figura sin kilómetros. Pasa cuando nadie tuvo turno abierto en ese vehículo y la
+  manager registró los hechos en lugar del chofer (CU-04.13).
 - **Vehículos usados.** Los vehículos de los turnos del chofer en el período, con las
   horas de turno y los kilómetros en cada uno. El vehículo de un turno es el de la tablet
   donde se tomó (RF1.11).
@@ -96,18 +95,18 @@ usados por cada chofer en un período.
   desactivados con servicios en el período (RF2.9).
 - **Período.** El usuario elige la fecha de inicio y la de fin. Un servicio cuenta en su
   día.
-- **Kilómetros.** La suma de los kilómetros de los servicios que recorrió el vehículo
-  (RF6.5).
-- **Horas de uso.** La suma de las horas de uso de los servicios que recorrió el
+- **Kilómetros.** La suma de los kilómetros de los servicios que tiene asignados el
+  vehículo (RF6.5, CU-06.03).
+- **Horas de uso.** La suma de las horas de uso de los servicios que tiene asignados el
   vehículo, desde el inicio del viaje vacío hasta el fin del regreso (CU-06.03, RF6.5,
   RNF3).
 - **Recorrido.** Los servicios seguidos, el turno sin servicios y el vehículo al que
   suman siguen CU-06.03, en kilómetros y en horas de uso.
-- **Tablet apagada en un servicio.** Las horas de uso incluyen el tiempo apagado. Los
-  kilómetros del período sin posiciones son la distancia en línea recta (CU-06.03). El
-  servicio figura con el recorrido incompleto.
+- **Tablet apagada en un servicio.** Las horas de uso incluyen el tiempo apagado. El
+  período sin posiciones no suma kilómetros (CU-06.03). El servicio figura con el
+  recorrido incompleto.
 - **Servicio sin recorrido.** Los servicios tercerizados y los que no tienen posiciones
-  del turno del chofer asignado no suman kilómetros ni horas de uso (CU-06.03).
+  del vehículo asignado no suman kilómetros ni horas de uso (CU-06.03).
 - **Datos sin señal.** Las posiciones registradas sin señal cuentan cuando la tablet
   sincroniza (CU-05.13).
 - **Más de 12 meses.** Los kilómetros y las horas de uso son los calculados antes de

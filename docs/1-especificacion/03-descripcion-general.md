@@ -15,8 +15,8 @@ nadie cerró se cierra solo a una hora configurable o cuando otro chofer toma tu
 tablet.
 
 **2. Catálogos.** Clientes (con datos fiscales), lugares (con su país y su ubicación en el
-mapa), proveedores (vinculados al cliente de la misma empresa cuando lo hay), contactos y
-vehículos (con su categoría y capacidad), con la indisponibilidad temporal de un vehículo.
+mapa), proveedores, contactos y vehículos (con su categoría y capacidad), con la
+indisponibilidad temporal de un vehículo.
 Son datos que se cargan una vez y se buscan al armar la operación; la manager puede dar de
 alta uno nuevo en el momento si no existe.
 
@@ -37,8 +37,9 @@ el servicio en conflicto. Lo mismo un cambio en una reserva que deja un servicio
 reservas. Un servicio en conflicto conserva lo asignado, se destaca en el
 despacho y no se publica hasta que se resuelva. Publicación del día con versión numerada,
 publicación o reversión de cada cambio posterior y seguimiento de qué tablet recibió cada
-versión y si el chofer la confirmó. Registro de hechos en lugar del chofer cuando hace
-falta.
+versión y si el chofer la confirmó. La manager puede cambiar un servicio también después
+de iniciado, y el cambio baja enseguida a la tablet, sin publicación. Registro de hechos
+en lugar del chofer cuando hace falta.
 
 **5. Ejecución del servicio (aplicación del chofer).** Hoja de ruta del día en la tablet,
 con los servicios de toda la empresa, los cambios de cada versión destacados, la
@@ -63,8 +64,8 @@ guarda cuánto cubre en la moneda de la reserva, según una cotización. El cobr
 usa la vigente a la hora del cobro. El de la oficina, la que carga la manager. Lo que
 cobra un proveedor lo registra la manager como cobro de la oficina. La manager puede
 corregir un cobro. Cotizaciones diarias del Banco Central de los pares con ARS, que la
-manager puede sobrescribir para el día o dejar de cargar en forma automática. Si no se
-pueden obtener, se sigue con la última y la manager recibe un aviso.
+manager puede sobrescribir para el día. Si no se pueden obtener, se sigue con la última y
+la manager recibe un aviso.
 
 **8. Flota y personal.**
 Kilómetros y horas de uso por vehículo, con registro del odómetro. Horas trabajadas,
@@ -82,9 +83,8 @@ pendientes.
 *Avisos:* cuando el sistema detecta algo que la manager debe atender (un vehículo que no
 llegó a una parada a horario, un vehículo detenido demasiado tiempo, un chofer que tomó
 turno en otro vehículo o en uno con servicios de otro chofer, un servicio publicado o
-iniciado al terminar la jornada, una cotización que no se pudo obtener, los vehículos que
-quedan sin vigilancia porque se detuvo la vigilancia de los servicios del día, y cuando la
-vigilancia vuelve a correr), se lo muestra en la pantalla del despacho y como notificación
+iniciado al terminar la jornada, una cotización que no se pudo obtener), se lo muestra en
+la pantalla del despacho y como notificación
 push en su celular, para que se entere fuera de la computadora. Al dueño no le llegan
 notificaciones; puede ver los avisos al entrar al sistema. El administrador recibe un
 aviso cuando falla una tarea automática.
@@ -98,10 +98,11 @@ Quedan fuera de la primera versión, pero el diseño no debe impedirlas:
 
 - **Mantenimiento de vehículos:** vencimientos (VTV, seguro, habilitaciones) y service por
   kilometraje, a partir del odómetro de cada vehículo (RF8.4).
-- **Finanzas:** cuentas corrientes por cliente y por proveedor, saldo neto cuando un
-  proveedor es también cliente, consolidación en pesos con la cotización oficial del BCRA,
-  facturación electrónica ante ARCA a partir de los datos fiscales de los clientes, y
-  liquidación de sueldos a partir de las horas y servicios por chofer.
+- **Finanzas:** cuentas corrientes por cliente y por proveedor, vínculo entre un
+  proveedor y el cliente de la misma empresa con su saldo neto, consolidación en pesos
+  con la cotización oficial del BCRA, facturación electrónica ante ARCA a partir de los
+  datos fiscales de los clientes, y liquidación de sueldos a partir de las horas y
+  servicios por chofer.
 - **Personal:** vencimiento de la licencia de conducir de cada chofer.
 - **Cálculo de rutas:** hora estimada de llegada y trazado de la ruta en el mapa de la
   tablet.
@@ -135,9 +136,9 @@ Solo ve montos de dinero cuando le toca cobrar a él. Son seis.
 
 **Dirección.** El dueño de la empresa. Ve toda la operación (despacho, mapa de la flota,
 recorridos, cobros y estadísticas) pero no crea, asigna, publica ni modifica nada. Esas
-acciones son solo de la manager. Puede restablecer el PIN de un chofer.
-Usa la aplicación web desde la computadora o el celular, con menor frecuencia y para
-seguimiento y control.
+acciones son solo de la manager. Usa la aplicación web desde la computadora o el
+celular, con menor frecuencia y para seguimiento y control. Si además maneja, tiene
+también un acceso de chofer, con su PIN, separado de su usuario de la web.
 
 **Administrador.**
 Perfil técnico, a cargo del desarrollador. Gestiona usuarios y roles, registra y revoca

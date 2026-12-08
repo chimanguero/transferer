@@ -33,14 +33,14 @@ administrador de la falla de una tarea automática.
   fuera de una parada (CU-06.04, RF6.6, RF6.7). Un chofer tomó turno en un vehículo
   distinto del de sus servicios del día o en uno con servicios de otro chofer (CU-01.14,
   RF1.20). Al terminar la jornada queda un servicio publicado o iniciado (CU-01.17,
-  RF1.21). No se pudo obtener la cotización del día (CU-07.04, 3A, RF7.5). La vigilancia
-  de los servicios del día se detuvo o volvió a correr (CU-06.04, 1D, RF6.9).
+  RF1.21). No se pudo obtener la cotización del día (CU-07.04, 3A, RF7.5).
 - **Avisos al administrador.** La falla de una tarea automática (RF10.7): la copia
   nocturna, las actualizaciones y la renovación de certificados (CU-10.05), la carga de
   las cotizaciones (CU-07.04), la vigilancia de los servicios del día (CU-06.04) y la
   reducción de los recorridos (CU-06.05).
-- **Dos avisos.** La falla de la carga de las cotizaciones y la detención de la vigilancia
-  dan un aviso a la manager y otro al administrador (CU-06.04, 1D; CU-07.04, 3A).
+- **Dos avisos.** La falla de la carga de las cotizaciones da un aviso a la manager y otro
+  al administrador (CU-07.04, 3A). La detención de la vigilancia avisa solo al
+  administrador (CU-06.04, 1D).
 - **Cuándo.** Cada caso fija cuándo da su aviso y si lo repite. Este caso lo guarda y lo
   entrega.
 - **Desde dónde.** Lo incluyen CU-01.14 (9A y 9B), CU-06.04 (3, 5 y 1D) y CU-07.04 (3A).
@@ -187,7 +187,7 @@ código.
   (CU-09.06, RF9.7).
 - **Listas (RNF12).** Los medios de pago (CU-04.13, CU-05.08, CU-07.02, CU-07.06), los
   motivos de cobro no realizado (CU-04.13, CU-05.08), los tipos de incidencia (CU-04.13,
-  CU-05.09) y las categorías de vehículo (CU-02.05).
+  CU-05.09), las categorías de vehículo (CU-02.05) y los tipos de lugar (CU-02.02).
 - **Valores.** Cada parámetro tiene un valor desde la instalación. Los de la primera
   instalación están en `docs/primera-instalacion.md`.
 - **Datos válidos.** Las frecuencias, los radios, los tiempos, los márgenes, los
@@ -209,9 +209,10 @@ código.
   tiene (R1).
 - **Registro de cambios.** Guarda quién cambió qué parámetro, el valor anterior y el
   nuevo, y cuándo (RF10.3, CU-10.03).
-- **Lo que no es un parámetro.** La carga automática de cada par de monedas con ARS la
-  activa y la desactiva la manager (CU-07.05). Los usuarios, las tablets y los catálogos
-  tienen sus casos (módulos 1 y 2). Los secretos no son parámetros. Viven donde fija R23.
+- **Lo que no es un parámetro.** La carga automática de las cotizaciones de los pares
+  con ARS está siempre activa (CU-07.04). El largo del PIN es fijo, de 4 dígitos
+  (CU-01.11). Los usuarios, las tablets y los catálogos tienen sus casos (módulos 1 y
+  2). Los secretos no son parámetros. Viven donde fija R23.
 - **Sin intervención rutinaria.** El administrador cambia un parámetro ante una falla, una
   mejora o un pedido de asistencia (R19, RNF17).
 - **Datos visibles.** Los parámetros no llevan montos ni datos de pasajeros y contactos
@@ -277,3 +278,4 @@ módulos 6, 7 y 9.
 - **Medios de pago (CU-10.04).**
 - **Motivos de cobro no realizado (CU-10.04).**
 - **Tipos de incidencia (CU-10.04).**
+- **Tipos de lugar (CU-10.04).**

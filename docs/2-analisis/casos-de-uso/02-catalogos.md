@@ -27,7 +27,7 @@ Reglas comunes a CU-02.01 a CU-02.05:
   registro que falta sin salir de lo que está cargando, con los mismos datos y reglas, y
   queda elegido.
 - **Cambio de un registro en uso.** Vale para las reservas, los moldes y los servicios
-  que lo usan.
+  que lo usan. Llega a la tablet con la próxima versión publicada.
 - **Registro de cambios.** Guarda quién cambió qué y cuándo, con el valor anterior y el
   nuevo (RF10.3, CU-10.03).
 - **Datos de la empresa.** Los catálogos llevan datos reales de la empresa, algunos
@@ -52,12 +52,10 @@ reservas.
 
 **Reglas.**
 
-- **Datos.** El nombre y el tipo (agencia, hotel, empresa o particular) son obligatorios.
-  El teléfono y el correo, optativos.
+- **Datos.** El nombre y el tipo son obligatorios. El tipo es de una lista fija:
+  agencia, hotel, empresa o particular. El teléfono y el correo, optativos.
 - **Datos fiscales (R15).** El documento y la condición frente al IVA, optativos.
 - **Sin acceso.** El cliente no tiene usuario en el sistema (R14).
-- **Vínculo con un proveedor.** Si el cliente es la misma empresa que un proveedor, el
-  vínculo se carga desde el proveedor (CU-02.03) y se muestra en los dos.
 - **Cliente desactivado.** Sus reservas y sus moldes lo conservan. Las reservas que
   genera un molde con el cliente desactivado lo llevan igual.
 - **Desde dónde.** Desde el catálogo (CU-02.07), o sin salir de la reserva o del molde
@@ -80,8 +78,11 @@ reservas.
 
 **Reglas.**
 
-- **Datos.** El nombre, el tipo (aeropuerto, muelle, hotel, centro de esquí o ciudad), el
-  país y la ubicación en el mapa. Todos son obligatorios.
+- **Datos.** El nombre, el tipo, el país y la ubicación en el mapa. Todos son
+  obligatorios.
+- **Tipo.** Se elige de la lista de tipos de lugar (CU-10.04), como aeropuerto, muelle,
+  hotel, centro de esquí o ciudad. Es informativo. El sistema no lo compara con el tipo
+  de traslado de las reservas.
 - **Ubicación.** La manager la marca en el mapa. Es la que usan la llegada automática
   (CU-05.04, R8), la navegación de la tablet (CU-05.11, R16) y el mapa del servicio
   iniciado (CU-05.03).
@@ -109,22 +110,19 @@ reservas.
 | Nombre | Gestionar proveedores |
 | Actor | Manager |
 | Nivel | Breve |
-| Requisitos | RF2.3, RF2.4, RF2.9 |
+| Requisitos | RF2.3, RF2.9 |
 | Restricciones | R13, R14, R24 |
 
 **Objetivo.** Dar de alta, modificar y desactivar las empresas y los choferes
-independientes a los que se tercerizan servicios, y vincular cada uno con su cliente.
+independientes a los que se tercerizan servicios.
 
 **Reglas.**
 
 - **Datos.** El nombre es obligatorio. El teléfono y el correo, optativos.
 - **Sin acceso.** El proveedor no tiene usuario en el sistema. Recibe los datos de sus
   servicios exportados (CU-09.04, R14).
-- **Vínculo con un cliente (RF2.4).** Si el proveedor es la misma empresa que un cliente,
-  la manager elige ese cliente. Un proveedor se vincula con un solo cliente, y un cliente
-  con un solo proveedor. La manager cambia o saca el vínculo.
-- **Uso del vínculo.** El vínculo se muestra en el proveedor y en el cliente. No calcula
-  saldos entre los dos, que quedan para la expansión de finanzas.
+- **Proveedor que también es cliente.** Se carga en los dos catálogos, sin vínculo entre
+  los dos registros. El vínculo y el saldo quedan para la expansión de finanzas.
 - **Proveedor desactivado.** Sus servicios tercerizados lo conservan. No se ofrece al
   tercerizar (CU-04.07).
 - **Desde dónde.** Desde el catálogo (CU-02.07), o sin salir del servicio (CU-04.07, 2A).
@@ -151,7 +149,8 @@ empresas contratantes para coordinar la búsqueda de los pasajeros.
 - **Datos.** El nombre y el teléfono son obligatorios. El cliente que lo designa,
   optativo.
 - **Sin acceso.** El contacto no tiene usuario en el sistema (R14).
-- **Uso.** El contacto de una reserva o de un molde (CU-03.01, paso 7).
+- **Uso.** El contacto de una reserva o de un molde (CU-03.01, paso 7). Al elegirlo, el
+  sistema ofrece primero los contactos del cliente de la reserva.
 - **Contacto desactivado.** Las reservas y los moldes que lo usan lo conservan.
 - **Datos personales.** El nombre y el teléfono del contacto son datos personales
   (RNF11).
@@ -195,9 +194,11 @@ empresas contratantes para coordinar la búsqueda de los pasajeros.
   (CU-04.06). Sus servicios, sus turnos, sus recorridos y sus lecturas del odómetro se
   conservan (CU-08.02, CU-08.03).
 - **Desactivar con servicios pendientes.** Si el vehículo tiene servicios asignados que no
-  se iniciaron ni están cancelados, el sistema no lo desactiva y lista esos servicios. La
+  están finalizados ni cancelados, el sistema no lo desactiva y lista esos servicios. La
   manager los reasigna o los terceriza antes (CU-04.06, CU-04.07). Para una ausencia
   temporal, lo marca como no disponible (CU-02.06).
+- **Tablet del vehículo desactivado.** Queda sin vehículo y no permite tomar turno hasta
+  que la manager la asocia a otro (CU-01.10).
 - **Vehículo habitual.** Es un dato del chofer (CU-01.07). Este caso no lo cambia.
 - **Desde dónde.** Desde el catálogo (CU-02.07). Desde el vehículo, la manager lo marca
   como no disponible (CU-02.06) y registra el odómetro (CU-08.03).
@@ -238,15 +239,16 @@ marque en conflicto los servicios que lo usan en ese período.
 - **Servicio publicado.** El chofer sigue viendo la última versión publicada, con la
   marca de servicio en revisión por la oficina (RF5.26). El arreglo se publica con
   CU-04.10.
-- **Servicio iniciado.** No queda en conflicto. La asignación no cambia (`README.md`,
-  "Servicio que no puede seguir en su vehículo").
+- **Servicio iniciado.** No queda en conflicto. Si hace falta, la manager le cambia el
+  vehículo (CU-04.06, 2A; `README.md`, "Servicio que no puede seguir en su vehículo").
 - **Cambio o borrado del período.** La manager cambia las fechas y horas o borra el
   período. Los servicios que se superponen con el período nuevo quedan en conflicto. Los
   que estaban en conflicto solo por este período dejan de estarlo. Si uno estaba publicado
   y no tiene cambios pendientes, la marca de revisión se va con la sincronización.
 - **Registro de cambios.** Guarda quién marcó, cambió o borró el período y cuándo
   (RF10.3).
-- **Ocupación.** Los períodos de indisponibilidad cuentan en la ocupación de la flota
+- **Ocupación.** Los períodos de indisponibilidad cuentan en la ocupación de la flota. Un
+  día que toca un período, entero o en parte, cuenta entero como no disponible
   (CU-09.06).
 - **Sin avisos.** El caso no da avisos. Al chofer no se le comunica nada fuera de la
   publicación (R18).
