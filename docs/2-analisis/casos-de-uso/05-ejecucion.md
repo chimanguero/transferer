@@ -18,10 +18,9 @@ anterior lo ve como ajeno y deja de registrar sus hechos. La asignación no camb
 Hasta que el chofer nuevo toma turno, la manager registra los hechos que hagan falta
 (CU-04.13).
 
-Si el servicio sigue en otro vehículo, la manager cambia el vehículo y el chofer
-(CU-04.06, 2B). El cambio baja como una versión nueva. El chofer que sigue ve el servicio
-como propio en la tablet del vehículo nuevo. Si cambió el chofer, el anterior lo ve como
-ajeno.
+Si el chofer del servicio sigue en otro vehículo, toma turno en la tablet de ese vehículo
+(CU-01.14). Ve el servicio como propio, con los hechos ya registrados, y registra los que
+faltan. La asignación no cambia (CU-04.06, 2A).
 
 El chofer puede recorrer las paradas en otro orden que el del itinerario. Las llegadas,
 automáticas o a mano, se registran en cualquier orden, sin advertencias. El orden del
@@ -46,7 +45,7 @@ llegada automática (R8). Los hechos que la manager registra o anula desde la we
 | Nombre | Ver la hoja de ruta |
 | Actor | Chofer |
 | Nivel | Completo |
-| Requisitos | RF5.1, RF5.2, RF5.3, RF5.22, RF5.26 |
+| Requisitos | RF5.1, RF5.2, RF5.3, RF5.21, RF5.22, RF5.26 |
 | Restricciones | R1, R3, R5, R6, R10, R13, R22 |
 
 **Precondición.** El chofer tomó turno en la tablet (CU-01.14).
@@ -61,12 +60,13 @@ llegada automática (R8). Los hechos que la manager registra o anula desde la we
    faltan enviar y cuándo fue la última sincronización (RF5.21).
 3. La tablet muestra los servicios del día en orden de hora, cada uno con su estado.
 4. De cada servicio propio, la tablet muestra el detalle: el horario, las paradas en
-   orden, el vehículo y, de cada reserva, el tipo de traslado con sus datos propios, la
-   modalidad, la cantidad de pasajeros, el contacto con su teléfono, las observaciones y
-   la lista de pasajeros con el nombre y el teléfono.
+   orden, el vehículo y, de cada reserva, el nombre de referencia, el tipo de traslado con
+   sus datos propios, la modalidad, la cantidad de pasajeros, el contacto con su
+   teléfono, las observaciones y la lista de pasajeros con el nombre, el teléfono, la
+   observación y, si los tiene, el lugar y el vuelo propios.
 5. De cada servicio ajeno, la tablet muestra un resumen con horario, lugares, vehículo,
-   chofer del servicio, cantidad de pasajeros y modalidad, sin montos ni datos de
-   pasajeros y contactos (R13).
+   chofer del servicio, cantidad de pasajeros y modalidad, sin montos, nombres de
+   referencia ni datos de pasajeros y contactos (R13).
 6. El chofer elige ver solo sus servicios o los de toda la empresa.
 7. El chofer abre un servicio propio.
 8. La tablet muestra su detalle y sus hechos, con quién registró cada uno y la hora en
@@ -112,8 +112,7 @@ llegada automática (R8). Los hechos que la manager registra o anula desde la we
   2. Si la reserva está repartida, muestra solo lo que cobra en este servicio.
   3. Si la manager cambió el monto, la moneda o el sin cargo con el servicio iniciado, la
      tablet sigue mostrando los anteriores hasta que el servicio queda finalizado
-     (CU-03.02, 5C). Si después una anulación lo devuelve a en curso, la tablet sigue
-     con los nuevos.
+     (CU-03.02, 5C).
 - **4B. Una reserva la cobra la oficina, es sin cargo o tiene monto cero en este
   servicio.**
   1. La tablet no muestra monto.
@@ -136,11 +135,12 @@ llegada automática (R8). Los hechos que la manager registra o anula desde la we
 
 **Datos en la tablet.** La tablet guarda el detalle de todos los servicios del día en
 curso y, una vez publicado, del siguiente (RF5.22). A cada chofer le muestra solo lo que
-le corresponde. Ve los montos solo de las reservas que cobra él. Ve los datos de
-pasajeros y contactos solo de las reservas de sus servicios propios, y el documento solo
-de los pasajeros de las reservas que cruzan a Chile. Al cerrarse el turno no queda nada
-del chofer en pantalla (CU-01.14, CU-01.15, CU-01.16). Los datos de pasajeros y contactos
-de los días terminados se borran (CU-05.14).
+le corresponde. Ve los montos solo de las reservas que cobra él. Ve los nombres de
+referencia y los datos de pasajeros y contactos solo de las reservas de sus servicios
+propios, y el documento solo de los pasajeros de las reservas que cruzan a Chile. Al
+cerrarse el turno no queda nada del chofer en pantalla (CU-01.14, CU-01.15, CU-01.16).
+Los nombres de referencia y los datos de pasajeros y contactos de los días terminados se
+borran (CU-05.14).
 
 **Relaciones.**
 
@@ -208,7 +208,6 @@ reservas no cambian.
 - **3B. La versión le suma un servicio o le asigna uno que era de otro chofer.**
   1. La tablet muestra el detalle del servicio, con el monto solo de las reservas que
      cobra él (RF5.3).
-  2. Si el servicio ya se inició, es un cambio de vehículo en curso (CU-05.03, 1E).
 - **3C. La versión publica el arreglo de un servicio con la marca de revisión.**
   1. La tablet muestra el servicio resuelto y la marca se va (RF5.26).
 - **4A. El chofer ya confirmó la versión en otra tablet.**
@@ -285,12 +284,11 @@ turno. Siguen las reglas de CU-05.01 sobre montos y datos de pasajeros y contact
      chofer. Lo muestra como ajeno (CU-05.01, 3D).
   2. El chofer no registra sus hechos. Si registró alguno sin saber del cambio, el
      servidor lo guarda y la manager lo ve (CU-05.13, 3B).
-- **1E. La manager cambió el vehículo y el chofer del servicio iniciado (CU-04.06, 2B).**
-  1. El cambio baja con la versión nueva (CU-05.02).
-  2. En la tablet del vehículo nuevo, el chofer que sigue ve el servicio como su servicio
-     iniciado, con los hechos ya registrados (CU-05.13, 1B), y registra los que faltan.
-  3. Si cambió el chofer, el anterior ve el servicio como ajeno desde que recibe la
-     versión.
+- **1E. El chofer tomó turno en otro vehículo con su servicio iniciado.**
+  1. La tablet muestra el servicio como su servicio iniciado, con los hechos ya
+     registrados en la otra tablet (CU-05.13, 1B), y el chofer registra los que faltan.
+  2. La asignación no cambia (R6). La manager recibe el aviso de que tomó turno en un
+     vehículo distinto del de sus servicios (CU-01.14, RF1.20).
 - **2A. La tablet no tiene posición del GPS.**
   1. El mapa muestra las paradas sin la posición del vehículo.
 - **2B. La zona de operación no está guardada en la tablet.**
@@ -383,7 +381,7 @@ sus hechos. Las reservas y las asignaciones no cambian (R8).
   1. La tablet registra la llegada igual, sin advertencias.
 - **2G. Después de una llegada, el vehículo sigue detenido en el radio de otra parada sin
   llegada.**
-  1. Pasa con dos paradas en el mismo lugar. No hay una regla especial.
+  1. Pasa con dos paradas en el mismo lugar.
   2. La tablet registra la llegada a la otra parada como en el paso 2, con la hora en que
      la detecta.
   3. Si la llegada está mal detectada, se anula (3A). La parada vuelve a estar sin llegada
@@ -505,6 +503,8 @@ falta registrar. El estado del servicio se deriva de sus hechos. La reserva no c
   1. La tablet deja registrar la búsqueda. La llegada sigue en lo que falta registrar.
 - **1D. Los pasajeros no aparecen.**
   1. El chofer llama al contacto de la reserva (CU-05.12).
+- **1E. Un pasajero de la reserva tiene su propio lugar de subida (CU-03.03, 3D).**
+  1. La tablet lo muestra en la parada de su lugar, con su lugar y su vuelo propios.
 - **2A. La reserva no se presentó.**
   1. El chofer toca "no se presentó" en la reserva.
   2. La tablet guarda el hecho de no se presentó y sigue en el paso 4.
@@ -521,9 +521,9 @@ falta registrar. El estado del servicio se deriva de sus hechos. La reserva no c
 - **3A. El chofer tocó la reserva o el hecho equivocado.**
   1. Anula el hecho (CU-05.10) y registra el correcto.
 
-**Datos en la tablet.** El chofer ve el nombre y el teléfono de los pasajeros de sus
-reservas, y el documento solo en las que cruzan a Chile (R13). Se borran de los días
-terminados (CU-05.14).
+**Datos en la tablet.** El chofer ve el nombre, el teléfono, la observación y el lugar y
+el vuelo propios de los pasajeros de sus reservas, y el documento solo en las que cruzan
+a Chile (R13). Se borran de los días terminados (CU-05.14).
 
 **Relaciones.**
 
@@ -576,6 +576,8 @@ registrar. El estado del servicio se deriva de sus hechos. La reserva no cambia 
      registrar.
 - **1D. La parada no tiene una llegada registrada.**
   1. La tablet deja registrar la entrega. La llegada sigue en lo que falta registrar.
+- **1E. Un pasajero de la reserva tiene su propio lugar de bajada (CU-03.03, 3D).**
+  1. La tablet lo muestra en la parada de su lugar.
 - **2A. La reserva ya tiene la entrega registrada.**
   1. La tablet no ofrece registrar otra. Si está mal, el chofer la anula (CU-05.10) y la
      registra de nuevo.
@@ -641,8 +643,8 @@ reserva (CU-07.03). El monto de la reserva y quién cobra no cambian (R6).
   2. Si el pasajero le paga igual, el chofer registra el cobro desde el paso 2, sin ver el
      monto de la reserva.
   3. El servidor lo imputa a la reserva.
-  4. Si la reserva es sin cargo, el servidor registra el cobro sin cuánto cubre, la
-     reserva sigue sin cargo y el cobro se destaca para que la manager lo revise
+  4. Si la reserva es sin cargo, el servidor calcula cuánto cubre como en cualquier
+     cobro. La reserva sigue sin cargo y no cuenta el cobro en su estado de cobro
      (CU-07.03, 2A). La tablet no muestra esa diferencia.
 - **1B. La reserva está repartida.**
   1. La tablet muestra solo lo que cobra el chofer en este servicio, en la moneda de la
@@ -931,9 +933,11 @@ hora de llegada (RNF3). La tablet tiene la última versión publicada del día e
 está publicado, del siguiente, la marca de revisión de cada servicio, los hechos que
 registró la oficina, las correcciones de los cobros del chofer, los cambios de chofer en
 curso y el monto, la moneda o el sin cargo cambiados con el servicio iniciado, cuando el
-servicio queda finalizado (CU-03.02, 5C), y los parámetros y las listas que usa
-(CU-10.04). El servidor sabe qué versión recibió la tablet y cuándo (CU-04.11). La
-tablet muestra cuántos hechos faltan enviar y la hora de esta sincronización (RF5.21).
+servicio queda finalizado (CU-03.02, 5C), los parámetros y las listas que usa
+(CU-10.04), los choferes activos con su PIN como resumen, los PIN restablecidos, los
+choferes desactivados y el vehículo asociado a la tablet. El servidor sabe qué versión
+recibió la tablet y cuándo (CU-04.11). La tablet muestra cuántos hechos faltan enviar y la
+hora de esta sincronización (RF5.21).
 
 **Escenario principal.**
 
@@ -949,7 +953,10 @@ tablet muestra cuántos hechos faltan enviar y la hora de esta sincronización (
    revisión de cada servicio, los hechos que registró la oficina, las correcciones de los
    cobros del chofer y los cambios de chofer en curso. Baja también el monto, la moneda o
    el sin cargo cambiados con el servicio iniciado, cuando el servicio queda finalizado
-   (CU-03.02, 5C), y los parámetros y las listas que usa la tablet (CU-10.04).
+   (CU-03.02, 5C), y los parámetros y las listas que usa la tablet (CU-10.04). Baja
+   también los choferes activos con su PIN como resumen, los PIN restablecidos, los
+   choferes desactivados y el vehículo asociado a la tablet (CU-01.07, CU-01.10,
+   CU-01.13).
 6. La tablet informa al servidor la versión que recibió.
 7. La tablet guarda la hora de la sincronización y la muestra con la cantidad de hechos
    que faltan enviar (RF5.21).
@@ -972,15 +979,13 @@ tablet muestra cuántos hechos faltan enviar y la hora de esta sincronización (
   3. La tablet sigue con la versión anterior hasta tener completa la nueva.
 - **1A. La credencial de la tablet está revocada.**
   1. El servidor la rechaza. La tablet sigue sin sincronizar.
-  2. La tablet borra los datos de pasajeros y contactos y conserva los hechos sin enviar
-     (CU-05.14).
+  2. La tablet borra los nombres de referencia y los datos de pasajeros y contactos, y
+     conserva los hechos sin enviar (CU-05.14).
   3. La manager ve que la tablet no sincroniza (CU-04.11).
 - **1B. Un chofer toma turno en la tablet (CU-01.14).**
   1. La tablet baja también los hechos y las confirmaciones del día de los servicios de
      ese chofer, registrados en otras tablets.
-  2. Hace lo mismo cuando una versión le asigna al chofer del turno un servicio iniciado
-     (CU-04.06, 2B).
-  3. Sin señal, los baja en la próxima sincronización.
+  2. Sin señal, los baja en la próxima sincronización.
 - **3A. Sube un cobro.**
   1. El servidor calcula cuánto cubre en la moneda de la reserva, con la cotización
      vigente a la hora del cobro según la tablet (CU-07.03).
@@ -989,15 +994,12 @@ tablet muestra cuántos hechos faltan enviar y la hora de esta sincronización (
   1. El servidor lo guarda y se lo muestra a la manager en los hechos del servicio
      (CU-04.12). Las reservas y las asignaciones no cambian (R6).
   2. Si el servicio cambió o pasó a otro chofer en una versión posterior, el hecho cuenta
-     sobre la versión nueva. El estado del servicio se deriva con él.
+     sobre la versión nueva, con su hora. El estado del servicio se deriva con él.
   3. Si el servicio se canceló, sigue cancelado. El hecho se guarda y se ve, sin cambiar
      su estado (CU-04.10, 4E).
-  4. Si el servicio tuvo un cambio de chofer en curso (CU-05.03, 1D) o un cambio de
-     vehículo en curso (CU-04.06, 2B), el hecho con hora anterior al cambio cuenta sobre
-     la versión nueva. El hecho con hora posterior, de quien ya no es el chofer del
-     servicio, se guarda y se ve sin cambiar el estado del servicio.
-  5. El corte por la hora del cambio vale solo para los hechos que llegan al servidor
-     después de registrado el cambio. Los ya recibidos siguen contando (R9).
+  4. Si el servicio tuvo un cambio de chofer en curso (CU-05.03, 1D), el hecho del chofer
+     anterior cuenta con su hora. Si está mal atribuido, la manager lo anula (CU-04.13,
+     3D).
 - **3C. Un hecho repite uno que registró la oficina.**
   1. Quedan los dos (R9). El chofer anula el suyo (CU-05.10), o la manager anula uno de
      los dos desde la web (CU-04.13).
@@ -1029,11 +1031,12 @@ tablet muestra cuántos hechos faltan enviar y la hora de esta sincronización (
   1. La tablet vuelve a enviar lo que conserva. El servidor ignora lo que ya tenía
      (RNF8).
 
-**Datos en la tablet.** La tablet guarda el detalle de todos los servicios, con montos y
-datos de pasajeros y contactos, y a cada chofer le muestra solo lo que le corresponde
-(R13). Las cotizaciones no bajan. Con la credencial revocada, borra los datos de
-pasajeros y contactos (RF5.23). Las posiciones existen solo durante el turno (R7). Lo
-grande, el mapa y las actualizaciones de Android, no baja con este caso (R2).
+**Datos en la tablet.** La tablet guarda el detalle de todos los servicios, con montos,
+nombres de referencia y datos de pasajeros y contactos, y a cada chofer le muestra solo lo
+que le corresponde (R13). Las cotizaciones no bajan. Con la credencial revocada, borra
+los nombres de referencia y los datos de pasajeros y contactos (RF5.23). Las posiciones
+existen solo durante el turno (R7). Lo grande, el mapa y las actualizaciones de Android,
+no baja con este caso (R2).
 
 **Relaciones.**
 
@@ -1056,16 +1059,17 @@ grande, el mapa y las actualizaciones de Android, no baja con este caso (R2).
 automático de los turnos de la madrugada siguiente (CU-01.16). O la credencial de la
 tablet fue revocada (CU-05.13).
 
-**Postcondición.** La tablet no guarda datos de pasajeros y contactos de ese día. Conserva
-los hechos y las posiciones enviados hasta que el servidor confirma una copia nocturna
-posterior (CU-05.13, RF5.25). El día terminado no se muestra.
+**Postcondición.** La tablet no guarda nombres de referencia ni datos de pasajeros y
+contactos de ese día. Conserva los hechos y las posiciones enviados hasta que el servidor
+confirma una copia nocturna posterior (CU-05.13, RF5.25). El día terminado no se muestra.
 
 **Escenario principal.**
 
 1. Llega la hora del cierre automático de los turnos de la madrugada siguiente
    (CU-01.16). El día queda terminado y deja de mostrarse.
 2. La tablet verifica que el servidor confirmó todos los hechos de ese día.
-3. La tablet borra los datos de pasajeros y contactos de ese día.
+3. La tablet borra los nombres de referencia y los datos de pasajeros y contactos de ese
+   día.
 4. La tablet conserva los hechos y las posiciones de ese día hasta la copia nocturna
    confirmada (CU-05.13, paso 9).
 
@@ -1079,8 +1083,8 @@ posterior (CU-05.13, RF5.25). El día terminado no se muestra.
      cada día terminado que tiene guardado.
   2. Un borrado interrumpido sigue hasta completarse.
 - **1A. La credencial de la tablet fue revocada.**
-  1. La tablet borra los datos de pasajeros y contactos de todos los días que tiene, sin
-     esperar el envío de los hechos (RF5.23).
+  1. La tablet borra los nombres de referencia y los datos de pasajeros y contactos de
+     todos los días que tiene, sin esperar el envío de los hechos (RF5.23).
   2. Conserva los hechos sin enviar.
 - **1B. La tablet tuvo varios turnos en el día.**
   1. El día no termina con el cierre de ninguno de esos turnos (CU-01.15, CU-01.14). Sigue
@@ -1095,11 +1099,10 @@ posterior (CU-05.13, RF5.25). El día terminado no se muestra.
 - **2B. La tablet tiene varios días terminados.**
   1. La tablet sigue los pasos 2 a 4 con cada uno.
 
-**Datos en la tablet.** Los hechos y las posiciones que se conservan no llevan datos de
-pasajeros y contactos (R13, RNF11).
+**Datos en la tablet.** Los hechos y las posiciones que se conservan no llevan nombres de
+referencia ni datos de pasajeros y contactos (R13, RNF11).
 
 **Relaciones.**
 
-- Este caso extiende CU-01.16, a la hora del cierre automático de la madrugada siguiente
-  al día.
+- CU-01.16 incluye este caso (5).
 - Este caso extiende CU-05.13 (1A).

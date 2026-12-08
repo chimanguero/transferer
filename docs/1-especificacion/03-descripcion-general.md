@@ -21,23 +21,22 @@ Son datos que se cargan una vez y se buscan al armar la operación; la manager p
 alta uno nuevo en el momento si no existe.
 
 **3. Reservas.**
-Alta, edición y copia de reservas con su tipo de traslado, modalidad, sentido, cantidad de
-pasajeros, monto, moneda, quién cobra (chofer, oficina, proveedor o sin cargo) y
-observaciones. Reservas recurrentes. Lista de pasajeros opcional, que puede hacer falta
-para el cruce a Chile. Cancelación.
+Alta, edición y copia de reservas con su nombre de referencia, tipo de traslado,
+modalidad, sentido, cantidad de pasajeros, monto, moneda, quién cobra (chofer, oficina,
+proveedor o sin cargo) y observaciones. Reservas recurrentes. Lista de pasajeros
+opcional, que puede hacer falta para el cruce a Chile. Cancelación.
 
 **4. Despacho.** Calendario de reservas y servicios por día, semana y mes, con la
 disponibilidad de vehículos y choferes, y las horas y servicios acumulados de cada chofer
 en el período para repartir el trabajo de forma pareja. Armado y modificación de servicios
-agrupando reservas, reparto de un grupo grande en varios vehículos, orden de las paradas,
-asignación de vehículo y chofer o tercerización a un proveedor, y cambio de vehículo y
-chofer de un servicio ya iniciado que sigue en otro vehículo. El sistema impide superar
-la capacidad de un vehículo, superponer servicios del mismo vehículo o chofer y usar un
-vehículo no disponible. Si un cambio en una reserva o en la disponibilidad de un vehículo
-rompe esas reglas o deja un servicio sin reservas, marca los servicios afectados en
-conflicto. Un servicio en conflicto conserva lo asignado, se destaca en el despacho y no
-se publica hasta que se resuelva. Publicación del día con versión numerada, publicación o
-reversión de cada cambio posterior y seguimiento de qué tablet recibió cada versión y si
+agrupando reservas, reparto de un grupo grande en varios vehículos, orden de las paradas
+y asignación de vehículo y chofer o tercerización a un proveedor. El sistema impide
+superar la capacidad de un vehículo, superponer servicios del mismo vehículo o chofer y
+usar un vehículo no disponible. Si un cambio en una reserva o en la disponibilidad de un
+vehículo rompe esas reglas o deja un servicio sin reservas, marca los servicios afectados
+en conflicto. Un servicio en conflicto conserva lo asignado, se destaca en el despacho y
+no se publica hasta que se resuelva. Publicación del día con versión numerada, publicación
+o reversión de cada cambio posterior y seguimiento de qué tablet recibió cada versión y si
 el chofer la confirmó. Registro de hechos en lugar del chofer cuando hace falta.
 
 **5. Ejecución del servicio (aplicación del chofer).** Hoja de ruta del día en la tablet,
@@ -47,8 +46,9 @@ Vista del servicio iniciado con un mapa de sus paradas y la posición del vehíc
 también sin señal. Detección automática de la llegada a cada parada por GPS. Lo que falta
 registrar en cada servicio. Registro de los hechos del viaje con un toque: pasajeros a
 bordo, no se presentó, entregados, cobro (parcial o total, con medio de pago), cobro no
-realizado e incidencias. Acceso a la navegación y al teléfono del contacto. Funciona sin
-conexión.
+realizado e incidencias. Los datos del cobro, del cobro no realizado y de la incidencia
+se eligen de listas y se confirman con un toque (RNF12). Acceso a la navegación y al
+teléfono del contacto. Funciona sin conexión.
 
 **6. Seguimiento de la flota.**
 Registro de la posición GPS del vehículo durante el turno. Mapa en vivo con la última
@@ -80,9 +80,8 @@ pendientes.
 *Avisos:* cuando el sistema detecta algo que la manager debe atender (un vehículo que no
 llegó a una parada a horario, un vehículo detenido demasiado tiempo, un chofer que tomó
 turno en otro vehículo o en uno con servicios de otro chofer, un servicio publicado o
-iniciado al terminar la jornada, un servicio que se inició con una cancelación pendiente
-que no se pudo revertir, una cotización que no se pudo obtener, los vehículos que quedan
-sin vigilancia porque se detuvo la vigilancia de los servicios del día, y cuando la
+iniciado al terminar la jornada, una cotización que no se pudo obtener, los vehículos que
+quedan sin vigilancia porque se detuvo la vigilancia de los servicios del día, y cuando la
 vigilancia vuelve a correr), se lo muestra en la pantalla del despacho y como notificación
 push en su celular, para que se entere fuera de la computadora. Al dueño no le llegan
 notificaciones; puede ver los avisos al entrar al sistema. El administrador recibe un
@@ -134,7 +133,7 @@ Solo ve montos de dinero cuando le toca cobrar a él. Son seis.
 
 **Dirección.** El dueño de la empresa. Ve toda la operación (despacho, mapa de la flota,
 recorridos, cobros y estadísticas) pero no crea, asigna, publica ni modifica nada. Esas
-acciones son solo de la manager. La única excepción es restablecer el PIN de un chofer.
+acciones son solo de la manager. Puede restablecer el PIN de un chofer.
 Usa la aplicación web desde la computadora o el celular, con menor frecuencia y para
 seguimiento y control.
 

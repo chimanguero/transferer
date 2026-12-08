@@ -5,10 +5,11 @@ un servicio en su itinerario, el cobro, el turno y la publicación del día. Cad
 tiene un diagrama y una tabla con las situaciones de cada estado, lo que hace el sistema y
 el estado que resulta.
 
-Ningún estado se escribe a mano. Se derivan de las acciones de la manager y de los hechos
-del servicio (R6, R8). El chofer registra hechos y nunca cambia a mano el estado de un
-servicio (R6). Un servicio iniciado es un servicio en espera o en curso. Los diagramas
-están en Mermaid.
+Ningún estado se escribe a mano. El estado es una función del plan, que arman las
+acciones de la manager, y de los hechos vigentes (R6, R8). Anular un hecho lo recalcula
+con los hechos que quedan vigentes. Los diagramas muestran el avance, sin las vueltas que
+deja una anulación. El chofer registra hechos y nunca cambia a mano el estado de un
+servicio (R6). Los diagramas están en Mermaid.
 
 ## Estados y marcas
 
@@ -17,12 +18,12 @@ deja de corresponder.
 
 | Marca | De qué | Cuándo |
 |---|---|---|
-| **En conflicto** | Servicio | Deja de cumplir RF4.10 o alguna regla de RF4.19. No se publica hasta resolverse. |
+| **En conflicto** | Servicio | Deja de cumplir RF4.10 o alguna regla de RF4.19, y no se publica hasta resolverse. También el servicio que se inició con la cancelación pendiente, hasta que la manager publica o revierte la cancelación (CU-04.10, 4E). |
 | **Cambios pendientes** | Servicio | Cambió después de publicado. Se publican o se revierten (CU-04.10). |
 | **En revisión** | Servicio, en la tablet | Entró en conflicto después de publicado. Sigue hasta que se publica el arreglo o la reversión saca el conflicto. El chofer ve la marca y la última versión publicada (RF5.26). |
 | **Recorrido incompleto** | Servicio | La tablet se apagó durante el servicio (CU-06.03, CU-08.02). |
-| **Señalado** | Cobro | No tiene cuánto cubre y no suma. Se va cuando la manager lo corrige (CU-07.06, 2C). |
-| **Destacado** | Cobro | Es de una reserva sin cargo, o de una que pasó a serlo. Se va si una corrección lo pasa a otra reserva o si la reserva deja de ser sin cargo (CU-07.06, 2D). |
+| **Con cobros pendientes** | Servicio | Está finalizado y alguna de sus reservas tiene el estado de cobro pendiente. Se ve en el calendario y en el detalle del servicio (CU-04.01). |
+| **Señalado** | Cobro | No tiene cuánto cubre en la moneda actual de la reserva, por falta de cotización o porque la reserva cambió de moneda, y no suma. Se va cuando la manager lo corrige (CU-07.06, 2C). |
 
 ## Servicio
 
@@ -31,41 +32,24 @@ stateDiagram-v2
     state "Borrador" as Borrador
     state "Planificado" as Planificado
     state "Publicado" as Publicado
-    state "En espera" as EnEspera
-    state "En curso" as EnCurso
+    state "Iniciado" as Iniciado
     state "Finalizado" as Finalizado
-    state "Cobrado" as Cobrado
     state "Cancelado" as Cancelado
 
     [*] --> Borrador: armar (CU-04.03)
     Borrador --> Planificado: asignar vehículo y chofer, o tercerizar
     Planificado --> Borrador: asignar solo vehículo o solo chofer a un tercerizado (CU-04.06, 3B y 3C)
     Planificado --> Publicado: publicar el día o el cambio
-    Publicado --> EnEspera: primer hecho, incluida la llegada automática
-    Publicado --> EnCurso: primer hecho con pasajeros a bordo
-    EnEspera --> EnCurso: pasajeros a bordo
-    EnEspera --> Finalizado: cada reserva con entrega o ausencia (CU-05.07, 1C)
-    EnCurso --> Finalizado: entrega o ausencia de la última reserva
-    EnCurso --> EnEspera: se anula el único registro de pasajeros a bordo
-    Finalizado --> Cobrado: cobrada la última reserva con monto
-    Cobrado --> Finalizado: una reserva queda pendiente
-    Cobrado --> EnCurso: se anula una entrega y subió algún pasajero
-    Finalizado --> EnCurso: se anula una entrega y subió algún pasajero
-    Finalizado --> EnEspera: se anula una entrega y no subió ningún pasajero
-    Cobrado --> EnEspera: se anula una entrega y no subió ningún pasajero
-    Finalizado --> EnCurso: se anula una ausencia y subió algún pasajero
-    Finalizado --> EnEspera: se anula una ausencia y no subió ningún pasajero
-    Cobrado --> EnCurso: se anula una ausencia y subió algún pasajero
-    Cobrado --> EnEspera: se anula una ausencia y no subió ningún pasajero
-    EnEspera --> Publicado: se anula el único hecho
-    EnCurso --> Publicado: se anula el único hecho
-    Finalizado --> Publicado: se anula el único hecho
-    Cobrado --> Publicado: se anula el único hecho
+    Publicado --> Iniciado: primer hecho, incluida la llegada automática
+    Publicado --> Finalizado: los primeros hechos dejan cada reserva con entrega o ausencia
+    Iniciado --> Finalizado: cada reserva con entrega o ausencia
     Borrador --> Cancelado: cancelar (CU-04.08)
     Planificado --> Cancelado: cancelar
     Publicado --> Cancelado: publicar la cancelación (CU-04.08, 5A)
+    Iniciado --> Cancelado: publicar la cancelación pendiente (CU-04.10, 4E)
+    Finalizado --> Cancelado: publicar la cancelación pendiente (CU-04.10, 4E)
     Cancelado --> [*]
-    Cobrado --> [*]
+    Finalizado --> [*]
 ```
 
 **Borrador.** Armado con una o varias reservas, sus paradas y su horario. Le falta el
@@ -73,23 +57,22 @@ vehículo, el chofer o los dos, y no está tercerizado.
 
 **Planificado.** Tiene vehículo y chofer, o está tercerizado. Todavía no se publicó.
 
-**Publicado.** Está en la última versión de la hoja de ruta y baja a las tablets. No se
-inició. Si la manager lo cancela, sigue publicado, con la cancelación pendiente, hasta
-que la publica o la revierte.
+**Publicado.** Está en la última versión de la hoja de ruta y baja a las tablets. No tiene
+hechos vigentes. Si la manager lo cancela, sigue publicado, con la cancelación pendiente,
+hasta que la publica o la revierte. Los cobros de la oficina y de un proveedor no son
+hechos del servicio y no lo inician.
 
-**En espera.** Se inició con su primer hecho (una llegada, automática o a mano, o
-cualquier otro) y todavía no subió ningún pasajero.
+**Iniciado.** Tiene al menos un hecho vigente (una llegada, automática o a mano, o
+cualquier otro) y a alguna reserva le falta la entrega o la ausencia. Si subieron
+pasajeros se ve en el avance del itinerario. Los cobros de la oficina y de un proveedor
+no son hechos del servicio y no lo inician.
 
-**En curso.** Subió algún pasajero y falta la entrega o la ausencia de alguna reserva.
+**Finalizado.** Cada reserva del servicio tiene su entrega o su ausencia registrada. Si
+alguna de sus reservas queda con el cobro pendiente, lleva la marca de servicio con
+cobros pendientes.
 
-**Finalizado.** Cada reserva del servicio tiene su entrega o su ausencia registrada.
-
-**Cobrado.** Finalizado, y todas sus reservas con monto están cobradas. Las reservas sin
-cargo y sin monto no cuentan. Un servicio finalizado sin reservas con monto queda
-finalizado.
-
-**Cancelado.** La manager lo canceló antes de publicarlo, o se publicó su cancelación
-antes de que el servidor supiera que se inició. Es final.
+**Cancelado.** La manager lo canceló antes de publicarlo, o se publicó su cancelación. Es
+final.
 
 | Estado | Situación | Qué pasa | Resultado |
 |---|---|---|---|
@@ -110,26 +93,24 @@ antes de que el servidor supiera que se inició. Es final.
 | Publicado, con la cancelación pendiente | La manager publica la cancelación | La versión nueva lleva la cancelación (CU-04.10, 6B) | Cancelado |
 | Publicado, con la cancelación pendiente | La manager revierte la cancelación | Vuelve a la última versión publicada, con sus reservas, su vehículo y su chofer | Publicado |
 | Publicado, con la cancelación pendiente | La manager intenta otro cambio del servicio | El sistema no lo permite. La cancelación solo se publica o se revierte (CU-04.08, 5A) | Sin cambio |
-| Publicado, con la cancelación pendiente | Se inicia antes de publicarse la cancelación | La cancelación se revierte sola. Si no se puede revertir (CU-04.10, 3F), el servicio queda en conflicto y la manager recibe un aviso (CU-04.10, 4E). No se reintenta sola. La manager libera lo que choca en el otro servicio y vuelve a revertir | En espera o en curso. Si no se pudo revertir, en conflicto y con la cancelación pendiente |
+| Publicado, con la cancelación pendiente | Se inicia antes de publicarse la cancelación | El servicio queda en conflicto, con la cancelación pendiente. La manager la publica o la revierte (CU-04.10, 4E) | Iniciado, en conflicto, en revisión |
 | Publicado | Termina la jornada sin que se inicie, incluido un tercerizado sin hechos | Aviso a la manager (RF1.21) | Publicado |
-| En espera o en curso | La manager intenta cambiar reservas, paradas, horario o asignación | El sistema no lo permite, salvo el cambio de vehículo en curso (CU-04.06, 2B) | Sin cambio |
-| En espera, en curso, finalizado o cobrado | La manager cambia el monto, la moneda o el sin cargo de una de sus reservas | Se guarda sin publicación (CU-03.02, 5C). En espera o en curso, baja a la tablet cuando el servicio queda finalizado. El estado de cobro se recalcula | Sin cambio en espera o en curso. Finalizado o cobrado, según el estado de cobro |
-| En espera o en curso | El cambio de una de sus reservas cambia el reparto del monto o lo que cobra el proveedor | El servicio no cambia. Queda en conflicto para que lo resuelva la oficina (CU-03.02, 5C) | Sin cambio, en conflicto |
-| En espera o en curso | Se anula su único hecho | Vuelve a publicado. La manager puede volver a cambiarlo | Publicado |
-| En espera o en curso | Tenía cambios pendientes | Ya no se publican. La manager puede revertirlos | Sin cambio |
-| En espera o en curso | Otro chofer toma turno en la tablet donde el chofer del servicio tiene el turno abierto (cambio de chofer en curso) | Aviso a la manager. El servicio pasa a ser del chofer nuevo. El cambio baja a todas las tablets. La asignación no cambia | Sin cambio |
-| En espera, en curso, finalizado o cobrado | Llega un hecho que el chofer anterior registró sin saber del cambio de chofer o de vehículo en curso | El servidor lo guarda y la manager lo ve en los hechos del servicio. Si su hora es anterior al cambio, cuenta. Si es posterior, se guarda y se ve sin cambiar el estado. El corte por la hora del cambio vale solo para los hechos que llegan al servidor después de registrado el cambio. Los ya recibidos siguen contando (R9; CU-05.03, 1D; CU-05.13, 3B) | El que se derive de los hechos que cuentan |
-| En espera o en curso | El servicio sigue en otro vehículo (cambio de vehículo en curso) | La manager reasigna vehículo y chofer. Los hechos quedan. Se publica en el momento | Sin cambio |
-| En espera o en curso | El vehículo queda detenido fuera de una parada | Aviso a la manager | Sin cambio |
-| En espera o en curso | La tablet no tiene señal | Los hechos se guardan en la tablet y suben con la señal | Sin cambio en el servidor hasta que llegan |
-| En espera o en curso | La tablet se apaga | No se pierde nada. Las horas de uso cuentan el tiempo apagado. Los kilómetros del período sin posiciones, en línea recta (CU-06.03) | Sin cambio, recorrido incompleto |
-| En espera o en curso | Termina la jornada | Aviso a la manager (RF1.21) | Sin cambio |
-| En espera o en curso | Un hecho está mal | El chofer o la manager lo anulan con un hecho nuevo (R9) | El que se derive de los hechos que quedan |
-| Publicado o iniciado | Llega un hecho registrado sin señal después de un cambio publicado del servicio, incluido el paso a otro chofer o a otro vehículo | El servidor lo guarda y la manager lo ve en los hechos del servicio (CU-04.12). Cuenta sobre la versión nueva. En un cambio de chofer o de vehículo en curso, el hecho del chofer anterior con hora posterior al cambio se guarda y se ve sin cambiar el estado. El corte vale solo para los hechos que llegan al servidor después de registrado el cambio (R9). Las reservas y las asignaciones no cambian (R6, CU-05.13, 3B) | El que se derive de los hechos |
-| Cancelado | Llega un hecho registrado sin señal antes de que bajara la cancelación | El servidor lo guarda y la manager lo ve en los hechos del servicio, sin cambiar el estado (CU-04.10, 4E; CU-05.13, 3B) | Cancelado |
-| Finalizado | Falta cobrar alguna reserva | La reserva figura pendiente en cobros (CU-07.01) | Finalizado |
-| Finalizado | El chofer registra que no cobró | La reserva sigue pendiente, con el motivo | Finalizado |
-| Cobrado | Se corrige, se anula o se señala un cobro, o cambia el monto de una reserva, y una reserva queda pendiente | El estado de cobro se recalcula | Finalizado |
+| Iniciado | La manager intenta cambiar reservas, paradas, horario o asignación | El sistema no lo permite | Sin cambio |
+| Iniciado o finalizado | La manager cambia el monto, la moneda o el sin cargo de una de sus reservas | Se guarda sin publicación (CU-03.02, 5C). Con el servicio iniciado, baja a la tablet cuando el servicio queda finalizado. El estado de cobro se recalcula | Sin cambio. La marca de cobros pendientes se recalcula |
+| Iniciado | El cambio de una de sus reservas cambia el reparto del monto o lo que cobra el proveedor | El servicio no cambia. Queda en conflicto para que lo resuelva la oficina (CU-03.02, 5C) | Sin cambio, en conflicto |
+| Iniciado | Tenía cambios pendientes | Ya no se publican. La manager puede revertirlos. Una cancelación pendiente deja el servicio en conflicto hasta que la manager la publica o la revierte (CU-04.10, 4E) | Sin cambio |
+| Iniciado | Otro chofer toma turno en la tablet donde el chofer del servicio tiene el turno abierto (cambio de chofer en curso) | Aviso a la manager. El servicio pasa a ser del chofer nuevo. El cambio baja a todas las tablets. La asignación no cambia | Sin cambio |
+| Iniciado o finalizado | Llega un hecho que el chofer anterior registró sin saber del cambio de chofer en curso | El servidor lo guarda y la manager lo ve en los hechos del servicio. Cuenta con su hora. Si está mal atribuido, la manager lo anula (CU-04.13, 3D; CU-05.13, 3B) | El que se derive de los hechos vigentes |
+| Iniciado | El chofer del servicio sigue en otro vehículo | Toma turno en la tablet de ese vehículo (CU-01.14). Aviso a la manager (RF1.20). La asignación no cambia | Sin cambio |
+| Iniciado | El vehículo queda detenido fuera de una parada | Aviso a la manager | Sin cambio |
+| Iniciado | La tablet no tiene señal | Los hechos se guardan en la tablet y suben con la señal | Sin cambio en el servidor hasta que llegan |
+| Iniciado | La tablet se apaga | No se pierde nada. Las horas de uso cuentan el tiempo apagado. Los kilómetros del período sin posiciones, en línea recta (CU-06.03) | Sin cambio, recorrido incompleto |
+| Iniciado | Termina la jornada | Aviso a la manager (RF1.21) | Sin cambio |
+| Publicado o iniciado | Llega un hecho registrado sin señal después de un cambio publicado del servicio | El servidor lo guarda y la manager lo ve en los hechos del servicio (CU-04.12). Cuenta sobre la versión nueva, con su hora. Las reservas y las asignaciones no cambian (R6, CU-05.13, 3B) | El que se derive de los hechos vigentes |
+| Cancelado | Tiene hechos, o llega uno registrado sin señal antes de que bajara la cancelación | El servidor los guarda y la manager los ve en los hechos del servicio, sin cambiar el estado (CU-04.10, 4E; CU-05.13, 3B) | Cancelado |
+| Finalizado | Falta cobrar alguna reserva | La reserva figura pendiente en cobros (CU-07.01) | Finalizado, con cobros pendientes |
+| Finalizado | El chofer registra que no cobró | La reserva sigue pendiente, con el motivo | Finalizado, con cobros pendientes |
+| Finalizado, con cobros pendientes | Ninguna de sus reservas queda pendiente | La marca se va | Finalizado |
 | Cancelado | Sus reservas | Salen del servicio y figuran no cubiertas o cubiertas en parte | Cancelado |
 | Cancelado | Tenía cobros | Los cobros se conservan (R9) | Cancelado |
 
@@ -153,13 +134,12 @@ stateDiagram-v2
     Cubierta --> NoCubierta: sale de todos sus servicios
     Cubierta --> Iniciada: se inicia uno de sus servicios
     EnParte --> Iniciada: se inicia uno de sus servicios
-    Iniciada --> Cubierta: se anula el único hecho
-    Iniciada --> EnParte: se anula el único hecho
-    Iniciada --> Finalizada: todas sus partes y pasajeros cubiertos por servicios finalizados o cobrados
-    Finalizada --> Iniciada: se anula una entrega
-    Finalizada --> Iniciada: se anula una ausencia
-    Finalizada --> Cubierta: se anula el único hecho
-    Finalizada --> EnParte: se anula el único hecho
+    Cubierta --> Finalizada: sus servicios quedan finalizados con sus primeros hechos
+    Iniciada --> Finalizada: todas sus partes no canceladas y pasajeros cubiertos por servicios finalizados
+    Iniciada --> NoCubierta: se publica la cancelación de su servicio iniciado (CU-04.10, 4E)
+    Iniciada --> EnParte: se publica la cancelación de su servicio iniciado
+    Finalizada --> NoCubierta: se publica la cancelación de su servicio finalizado (CU-04.10, 4E)
+    Finalizada --> EnParte: se publica la cancelación de su servicio finalizado
     NoCubierta --> Cancelada: cancelar (CU-03.04)
     EnParte --> Cancelada: cancelar
     Cubierta --> Cancelada: cancelar
@@ -175,8 +155,8 @@ stateDiagram-v2
 
 **Iniciada.** Se inició alguno de los servicios que la cubren.
 
-**Finalizada.** Todas sus partes y todos sus pasajeros están cubiertos por servicios
-finalizados o cobrados.
+**Finalizada.** Todas sus partes no canceladas y todos sus pasajeros están cubiertos por
+servicios finalizados.
 
 **Cancelada.** La manager la canceló. No se reactiva. Para repetirla, se copia.
 
@@ -195,7 +175,7 @@ El estado de cobro es otro eje y tiene su propio diagrama, en la sección "Cobro
 | Iniciada o finalizada | La manager cambia el monto, la moneda o el sin cargo | Se guarda sin publicación. Con el servicio iniciado, baja a la tablet cuando el servicio queda finalizado, y el reparto del monto o lo que cobra el proveedor queda en conflicto. El estado de cobro se recalcula (CU-03.02, 5C) | Sin cambio |
 | Iniciada | Los pasajeros no se presentaron | El chofer registra la ausencia | Finalizada cuando terminan sus servicios |
 | Iniciada | Sus servicios terminan y le quedan pasajeros o una parte sin cubrir | No queda finalizada | Iniciada |
-| Finalizada | Tiene cobro pendiente | Figura pendiente en cobros | Finalizada |
+| Finalizada | Tiene cobro pendiente | Figura pendiente en cobros. Sus servicios llevan la marca de cobros pendientes | Finalizada |
 | Cancelada | Tenía cobros | Se conservan (R9). Nunca figura como pendiente | Cancelada |
 | Cancelada | Recibe cobros de la oficina | Se registran. Ningún servicio la cubre (CU-07.02, 1A) | Cancelada |
 | Cancelada | Venía de un molde | Se cancela solo esa reserva. Los otros días siguen | Cancelada |
@@ -203,7 +183,7 @@ El estado de cobro es otro eje y tiene su propio diagrama, en la sección "Cobro
 ## Avance en el itinerario
 
 Lo que registra el chofer en cada parada y en cada reserva de un servicio. De esto se
-deriva el estado del servicio.
+deriva el estado del servicio. En un servicio iniciado, muestra si subieron pasajeros.
 
 ### Parada
 
@@ -214,7 +194,6 @@ stateDiagram-v2
     state "Visitada" as Visitada
     [*] --> SinVisitar
     SinVisitar --> Visitada: llegada automática o a mano
-    Visitada --> SinVisitar: se anula la llegada
 ```
 
 ### Reserva en el servicio
@@ -231,10 +210,6 @@ stateDiagram-v2
     PorSubir --> Ausente: no se presentó
     PorSubir --> Entregada: entrega sin pasajeros a bordo registrados (CU-05.07, 1C)
     ABordo --> Entregada: entrega
-    ABordo --> PorSubir: se anula el registro
-    Entregada --> ABordo: se anula la entrega
-    Entregada --> PorSubir: se anula una entrega sin pasajeros a bordo registrados
-    Ausente --> PorSubir: se anula la ausencia
 ```
 
 | Estado | Situación | Qué pasa | Resultado |
@@ -242,12 +217,11 @@ stateDiagram-v2
 | Sin visitar | El vehículo se detiene cerca de la parada el tiempo configurado | La tablet registra la llegada sola, como hecho automático (R8) | Visitada |
 | Sin visitar | La llegada no se detectó | El chofer la registra a mano | Visitada |
 | Sin visitar | El chofer cambia el orden de las paradas | Las llegadas se registran en cualquier orden, sin advertencias | Visitada |
-| Sin visitar | Después de la llegada a otra parada del mismo lugar, el vehículo sigue detenido en su radio | Sin regla especial. La tablet registra la llegada como en cualquier parada, con la hora en que la detecta (CU-05.04, 2G) | Visitada |
-| Visitada | La llegada se detectó mal | El chofer o la manager la anulan con un hecho nuevo | Sin visitar |
+| Sin visitar | Después de la llegada a otra parada del mismo lugar, el vehículo sigue detenido en su radio | La tablet registra la llegada como en cualquier parada, con la hora en que la detecta (CU-05.04, 2G) | Visitada |
 | Visitada | La oficina y la tablet registran la misma llegada | Quedan las dos (R9). El chofer anula la automática o la manager anula una de las dos desde la web (CU-05.04, 3B) | Visitada |
 | Por subir | La reserva está repartida | Se registra la parte de este servicio | A bordo |
 | A bordo | La cobra el chofer | Registra el cobro o que no cobró, con el motivo. Sale de lo que falta registrar | A bordo |
-| Cualquiera | La oficina y la tablet registran el mismo hecho | Quedan los dos (R9). La manager anula el que sobra (CU-04.13, 6B) | El que se derive de los hechos que quedan |
+| Cualquiera | La oficina y la tablet registran el mismo hecho | Quedan los dos (R9). La manager anula el que sobra (CU-04.13, 6B) | El que se derive de los hechos vigentes |
 | Entregada o no se presentó | Cada reserva está entregada o no se presentó | El servicio queda finalizado | Sin cambio |
 
 ## Cobro
@@ -271,10 +245,10 @@ stateDiagram-v2
     Anulado --> [*]
 
     note right of Registrado
-        Puede llevar la marca Señalado o Destacado
+        Puede llevar la marca Señalado
     end note
     note right of Corregido
-        Puede llevar la marca Señalado o Destacado
+        Puede llevar la marca Señalado
     end note
 ```
 
@@ -283,15 +257,14 @@ Todavía no llegó al servidor y no tiene cuánto cubre.
 
 **Registrado.** Está en el servidor, atribuido a quien lo cobró: el chofer, la oficina o
 un proveedor. El servidor calcula cuánto cubre en la moneda de la reserva (CU-07.03) y el
-cobro suma al estado de cobro.
+cobro suma al estado de cobro, salvo en una reserva sin cargo o si está señalado.
 
 **Corregido.** Tiene una o más correcciones vinculadas y cuenta con los valores de la
 última. El original no cambia (R9).
 
 **Anulado.** Tiene una anulación vinculada y no suma. Una anulación no se anula.
 
-Las marcas Señalado y Destacado se suman a un cobro registrado o corregido (sección
-"Estados y marcas").
+La marca Señalado se suma a un cobro registrado o corregido (sección "Estados y marcas").
 
 | Estado | Situación | Qué pasa | Resultado |
 |---|---|---|---|
@@ -299,21 +272,17 @@ Las marcas Señalado y Destacado se suman a un cobro registrado o corregido (sec
 | En la tablet | La tablet se apaga | No se pierde (R3). Sube con la próxima sincronización | En la tablet |
 | En la tablet | Llega al servidor en otra moneda que la de la reserva | El servidor usa la cotización del par vigente a la hora del cobro (CU-07.03) | Registrado |
 | En la tablet | Llega sin una cotización del par guardada antes de la hora del cobro | Queda sin cuánto cubre (CU-07.03, 4A) | Registrado, señalado |
-| En la tablet | Llega con la reserva sin cargo | Sin cuánto cubre ni cotización (CU-07.03, 2A) | Registrado, destacado |
+| En la tablet | Llega con la reserva sin cargo | Cuánto cubre se calcula como en cualquier cobro. No cuenta en el estado de cobro de la reserva (CU-07.03, 2A) | Registrado |
 | En la tablet | El chofer lo anula por mal registrado (CU-05.10) | Suben el cobro y la anulación. El servidor conserva los dos (R9) | Anulado |
 | Inicio | La manager registra un cobro del chofer en su lugar | Atribuido al chofer de un tramo del servicio, con la manager como quien lo registró. Usa la cotización vigente a la hora que ella indicó (CU-04.13, 3A; CU-07.03, 1B) | Registrado |
 | Inicio | La oficina registra un cobro de un proveedor | Atribuido al proveedor y vinculado a su servicio, con la cotización que carga la manager (CU-07.02, 3A) | Registrado |
-| Inicio | La reserva es sin cargo | Sin cuánto cubre ni cotización (CU-07.03, 2A) | Registrado, destacado |
+| Inicio | La reserva es sin cargo | Cuánto cubre se calcula como en cualquier cobro. No cuenta en el estado de cobro de la reserva (CU-07.03, 2A) | Registrado |
 | Inicio | La reserva no tiene monto | Cuánto cubre se calcula al registrarlo. La reserva sigue sin monto (CU-07.03, 2B) | Registrado |
 | Inicio | La reserva está cancelada | La oficina registra el cobro. Ningún servicio la cubre (CU-07.02, 1A) | Registrado |
 | Registrado | Cambia el monto de la reserva | El cobro no cambia. Se recalcula el estado de cobro | Registrado |
-| Registrado o corregido | Cambia la moneda de la reserva | El cobro no cambia (R9). No suma (CU-03.02, 5D) | El mismo, señalado |
-| Registrado o corregido | La reserva pasa a ser sin cargo | El cobro no cambia (R9, CU-03.02, 5G) | El mismo, destacado |
-| Registrado o corregido, destacado | La reserva deja de ser sin cargo y el cobro se registró con la reserva sin cargo | Pierde la marca. Sigue sin cuánto cubre y no suma hasta que la manager lo corrige (CU-03.02, 5F) | El mismo, señalado |
-| Registrado o corregido, destacado | La reserva deja de ser sin cargo y el cobro se registró antes de que pasara a serlo | Pierde la marca. Conserva su cuánto cubre y vuelve a contar en el estado de cobro (CU-03.02, 5F) | El mismo, sin marca |
-| Registrado, destacado | La manager lo corrige y el cobro se registró antes de que la reserva pasara a sin cargo | La corrección conserva el cuánto cubre, calculado con sus valores (CU-07.03, 1D) | Corregido, destacado |
-| Registrado, destacado | Corresponde a otra reserva | La manager lo corrige y lo pasa a esa reserva (CU-07.06, 2D) | Corregido, sin la marca si la otra reserva tiene cargo |
-| Registrado, destacado | Está mal registrado | La manager lo anula (CU-07.06, 2D) | Anulado |
+| Registrado o corregido | Cambia la moneda de la reserva | El cobro no cambia (R9). No tiene cuánto cubre en la moneda nueva y no suma (CU-03.02, 5D) | El mismo, señalado |
+| Registrado o corregido | La reserva pasa a ser sin cargo | El cobro no cambia (R9). La reserva lo muestra y no lo cuenta en su estado de cobro (CU-03.02, 5G) | El mismo |
+| Registrado o corregido | La reserva deja de ser sin cargo | El cobro no cambia (R9). Si tiene cuánto cubre en la moneda de la reserva, cuenta en el estado de cobro (CU-03.02, 5F) | El mismo |
 | Registrado o corregido, señalado | La manager carga la cotización (CU-07.06, 2C) | Corrección vinculada, con cuánto cubre | Corregido |
 | Registrado o corregido | La manager corrige un cobro del chofer | La corrección baja a la tablet, sin cotización ni cuánto cubre (CU-07.06, 6A) | Corregido |
 | Registrado | Una corrección lo pasa a otro servicio o chofer | La corrección queda en la oficina y no baja a esa tablet | Corregido |
@@ -338,7 +307,7 @@ stateDiagram-v2
     SinMonto --> Cobrada: se carga un monto que sus cobros ya cubren
     Pendiente --> SinMonto: queda sin monto
     Pendiente --> Cobrada: lo que cubren sus cobros llega al monto, o baja el monto
-    Cobrada --> Pendiente: sube el monto, o se corrige, se anula o se señala un cobro
+    Cobrada --> Pendiente: sube el monto, se corrige o se anula un cobro, o un cobro queda señalado
     Cobrada --> SinMonto: queda sin monto
     Pendiente --> SinCargo: pasa a ser sin cargo
     Cobrada --> SinCargo: pasa a ser sin cargo
@@ -353,17 +322,19 @@ stateDiagram-v2
     Cancelada --> [*]
 ```
 
+**Sin cargo.** La reserva no lleva monto. Muestra sus cobros y no los cuenta.
+
 **Cancelada.** La reserva está cancelada. Conserva sus cobros (R9) y nunca figura como
 pendiente. Es final.
 
 | Estado | Situación | Qué pasa | Resultado |
 |---|---|---|---|
 | Sin monto | Recibe cobros | Los suma, sin compararlos | Sin monto |
-| Pendiente | Lo cobrado pasa el monto | Queda cobrada | Cobrada |
+| Pendiente | Lo que cubren sus cobros llega al monto o lo pasa | Queda cobrada | Cobrada |
 | Pendiente | La reserva se cancela | Conserva sus cobros y nunca figura como pendiente | Cancelada |
-| Pendiente o cobrada | Pasa a ser sin cargo y tiene cobros | Sus cobros quedan destacados (CU-03.02, 5G) | Sin cargo |
-| Sin cargo | Recibe un cobro | El cobro queda destacado | Sin cargo |
-| Sin cargo | Deja de ser sin cargo y tenía cobros | Los registrados con la reserva sin cargo quedan señalados. Los registrados antes, con cuánto cubre, vuelven a contar en el estado de cobro (CU-03.02, 5F) | Pendiente o cobrada |
+| Pendiente o cobrada | Pasa a ser sin cargo y tiene cobros | Muestra sus cobros y no los cuenta (CU-03.02, 5G) | Sin cargo |
+| Sin cargo | Recibe un cobro | Lo muestra y no lo cuenta | Sin cargo |
+| Sin cargo | Deja de ser sin cargo y tenía cobros | Cuentan los que tienen cuánto cubre en la moneda de la reserva. Los demás quedan señalados (CU-03.02, 5F) | Pendiente o cobrada |
 | Cancelada | Recibe cobros de la oficina | Se registran y se muestran (CU-07.02, 1A) | Cancelada |
 
 ## Turno
@@ -375,10 +346,10 @@ stateDiagram-v2
     state "Cerrado automáticamente" as HoraFija
     state "Cerrado por otro chofer" as OtroChofer
 
-    [*] --> Abierto: el chofer pone su PIN (CU-01.14)
+    [*] --> Abierto: el chofer pone su PIN (CU-01.14) o termina de elegir el PIN (CU-01.11)
     Abierto --> PorChofer: el chofer cierra (CU-01.15)
     Abierto --> HoraFija: llega la hora configurable (CU-01.16)
-    Abierto --> OtroChofer: otro chofer toma turno en la tablet
+    Abierto --> OtroChofer: otro chofer toma turno en la tablet (CU-01.14, 5A)
     PorChofer --> [*]
     HoraFija --> [*]
     OtroChofer --> [*]
@@ -399,6 +370,8 @@ Cuenta hasta ese momento.
 |---|---|---|---|
 | Abierto | Sin señal | El turno funciona igual y sube con la señal | Abierto |
 | Abierto | La tablet se apaga | El tiempo apagado cuenta en el turno | Abierto |
+| Abierto | La tablet está apagada a la hora del cierre automático | Al encender, se cierra con la hora del cierre automático (CU-01.16, \*B) | Cerrado automáticamente |
+| Abierto | Se cambia la asociación de la tablet | El turno conserva su vehículo (CU-01.10) | Abierto |
 | Abierto | El chofer tomó turno en otro vehículo que el de sus servicios | Aviso a la manager | Abierto |
 | Abierto | El vehículo tiene servicios de otro chofer | Aviso a la manager | Abierto |
 | Abierto | Otro chofer toma turno en esta tablet con el turno abierto de un chofer con un servicio iniciado | Aviso a la manager. El turno se cierra y el servicio pasa al chofer nuevo (cambio de chofer en curso). El cambio baja a todas las tablets. La asignación no cambia | Cerrado por otro chofer |
@@ -421,8 +394,6 @@ stateDiagram-v2
     SinPublicar --> Publicado: publicar el día (CU-04.09), versión 1
     SinPublicar --> Terminado: cierre de los turnos de la madrugada siguiente (CU-05.14, 1C)
     Publicado --> Pendientes: cambia un servicio publicado o se arma uno nuevo
-    Publicado --> Publicado: cambio de vehículo en curso, versión nueva (CU-04.06, 2B)
-    Pendientes --> Pendientes: cambio de vehículo en curso, versión nueva solo para ese servicio
     Pendientes --> Publicado: publicar los cambios, versión nueva
     Pendientes --> Publicado: revertir los cambios, sin versión
     Publicado --> Terminado: cierre de los turnos de la madrugada siguiente
@@ -436,12 +407,10 @@ stateDiagram-v2
 | Sin publicar | Hay servicios en conflicto o sin vehículo y chofer | Quedan afuera de la versión y figuran en el resumen | Publicado, con esos servicios afuera |
 | Sin publicar | Ningún servicio se puede publicar | No se publica. El resumen lista cada servicio bloqueado con su motivo (CU-04.09, 2E) | Sin publicar |
 | Sin publicar | Hay advertencias en las reservas | Figuran en el resumen y no impiden publicar | Publicado |
-| Publicado | Un servicio iniciado sigue en otro vehículo | El cambio se publica en el momento, en una versión nueva, sin pasar por pendiente. Los otros cambios pendientes del servicio siguen afuera (CU-04.06, 2B) | Publicado |
-| Con cambios pendientes | Un servicio iniciado sigue en otro vehículo | El cambio se publica en el momento, en una versión nueva solo para ese servicio. Los demás cambios siguen pendientes (CU-04.06, 2B) | Con cambios pendientes |
 | Con cambios pendientes | Un cambio de una reserva toca varios servicios | Se publican o se revierten juntos | Publicado |
-| Con cambios pendientes | Un servicio se inició | Sus cambios ya no se publican. Se pueden revertir. Una cancelación pendiente se revierte sola (CU-04.10, 4E) | Con cambios pendientes hasta revertir |
+| Con cambios pendientes | Un servicio se inició | Sus cambios ya no se publican. Se pueden revertir. Con una cancelación pendiente, el servicio queda en conflicto hasta que la manager publica o revierte la cancelación (CU-04.10, 4E) | Con cambios pendientes hasta revertir o publicar la cancelación |
 | Con cambios pendientes | Se cancela una reserva | La cancelación no se revierte. Queda pendiente de publicar | Con cambios pendientes |
-| Terminado | La tablet tiene datos de pasajeros del día | Los borra una vez enviados sus hechos (RF5.23) | Terminado |
+| Terminado | La tablet tiene nombres de referencia y datos de pasajeros del día | Los borra una vez enviados sus hechos (RF5.23) | Terminado |
 
 ### Recepción en cada tablet
 
@@ -459,7 +428,7 @@ stateDiagram-v2
 |---|---|---|---|
 | Publicada | La tablet no tiene señal | La manager ve que no la recibió (CU-04.11) | Publicada |
 | Publicada | El día es posterior al siguiente | La versión queda en el servidor y baja cuando el día pasa a ser el siguiente (CU-04.09, 4B) | Publicada |
-| Publicada | La credencial de la tablet está revocada | El servidor la rechaza. La tablet borra los datos de pasajeros y contactos y conserva los hechos sin enviar. La manager ve que no sincroniza (CU-05.13, 1A) | Publicada |
+| Publicada | La credencial de la tablet está revocada | El servidor la rechaza. La tablet borra los nombres de referencia y los datos de pasajeros y contactos y conserva los hechos sin enviar. La manager ve que no sincroniza (CU-05.13, 1A) | Publicada |
 
 ### Confirmación de cada chofer
 

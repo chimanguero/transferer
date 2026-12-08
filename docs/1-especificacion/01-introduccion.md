@@ -76,8 +76,9 @@ cada parada.
 
 **Ordena la plata y la información.** Lleva los cobros, incluidos los pagos parciales y en
 distintas monedas, lo pendiente de cada reserva y las estadísticas de la operación.
-Mantiene además la exportación de la hoja de ruta a planilla (PDF y Excel), que es el
-respaldo cuando falla una tablet en la ruta.
+Mantiene además la exportación de la hoja de ruta a planilla (PDF y Excel) y las agendas
+de los choferes. La agenda del chofer es el respaldo cuando falla una tablet en la ruta
+(R12, CU-09.03).
 
 ## A quiénes está dirigido
 

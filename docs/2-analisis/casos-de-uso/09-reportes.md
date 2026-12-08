@@ -39,11 +39,18 @@ demostraciones usan datos inventados (R24).
 - **Formatos.** PDF y Excel, con el mismo contenido. La exportación se mantiene en todas
   las versiones del sistema (R12).
 - **Día sin publicar.** No se exporta. El sistema lo informa.
-- **Cada servicio.** La hora, el chofer y el vehículo o, si está tercerizado, el
-  proveedor, el tipo de traslado y el cliente o, en embarque y desembarque, el barco.
-- **Cada reserva.** Los nombres de los pasajeros, la cantidad de pasajeros, el origen y
-  el destino, el vuelo, si lo lleva, y las observaciones.
+- **Cada servicio.** La hora y el chofer y el vehículo o, si está tercerizado, el
+  proveedor.
+- **Cada reserva.** El nombre de referencia, el tipo de traslado, el cliente o, en
+  embarque y desembarque, el barco, los nombres de los pasajeros, la cantidad de
+  pasajeros, el origen y el destino, el vuelo, si lo lleva, y las observaciones.
+- **Datos en común.** Si todas las reservas del servicio tienen el mismo tipo de
+  traslado, el mismo cliente o el mismo barco, el servicio lo muestra una vez.
+- **Pasajero con lugar o vuelo propio.** Figura con su nombre, su lugar y su vuelo
+  (CU-03.03, 3D).
 - **Sin montos ni datos de contacto.** No lleva montos, teléfonos ni documentos (R13).
+- **Cambios desde la primera versión.** Los servicios agregados o cambiados desde la
+  primera versión del día figuran marcados. Los cancelados, con otra marca.
 - **Cambios pendientes y servicios afuera.** Los cambios sin publicar no figuran. Un
   servicio en conflicto o sin vehículo y chofer que nunca se publicó no figura. Al
   exportar, el sistema informa los cambios pendientes de publicar (CU-04.10) y los
@@ -52,8 +59,6 @@ demostraciones usan datos inventados (R24).
   con su última versión publicada y la marca de servicio en revisión por la oficina, como
   en la tablet (RF5.26).
 - **Servicio cancelado.** Si la versión lleva su cancelación, figura cancelado.
-- **Cambio de vehículo en curso.** La versión del cambio lleva cada vehículo y cada chofer
-  del servicio, con la hora desde la que rige (CU-04.06, 2B).
 - **Cambio de chofer en curso.** No cambia la asignación ni genera una versión. El
   servicio figura con el chofer asignado. El chofer de cada tramo se ve en los hechos del
   servicio (CU-04.12, 2I).
@@ -61,7 +66,7 @@ demostraciones usan datos inventados (R24).
 - **Desde dónde.** Desde un día publicado en el calendario (CU-04.01) o al publicar el
   día (CU-04.09, 5A).
 - **Datos visibles.** La manager y Dirección. De los pasajeros, el archivo lleva solo los
-  nombres.
+  nombres, con su lugar y su vuelo propios.
 
 ## CU-09.02. Exportar la agenda del día
 
@@ -85,15 +90,14 @@ la manager lo comparta con los choferes.
   chofer del servicio, cantidad de pasajeros y modalidad (CU-05.01).
 - **Formatos.** PDF y Excel. En Excel, una sola hoja compacta, lista para copiar y pegar
   como imagen en un mensaje.
-- **Sin montos ni datos de pasajeros.** No lleva montos ni datos de pasajeros y contactos
-  (R13).
+- **Sin montos ni datos de pasajeros.** No lleva montos, nombres de referencia ni datos de
+  pasajeros y contactos (R13).
 - **Día sin publicar, cambios pendientes y servicios afuera.** Como en la hoja de ruta
   (CU-09.01).
 - **Servicio tercerizado.** Figura como tercerizado, con el proveedor en lugar del
   vehículo y el chofer.
 - **Servicio cancelado.** Si la versión lleva su cancelación, figura cancelado.
-- **Cambio de vehículo en curso.** Desde la versión del cambio, el servicio figura con
-  cada vehículo y cada chofer, con la hora desde la que rige (CU-04.06, 2B).
+- **Cambios desde la primera versión.** Como en la hoja de ruta (CU-09.01).
 - **Cambio de chofer en curso.** Desde que el chofer nuevo toma turno con el servicio
   iniciado (CU-01.14), el servicio figura con él como chofer del servicio.
 - **Compartir.** La manager comparte el archivo con los choferes por fuera del sistema. El
@@ -124,12 +128,13 @@ para que la manager se lo comparta.
 - **Qué lleva.** Los servicios del día de la última versión publicada, con los cambios de
   chofer en curso, en los que el chofer es el chofer del servicio, en orden de hora, con
   el número de la versión. De cada servicio, el horario, las paradas en orden, el vehículo
-  y, de cada reserva, el tipo de traslado con sus datos propios, la modalidad, la cantidad
-  de pasajeros, el contacto con su teléfono, las observaciones y los nombres de los
-  pasajeros.
+  y, de cada reserva, el nombre de referencia, el tipo de traslado con sus datos propios,
+  la modalidad, la cantidad de pasajeros, el contacto con su teléfono, las observaciones
+  y los nombres de los pasajeros.
 - **Formatos.** PDF y Excel, con el mismo contenido.
-- **Datos de pasajeros.** Solo los nombres. Sin documentos ni teléfonos de pasajeros,
-  también en las reservas que cruzan a Chile (R13).
+- **Datos de pasajeros.** Los nombres, con el lugar y el vuelo propios de quien los tiene
+  (CU-03.03, 3D). Sin documentos ni teléfonos de pasajeros, también en las reservas que
+  cruzan a Chile (R13).
 - **Montos.** El monto de cada reserva que cobra el chofer, con su moneda (R10, R13). En
   una reserva repartida, solo lo que cobra en ese servicio. Las reservas que cobra la
   oficina o el proveedor, las sin cargo y las que tienen monto cero en ese servicio no
@@ -147,9 +152,7 @@ para que la manager se lo comparta.
 - **Servicio en revisión.** Figura con la marca de servicio en revisión por la oficina,
   como en la hoja de ruta (CU-09.01).
 - **Servicio cancelado.** Si la versión lleva su cancelación, figura cancelado.
-- **Cambio de vehículo en curso.** Desde la versión del cambio, el servicio figura en la
-  agenda del chofer que sigue con él. Si cambió el chofer, sale de la agenda del anterior
-  (CU-04.06, 2B).
+- **Cambios desde la primera versión.** Como en la hoja de ruta (CU-09.01).
 - **Cambio de chofer en curso.** Desde que el chofer nuevo toma turno con el servicio
   iniciado (CU-01.14), el servicio figura en su agenda y sale de la del anterior, como en
   la tablet (CU-05.01, 3D y 3E).
@@ -188,9 +191,10 @@ valor de las reservas, para que la manager se los pase.
   no. Si un servicio tiene cambios pendientes de publicar, el sistema muestra una
   advertencia y exporta. Ninguna advertencia impide exportar.
 - **Formatos.** PDF y Excel, con el mismo contenido.
-- **Cada servicio.** El horario estimado y las paradas en orden. De cada reserva, el tipo
-  de traslado con sus datos propios, la modalidad, la cantidad de pasajeros, el contacto
-  con su teléfono, las observaciones y los nombres de los pasajeros.
+- **Cada servicio.** El horario estimado y las paradas en orden. De cada reserva, el
+  nombre de referencia, el tipo de traslado con sus datos propios, la modalidad, la
+  cantidad de pasajeros, el contacto con su teléfono, las observaciones y los nombres de
+  los pasajeros, con el lugar y el vuelo propios de quien los tiene (CU-03.03, 3D).
 - **Lo que cobra el proveedor.** En cada reserva que cobra el proveedor, lo que cobra en
   ese servicio, con su moneda (CU-04.07, 3B; R10).
 - **Sin el valor de las reservas.** No lleva el monto de las reservas ni sus cobros
@@ -273,9 +277,11 @@ tercerizados y los cobros registrados y pendientes de un período.
   hora en que pasó (RNF3).
 - **Reservas y pasajeros (RF9.6).** La cantidad de reservas y de pasajeros del período,
   por tipo de traslado y por cliente. Los pasajeros de cada reserva son su cantidad.
-- **Ida y vuelta.** Una reserva de ida y vuelta cuenta una vez, en la fecha de la ida.
+- **Ida y vuelta.** Una reserva de ida y vuelta cuenta una vez, en la fecha de la
+  primera parte no cancelada.
 - **Reservas canceladas.** Figuran aparte y no suman en las reservas ni en los
-  pasajeros.
+  pasajeros. Una reserva de ida y vuelta figura entre las canceladas solo si se cancelan
+  las dos partes.
 - **No se presentaron.** Los pasajeros de las reservas con un hecho de no se presentó, no
   anulado, figuran aparte (CU-05.06).
 - **Ocupación por tiempo (RF9.7).** De cada vehículo, sus horas de uso sobre las horas de
@@ -283,13 +289,10 @@ tercerizados y los cobros registrados y pendientes de un período.
   el vehículo estuvo activo y no marcado como no disponible (CU-02.06). Las horas de uso
   son las de sus tramos de servicio (RF6.5, CU-06.03).
 - **Ocupación por asientos (RF9.7).** De cada vehículo, el promedio de sus servicios
-  iniciados del período. En cada servicio, la cantidad máxima de pasajeros a bordo
-  registrados, sobre la capacidad del vehículo. Con un cambio de vehículo en curso, cada
-  vehículo cuenta el servicio con el máximo de pasajeros a bordo registrados en su tramo,
-  sobre su propia capacidad.
-- **Horas de uso por tramo.** Las horas de uso suman solo al vehículo de cada tramo. Con
-  un cambio de vehículo en curso, cada vehículo cuenta su tramo. Con un cambio de chofer
-  en curso, el vehículo cuenta los tramos de los dos choferes (CU-08.02).
+  del período que se iniciaron (iniciados o finalizados). En cada servicio, la cantidad
+  máxima de pasajeros a bordo registrados, sobre la capacidad del vehículo.
+- **Horas de uso por tramo.** Con un cambio de chofer en curso, el vehículo cuenta los
+  tramos de los dos choferes (CU-08.02).
 - **Servicios sin horas de uso.** Los tercerizados, los cancelados, los que no se
   iniciaron y los que no tienen posiciones del turno del chofer de cada tramo no suman
   tiempo (CU-08.02). Estos últimos figuran sin recorrido.
@@ -314,9 +317,8 @@ tercerizados y los cobros registrados y pendientes de un período.
   figuran como pendientes.
 - **Cobros señalados.** No suman en ningún total. Figuran aparte, con su advertencia,
   hasta que la manager los corrige (CU-07.06, 2C).
-- **Cobros destacados.** Los cobros de una reserva sin cargo figuran destacados. Los
-  registrados con la reserva sin cargo, sin cuánto cubre (CU-07.01). Suman como cualquier
-  cobro.
+- **Cobros de una reserva sin cargo.** Figuran en los cobros registrados y suman como
+  cualquier cobro. No cuentan en el estado de cobro de la reserva (CU-07.01).
 - **Totales.** Por moneda. Los montos de monedas distintas no se suman. La
   consolidación en pesos argentinos queda para la expansión de finanzas (R10).
 - **Registros desactivados.** Los clientes, los vehículos y los proveedores desactivados
@@ -343,15 +345,15 @@ tercerizados y los cobros registrados y pendientes de un período.
 **Reglas.**
 
 - **Qué exporta.** El listado o la estadística que el usuario tiene en pantalla, con la
-  búsqueda, los filtros y el período que eligió. Entre ellos, las reservas (CU-03.08), el
-  estado de cobro (CU-07.01), los cobros de un período (CU-07.07), el trabajo de los
-  choferes (CU-08.01), el uso de los vehículos (CU-08.02), las estadísticas (CU-09.06) y
-  el registro de cambios (CU-10.03).
+  búsqueda, los filtros y el período que eligió. Entre ellos, los catálogos (CU-02.07),
+  las reservas (CU-03.08), el estado de cobro (CU-07.01), los cobros de un período
+  (CU-07.07), el trabajo de los choferes (CU-08.01), el uso de los vehículos (CU-08.02),
+  las estadísticas (CU-09.06) y el registro de cambios (CU-10.03).
 - **Formatos.** PDF y Excel, con el mismo contenido.
 - **Encabezado.** El nombre del listado, la búsqueda, los filtros y el período, y la
   fecha y la hora en que se generó, en la hora de la operación (R5).
 - **Mismos datos.** El archivo lleva los mismos datos que el usuario ve, con sus marcas:
-  anulado, señalado, destacado, en conflicto y recorrido incompleto.
+  anulado, señalado, en conflicto, con cobros pendientes y recorrido incompleto.
 - **Montos.** Cada monto con su moneda. Los totales, por moneda. Los montos de monedas
   distintas no se suman (R10).
 - **Listado vacío.** El sistema lo informa y no genera el archivo.

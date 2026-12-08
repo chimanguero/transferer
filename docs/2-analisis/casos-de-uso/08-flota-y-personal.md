@@ -53,12 +53,12 @@ usados por cada chofer en un período.
 - **Turnos superpuestos.** Si el chofer tiene turnos abiertos a la vez en dos tablets, el
   tiempo superpuesto cuenta una sola vez.
 - **Kilómetros.** La suma de los tramos de servicio que recorrió el chofer (RF6.5). Los
-  tramos, el vehículo al que suman, el turno sin servicios y los cambios de chofer y de
-  vehículo en curso siguen CU-06.03.
+  tramos, el vehículo al que suman, el turno sin servicios y el cambio de chofer en curso
+  siguen CU-06.03.
 - **Servicios.** Los servicios del período en que el chofer es el asignado o el chofer de
   un tramo, con su estado (RF4.15), incluidos los que todavía no se iniciaron. Los
-  cancelados y los tercerizados no figuran. Un servicio con un cambio de chofer o de
-  vehículo en curso figura en cada chofer de sus tramos, cada uno con su tramo.
+  cancelados y los tercerizados no figuran. Un servicio con un cambio de chofer en curso
+  figura en cada chofer de sus tramos, cada uno con su tramo.
 - **Servicio sin recorrido.** Un servicio del chofer sin posiciones de su turno figura sin
   kilómetros. Pasa cuando el chofer no tuvo turno abierto y la manager registró los
   hechos en su lugar (CU-04.13).
@@ -103,15 +103,13 @@ usados por cada chofer en un período.
 - **Horas de uso.** La suma de las horas de uso de los tramos de servicio que recorrió el
   vehículo, desde el inicio hasta el fin de cada tramo (CU-06.03, RF6.5, RNF3).
 - **Tramos.** Los tramos de cada servicio, los servicios seguidos, el turno sin servicios,
-  el vehículo al que suman y los cambios de chofer y de vehículo en curso siguen
-  CU-06.03, en kilómetros y en horas de uso.
+  el vehículo al que suman y el cambio de chofer en curso siguen CU-06.03, en kilómetros
+  y en horas de uso.
 - **Tablet apagada en un servicio.** Las horas de uso incluyen el tiempo apagado. Los
   kilómetros del período sin posiciones son la distancia en línea recta (CU-06.03). El
   servicio figura con el recorrido incompleto.
 - **Servicio sin recorrido.** Los servicios tercerizados y los que no tienen posiciones
-  del turno del chofer de cada tramo no suman kilómetros ni horas de uso. En el cambio de
-  vehículo en curso, las posiciones de cada tramo salen de la tablet del vehículo del
-  tramo (CU-06.03).
+  del turno del chofer de cada tramo no suman kilómetros ni horas de uso (CU-06.03).
 - **Datos sin señal.** Las posiciones registradas sin señal cuentan cuando la tablet
   sincroniza (CU-05.13).
 - **Más de 12 meses.** Los kilómetros y las horas de uso son los calculados antes de

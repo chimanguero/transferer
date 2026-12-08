@@ -39,7 +39,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 - **1.4 ADRs técnicos.** Stack; una sola webapp y su empaquetado con Capacitor para las
   tablets; sincronización sin conexión; PostGIS; acceso en dos niveles; Web Push;
   cotizaciones del BCRA; mapas sin conexión (MapLibre y teselas propias); retención y
-  reducción de recorridos.
+  reducción de recorridos; canal de los avisos al administrador; actualizaciones
+  automáticas.
 - **1.5 Validación.** Casos de uso revisados con el comitente y la manager.
 - **1.6 Planificación.** Estimación en puntos (1 punto = 3 h), entregas con margen y orden
   de recorte, cronograma tentativo.
@@ -106,8 +107,8 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
 
 - **6.1 Monitoreo.** Uptime Kuma, disco y verificación de las copias.
 - **6.2 Mantenimiento.** Actualizaciones, soporte e incidencias.
-- **6.3 Portfolio.** Demo pública con datos inventados, separada del servidor del cliente;
-  README con capturas.
+- **6.3 Portfolio.** Demo pública con datos inventados, separada del servidor de la
+  primera instalación; README con capturas.
 - **6.4 Especificación genérica.** Reescribir la especificación sin los datos de la
   primera instalación.
 

@@ -93,20 +93,20 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.5 | Armar un servicio con una o varias reservas, con su hora estimada de inicio y de fin. | Manager | Alta | |
 | RF4.6 | Repartir una reserva entre varios servicios, con la cantidad de pasajeros de cada uno, opcionalmente cuáles y, si cobra el chofer, cuánto cobra en cada servicio. | Manager | Alta |  |
 | RF4.7 | Ordenar las paradas de un servicio. | Manager | Alta | |
-| RF4.8 | Asignar un vehículo y un chofer a un servicio, y cambiarlos. | Manager | Alta | R6 |
+| RF4.8 | Asignar un vehículo y un chofer a un servicio, proponiendo el vehículo habitual del chofer, y cambiarlos. | Manager | Alta | R6 |
 | RF4.9 | Tercerizar un servicio a un proveedor. | Manager | Alta | |
-| RF4.10 | Impedir que un servicio supere la capacidad del vehículo en algún tramo, se superponga con otro del mismo vehículo o chofer, use un vehículo no disponible o junte una reserva grupal con otras. | Sistema | Alta |  |
+| RF4.10 | Impedir que un servicio supere la capacidad del vehículo entre algún par de paradas, se superponga con otro del mismo vehículo o chofer, use un vehículo no disponible o junte una reserva grupal con otras. | Sistema | Alta |  |
 | RF4.11 | Publicar el día. | Manager | Alta | |
 | RF4.12 | Ver los cambios de reservas y servicios hechos después de publicar, y publicarlos o revertirlos. | Manager | Alta | |
 | RF4.13 | Ver qué versión de la hoja de ruta recibió cada tablet y si el chofer confirmó que la vio. | Manager, Dirección | Alta | R1, R18 |
 | RF4.14 | Cancelar un servicio. | Manager | Alta | |
-| RF4.15 | Ver el estado de cada servicio. | Manager, Dirección | Alta | |
+| RF4.15 | Ver el estado de cada servicio y si tiene cobros pendientes. | Manager, Dirección | Alta | |
 | RF4.16 | Ver los hechos registrados en cada servicio, con quién los registró y cuándo. | Manager, Dirección | Alta | R9 |
 | RF4.17 | Registrar un hecho de un servicio en lugar del chofer. | Manager | Alta | R8 |
 | RF4.18 | Modificar el horario, las reservas y las paradas de un servicio. | Manager | Alta | |
-| RF4.19 | Marcar en conflicto los servicios que dejan de cumplir RF4.10, que dejan de cubrir una reserva, que quedan sin reservas, cuyas paradas hay que volver a ordenar o cuyo reparto del monto, o lo que cobra el proveedor, deja de corresponder con la reserva, por un cambio en una reserva, en el horario de un servicio o en la disponibilidad de un vehículo. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta |  |
-| RF4.20 | Cambiar el vehículo y el chofer de un servicio ya iniciado que sigue en otro vehículo. Los hechos registrados se conservan. La asignación guarda desde qué hora rige cada vehículo y cada chofer. RF4.10 se valida para lo que falta del servicio. El cambio se publica en el momento. | Manager | Media | R6, R9 |
-| RF4.21 | Dar un aviso a la manager si un servicio con la cancelación pendiente de publicar se inicia y la cancelación no se puede revertir. | Sistema | Media | |
+| RF4.19 | Marcar en conflicto los servicios que dejan de cumplir RF4.10, que dejan de cubrir una reserva, que quedan sin reservas, cuyas paradas hay que volver a ordenar o cuyo reparto del monto, o lo que cobra el proveedor, deja de corresponder con la reserva, por un cambio en una reserva, en el horario de un servicio o en la disponibilidad de un vehículo, y los que se inician con la cancelación pendiente. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta |  |
+| RF4.20 | *Descartado.* Lo cubren CU-01.14 y CU-04.13. | | | |
+| RF4.21 | *Descartado.* Lo cubre RF4.19. | | | |
 
 ## Módulo 5. Ejecución del servicio
 
@@ -134,7 +134,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF5.20 | Ver la hoja de ruta y registrar hechos sin conexión. | Sistema | Alta | R1, R3 |
 | RF5.21 | Mostrar cuántos hechos faltan enviar y cuándo fue la última sincronización. | Sistema | Alta | R1 |
 | RF5.22 | Guardar en la tablet los servicios del día en curso y, una vez publicado, del siguiente, y mostrar al chofer solo lo que puede ver. | Sistema | Alta | R13 |
-| RF5.23 | Borrar de la tablet los datos de pasajeros y contactos de los días terminados, una vez enviados sus hechos, y todos al revocarse su credencial. | Sistema | Alta | R13 |
+| RF5.23 | Borrar de la tablet los nombres de referencia y los datos de pasajeros y contactos de los días terminados, una vez enviados sus hechos, y todos al revocarse su credencial. | Sistema | Alta | R13 |
 | RF5.24 | Abrir la aplicación sola al encender la tablet. | Sistema | Alta | R3 |
 | RF5.25 | Conservar en la tablet los hechos y posiciones enviados hasta que el servidor confirma una copia nocturna posterior. | Sistema | Alta | R1, R20 |
 | RF5.26 | Mostrar al chofer que un servicio publicado está en revisión por la oficina desde que entra en conflicto hasta que se publica el arreglo o se revierte el cambio, sin el detalle, con la última versión publicada. | Sistema | Alta | R6, R18 |

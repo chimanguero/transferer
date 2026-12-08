@@ -29,11 +29,11 @@ cuándo (RF10.3).
 1. La manager pide crear una reserva.
 2. El sistema muestra el formulario. Las fechas y horas están en la hora de la operación
    (R5).
-3. La manager elige el cliente, el tipo de traslado, la modalidad y el sentido.
+3. La manager elige el cliente, el tipo de traslado, la modalidad y el sentido, y carga
+   el nombre de referencia.
 4. El sistema pide los datos propios del tipo de traslado. El número y la hora del vuelo
    en transfer-in y transfer-out. El nombre y la hora del barco en embarque y
-   desembarque. El vuelo es de la reserva. Pasajeros con vuelos distintos van en
-   reservas distintas, que pueden compartir el servicio.
+   desembarque. Un pasajero con otro vuelo lo lleva en la lista de pasajeros (CU-03.03).
 5. La manager carga esos datos, el origen, el destino, la fecha, la hora y la cantidad de
    pasajeros. La hora de la reserva es la que asigna la manager. La del vuelo o el barco
    es un dato aparte.
@@ -56,13 +56,15 @@ cuándo (RF10.3).
 - **5A. El sentido es ida y vuelta.**
   1. La manager carga la fecha y la hora de la ida y las de la vuelta (RF3.4). La vuelta
      es posterior a la ida.
-  2. Sigue siendo una sola reserva.
+  2. Si el tipo de traslado lleva vuelo, la manager carga el número y la hora del vuelo
+     de cada parte.
+  3. Sigue siendo una sola reserva.
 - **5B. El origen o el destino no está en el catálogo de lugares.**
   1. La manager lo da de alta sin salir de la reserva (CU-02.02).
   2. Sigue en el paso 5.
 - **5C. El embarque sale del aeropuerto o el desembarque va al aeropuerto.**
   1. El sistema pide también el número y la hora del vuelo.
-  2. La manager los carga.
+  2. La manager los carga. En una ida y vuelta, los de cada parte (5A).
 - **6A. Cobra la oficina.**
   1. El monto es optativo.
   2. Sin monto, la reserva figura en cobros como "sin monto" y lleva una advertencia de
@@ -78,8 +80,9 @@ cuándo (RF10.3).
   1. La manager lo da de alta sin salir de la reserva (CU-02.04).
   2. Sigue en el paso 7.
 - **9A. Falta un dato obligatorio o un dato no es válido.**
-  1. Todos los datos son obligatorios, salvo el contacto, las observaciones, la lista de
-     pasajeros y el monto cuando cobra la oficina o es sin cargo.
+  1. Todos los datos son obligatorios, incluido el nombre de referencia, salvo el
+     contacto, las observaciones, la lista de pasajeros y el monto cuando cobra la oficina
+     o es sin cargo.
   2. Incluye que cobre el chofer o el proveedor sin monto y que la vuelta no sea
      posterior a la ida.
   3. El sistema indica el dato y no guarda.
@@ -96,13 +99,14 @@ cuándo (RF10.3).
 
 **Datos en la tablet.** La reserva baja a la tablet solo cuando la cubre un servicio
 publicado. El monto lo ve solo el chofer de ese servicio, y solo si cobra el chofer. En
-una reserva repartida, cada chofer ve solo lo que cobra en su servicio (R13).
+una reserva repartida, cada chofer ve solo lo que cobra en su servicio. El nombre de
+referencia lo ve solo el chofer del servicio, como los datos de pasajeros (R13).
 
 **Relaciones.**
 
 - CU-02.01, CU-02.02 y CU-02.04 extienden este caso (3A, 5B y 7A).
 - CU-03.03 extiende este caso (9B).
-- CU-03.07 incluye este caso.
+- CU-03.07 incluye este caso (4).
 - Este caso extiende CU-03.04 (5B) y CU-04.10 (3G).
 
 ## CU-03.02. Modificar una reserva
@@ -147,8 +151,10 @@ que toca el cambio van juntos. Hasta entonces, el chofer sigue viendo la versió
 - **3B. La reserva fue generada por una reserva recurrente.**
   1. El cambio vale solo para esta reserva, que conserva el vínculo con el molde.
   2. Para cambiar las reservas desde una fecha en adelante, la manager usa CU-03.06.
-- **3C. El cambio de tipo de traslado, origen o destino cambia los datos propios.**
-  1. El sistema pide los que pasan a corresponder (CU-03.01, paso 4 y 5C).
+- **3C. El cambio de tipo de traslado, origen, destino o sentido cambia los datos
+  propios.**
+  1. El sistema pide los que pasan a corresponder (CU-03.01, paso 4, 5A y 5C). En una ida
+     y vuelta, el vuelo va en cada parte.
   2. Los que dejan de corresponder salen de la reserva.
 - **5A. Falta un dato obligatorio o un dato no es válido.**
   1. El sistema indica el dato y no guarda.
@@ -171,20 +177,19 @@ que toca el cambio van juntos. Hasta entonces, el chofer sigue viendo la versió
 - **5D. Cambia el monto o la moneda y la reserva tiene cobros.**
   1. Los cobros no cambian (R9). El estado de cobro de la reserva se recalcula con el
      monto nuevo (CU-07.01).
-  2. Si cambia la moneda, cada cobro con cuánto cubre en la moneda anterior queda
-     señalado como advertencia y no suma hasta que la manager lo corrige (CU-07.06).
+  2. Si cambia la moneda, cada cobro sin cuánto cubre en la moneda nueva queda señalado
+     como advertencia y no suma hasta que la manager lo corrige (CU-07.06).
 - **5E. Después del cambio, la reserva cobra la oficina y no tiene monto.**
   1. El sistema guarda el cambio y muestra la advertencia de monto faltante (RF3.18).
   2. La reserva figura en cobros como "sin monto".
 - **5F. La reserva deja de ser sin cargo y tiene cobros.**
   1. Los cobros no cambian (R9).
-  2. Cada cobro registrado con la reserva sin cargo sigue sin cuánto cubre. Queda
-     señalado como advertencia y no suma hasta que la manager lo corrige (CU-07.06).
-  3. Cada cobro registrado antes de que la reserva pasara a ser sin cargo conserva su
-     cuánto cubre y vuelve a contar en el estado de cobro.
+  2. Los cobros con cuánto cubre en la moneda de la reserva cuentan en su estado de cobro
+     (CU-07.01). Los señalados no suman hasta que la manager los corrige (CU-07.06).
 - **5G. La reserva pasa a ser sin cargo y tiene cobros.**
   1. Los cobros no cambian (R9).
-  2. Cada uno queda destacado para que la manager lo revise (CU-07.01, CU-07.06).
+  2. La reserva los muestra y no los cuenta en su estado de cobro, que pasa a "sin
+     cargo" (CU-07.01).
 - **6A. Un servicio deja de cubrir la reserva o de cumplir RF4.10.**
   1. Pasa cuando un cambio de fecha, hora o cantidad de pasajeros deja a la reserva fuera
      de lo que cubre el servicio. También cuando el servicio supera la capacidad del
@@ -228,7 +233,8 @@ que toca el cambio van juntos. Hasta entonces, el chofer sigue viendo la versió
   3. Si cambia el destino y el servicio tiene otra parada de bajada en el destino nuevo,
      la reserva pasa a esa parada. Si no la tiene, pasa a una parada de bajada propia, en
      su destino nuevo.
-  4. La parada que queda sin reservas sale del itinerario.
+  4. La parada que queda sin reservas sale del itinerario. Los pasajeros con lugar propio
+     siguen en la parada de su lugar (CU-03.03, 3D).
   5. Si la reserva pasó a una parada propia nueva, el sistema guarda el cambio y marca el
      servicio en conflicto (RF4.19) hasta que la manager guarda el orden de las paradas
      (CU-04.04, 3D). El servicio conserva su vehículo, su chofer y sus reservas, y se
@@ -255,14 +261,14 @@ chofer. En una reserva repartida, cada chofer ve solo lo que cobra en su servici
 
 - CU-02.01, CU-02.02 y CU-02.04 extienden este caso (3A).
 - CU-03.03 extiende este caso (5B).
-- CU-07.06 extiende este caso (5D, 5F y 5G).
+- CU-07.06 extiende este caso (5D y 5F).
 - CU-04.04 y CU-04.08 extienden este caso (6C).
 - CU-04.04 extiende este caso (6E).
 - CU-04.04, CU-04.06 y CU-04.07 extienden este caso (6A).
 - CU-04.05 extiende este caso (6A, 6B y 6D).
 - CU-04.07 extiende este caso (6D).
 - CU-04.10 extiende este caso (7A).
-- CU-03.06 incluye este caso.
+- CU-03.06 incluye este caso (7).
 - Este caso extiende CU-04.09 (3A).
 - Este caso extiende CU-03.08 (6C).
 - Este caso extiende CU-07.02 (3D).
@@ -275,7 +281,7 @@ chofer. En una reserva repartida, cada chofer ve solo lo que cobra en su servici
 | Nombre | Cargar la lista de pasajeros |
 | Actor | Manager |
 | Nivel | Completo |
-| Requisitos | RF3.7, RF3.17, RF3.8 |
+| Requisitos | RF3.7, RF3.17, RF3.8, RF4.19 |
 | Restricciones | R4, R6, R13, R18 |
 
 **Precondición.** La manager ingresó a la aplicación web. La reserva existe y no está
@@ -289,8 +295,8 @@ de cambios guarda quién la cambió y cuándo (RF10.3).
 1. La manager abre la reserva (CU-03.08) y pide cargar la lista de pasajeros.
 2. El sistema muestra la lista actual, la cantidad de pasajeros de la reserva y cuántos
    hay cargados.
-3. La manager agrega pasajeros con nombre, apellido, nacionalidad, documento y teléfono.
-   Todos los datos son opcionales.
+3. La manager agrega pasajeros con nombre, apellido, nacionalidad, documento, teléfono y
+   una observación de texto libre. Todos los datos son opcionales.
 4. La manager guarda.
 5. El sistema registra la lista y la muestra.
 
@@ -308,6 +314,15 @@ de cambios guarda quién la cambió y cuándo (RF10.3).
 - **3C. El sistema no puede leer la planilla.**
   1. El sistema lo indica y la lista no cambia.
   2. Vuelve al paso 3.
+- **3D. Un pasajero sube o baja en otro lugar, o viaja en otro vuelo, que la reserva.**
+  1. La manager le carga su propio lugar de subida o de bajada, del catálogo de lugares
+     (CU-02.02), o su propio vuelo, con el número y la hora. En una ida y vuelta, el
+     vuelo de cada parte.
+  2. El pasajero sube o baja en la parada de su lugar. Si un servicio cubre la reserva,
+     el sistema arma sus paradas como en CU-04.03, paso 4, y sigue como en CU-03.02, 6E.
+  3. El vuelo propio no cambia la hora de la reserva ni las paradas.
+  4. Si un servicio que cubre la reserva ya se inició, el lugar propio no se cambia
+     (CU-03.02, 5C).
 - **5A. La reserva cruza a Chile y la lista queda incompleta.**
   1. La lista está completa cuando tiene tantos pasajeros como la cantidad de la reserva,
      cada uno con nombre, apellido, nacionalidad y documento.
@@ -325,16 +340,18 @@ de cambios guarda quién la cambió y cuándo (RF10.3).
      van juntos.
 
 **Datos en la tablet.** Los pasajeros bajan a la tablet con la hoja de ruta publicada. El
-chofer del servicio ve, en su detalle, el nombre y el teléfono de cada pasajero. Ve el
-documento solo si la reserva cruza a Chile, por su origen o su destino. El resumen de los
-servicios ajenos no muestra datos de pasajeros. La tablet los borra de los días
-terminados, una vez enviados los hechos (RF5.23, R13). La agenda del chofer lleva solo los
-nombres, sin documentos ni teléfonos (R13).
+chofer del servicio ve, en su detalle, el nombre, el teléfono y la observación de cada
+pasajero, y su lugar y su vuelo propios, si los tiene. Ve el documento solo si la reserva
+cruza a Chile, por su origen o su destino. El resumen de los servicios ajenos no muestra
+datos de pasajeros. La tablet los borra de los días terminados, una vez enviados los
+hechos (RF5.23, R13). La agenda del chofer lleva los nombres, con el lugar y el vuelo
+propios, sin documentos ni teléfonos (R13).
 
 **Relaciones.**
 
 - Este caso extiende CU-03.01 (9B), CU-03.02 (5B), CU-03.05 (8A), CU-03.06 (7D) y
   CU-04.09 (3A).
+- CU-02.02 extiende este caso (3D).
 - CU-04.10 extiende este caso (5D).
 - Este caso extiende CU-03.08 (6C).
 
@@ -408,7 +425,7 @@ contar entre las reservas por cubrir. El registro de cambios guarda la cancelaci
 - CU-04.04 y CU-04.08 extienden este caso (4C y 5A).
 - CU-04.10 extiende este caso (5B).
 - CU-03.01 y CU-03.07 extienden este caso (5B).
-- CU-03.06 incluye este caso.
+- CU-03.06 incluye este caso (5A y 5B).
 - Este caso extiende CU-04.08 (4A).
 - Este caso extiende CU-03.08 (6C).
 
@@ -427,9 +444,9 @@ contar entre las reservas por cubrir. El registro de cambios guarda la cancelaci
 
 **Postcondición.** El molde queda registrado, con una reserva generada por cada día del
 rango que cae en los días de la semana elegidos. Cada reserva conserva el vínculo con el
-molde y se edita sola. Ninguna tiene vehículo ni chofer, y aparecen entre las reservas no
-cubiertas de su día (RF4.2). El registro de cambios guarda quién creó el molde y cuándo
-(RF10.3).
+molde y se edita por separado. Ninguna tiene vehículo ni chofer, y aparecen entre las
+reservas no cubiertas de su día (RF4.2). El registro de cambios guarda quién creó el
+molde y cuándo (RF10.3).
 
 **Escenario principal.**
 
@@ -490,10 +507,10 @@ servicio publicado, y el monto lo ve solo el chofer que la cobra (R13).
 
 **Postcondición.** El molde queda con los datos nuevos desde la fecha elegida. Las
 reservas generadas desde esa fecha quedan modificadas o canceladas, incluidas las que se
-habían modificado solas, salvo las que tienen un servicio ya iniciado. Las anteriores no
-cambian. Las reservas canceladas salen de sus servicios. Los servicios que dejaron de
-cubrirlas o de cumplir RF4.10, o que quedaron sin reservas, quedan en conflicto. El
-registro de cambios guarda quién cambió qué y cuándo (RF10.3).
+habían modificado por separado, salvo las que tienen un servicio que ya se inició. Las
+anteriores no cambian. Las reservas canceladas salen de sus servicios. Los servicios que
+dejaron de cubrirlas o de cumplir RF4.10, o que quedaron sin reservas, quedan en
+conflicto. El registro de cambios guarda quién cambió qué y cuándo (RF10.3).
 
 **Escenario principal.**
 
@@ -518,17 +535,20 @@ registro de cambios guarda quién cambió qué y cuándo (RF10.3).
   2. El sistema cancela cada reserva generada desde esa fecha con las reglas de CU-03.04.
      Cada reserva cancelada sale de sus servicios. Las paradas que quedan sin reservas
      salen del itinerario.
-  3. Una reserva con un servicio ya iniciado sigue como en 7E.
+  3. Una reserva con un servicio que ya se inició sigue como en 7E.
   4. El molde no genera más reservas.
 - **5B. Cambia el rango de fechas o los días de la semana.**
   1. El sistema genera las reservas de los días que entran.
   2. La manager carga el motivo, y el sistema cancela las reservas de los días que salen
      con las reglas de CU-03.04. Cada reserva cancelada sale de sus servicios. Las paradas
      que quedan sin reservas salen del itinerario.
+- **5C. El dato nuevo no está en su catálogo.**
+  1. La manager lo da de alta sin salir del molde (CU-02.01, CU-02.02 o CU-02.04).
+  2. Sigue en el paso 5.
 - **7A. Falta un dato obligatorio o un dato no es válido.**
   1. El sistema indica el dato y no guarda.
   2. Vuelve al paso 5.
-- **7B. Una reserva desde la fecha se había modificado sola (CU-03.02).**
+- **7B. Una reserva desde la fecha se había modificado por separado (CU-03.02).**
   1. El cambio del molde pisa solo los datos que cambian en el molde.
   2. Lo demás que se cambió a mano en esa reserva se conserva.
 - **7C. Un servicio deja de cubrir una reserva o de cumplir RF4.10.**
@@ -565,6 +585,7 @@ registro de cambios guarda quién cambió qué y cuándo (RF10.3).
 **Relaciones.**
 
 - Este caso incluye CU-03.02 (7) y CU-03.04 (5A y 5B).
+- CU-02.01, CU-02.02 y CU-02.04 extienden este caso (5C).
 - CU-03.03 extiende este caso (7D).
 - CU-04.04, CU-04.05, CU-04.06, CU-04.07 y CU-04.08 extienden este caso (7C).
 - CU-04.10 extiende este caso (8A).
@@ -610,7 +631,7 @@ original y no lleva cobros. La original no cambia.
 
 **Relaciones.**
 
-- Este caso incluye CU-03.01.
+- Este caso incluye CU-03.01 (4).
 - Este caso extiende CU-03.04 (5B) y CU-04.10 (3G).
 - Este caso extiende CU-03.08 (6C).
 
@@ -632,11 +653,11 @@ original y no lleva cobros. La original no cambia.
 **Escenario principal.**
 
 1. El usuario pide la lista de reservas.
-2. El sistema muestra las reservas con su fecha y hora, cliente, tipo de traslado,
-   cantidad de pasajeros y estado de la reserva (RF3.15).
-3. El usuario busca por texto o filtra por fecha, cliente, tipo de traslado, estado,
-   vehículo, chofer, origen y destino. El vehículo y el chofer son los de los servicios
-   que cubren la reserva.
+2. El sistema muestra las reservas con su fecha y hora, nombre de referencia, cliente,
+   tipo de traslado, cantidad de pasajeros y estado de la reserva (RF3.15).
+3. El usuario busca por texto, incluido el nombre de referencia, o filtra por fecha,
+   cliente, tipo de traslado, estado, vehículo, chofer, origen y destino. El vehículo y el
+   chofer son los de los servicios que cubren la reserva.
 4. El sistema muestra las reservas que coinciden.
 5. El usuario abre una.
 6. El sistema muestra el detalle: sus datos, quién cobra, la moneda y el monto, la
@@ -668,5 +689,5 @@ pasajeros y contactos. R13 rige en la tablet.
 **Relaciones.**
 
 - CU-03.02, CU-03.03, CU-03.04, CU-03.06 y CU-03.07 extienden este caso (6C).
-- CU-04.01 incluye este caso.
+- CU-04.01 incluye este caso (7).
 - CU-09.07 extiende este caso (4B).

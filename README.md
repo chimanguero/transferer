@@ -9,8 +9,8 @@ que opera hacia Tolhuin, Río Grande y Punta Arenas (Chile), donde gran parte de
 no tiene señal de celular.
 
 > **Estado:** en análisis. La especificación y los requisitos están escritos. Los casos de
-> uso están en curso. El diseño y el código vienen después. El avance se registra en
-> [`docs/`](docs/).
+> uso de los 10 módulos y los diagramas de estados están en borrador. El resto del diseño
+> y el código vienen después. El avance se registra en [`docs/`](docs/).
 
 ## Qué resuelve
 
@@ -38,8 +38,8 @@ Compose, Caddy y una red privada WireGuard. Todo software libre.
 | Carpeta | Contenido |
 |---|---|
 | [`docs/1-especificacion/`](docs/1-especificacion/) | Problema, alcance, usuarios, glosario y restricciones |
-| [`docs/2-analisis/`](docs/2-analisis/) | Requisitos y casos de uso *(en preparación)* |
-| [`docs/3-diseno/`](docs/3-diseno/) | Modelo de datos, estados y arquitectura *(en preparación)* |
+| [`docs/2-analisis/`](docs/2-analisis/) | Requisitos y casos de uso |
+| [`docs/3-diseno/`](docs/3-diseno/) | Modelo de datos, estados y arquitectura |
 | [`docs/4-planificacion/`](docs/4-planificacion/) | Plan de trabajo y entregas |
 | [`docs/adr/`](docs/adr/) | Decisiones de arquitectura |
 | [`docs/metodologia.md`](docs/metodologia.md) | Cómo se trabaja: entregas, verificación y definición de terminado |

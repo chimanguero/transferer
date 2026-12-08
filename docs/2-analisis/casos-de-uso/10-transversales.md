@@ -33,10 +33,8 @@ administrador de la falla de una tarea automática.
   fuera de una parada (CU-06.04, RF6.6, RF6.7). Un chofer tomó turno en un vehículo
   distinto del de sus servicios del día o en uno con servicios de otro chofer (CU-01.14,
   RF1.20). Al terminar la jornada queda un servicio publicado o iniciado (CU-01.17,
-  RF1.21). Se inició un servicio con la cancelación pendiente y no se pudo revertir
-  (CU-04.10, 4E, RF4.21). No se pudo obtener la cotización del día (CU-07.04, 3A, RF7.5).
-  La vigilancia de los servicios del día se detuvo o volvió a correr (CU-06.04, 1D,
-  RF6.9).
+  RF1.21). No se pudo obtener la cotización del día (CU-07.04, 3A, RF7.5). La vigilancia
+  de los servicios del día se detuvo o volvió a correr (CU-06.04, 1D, RF6.9).
 - **Avisos al administrador.** La falla de una tarea automática (RF10.7): la copia
   nocturna, las actualizaciones y la renovación de certificados (CU-10.05), la carga de
   las cotizaciones (CU-07.04), la vigilancia de los servicios del día (CU-06.04) y la
@@ -45,6 +43,8 @@ administrador de la falla de una tarea automática.
   dan un aviso a la manager y otro al administrador (CU-06.04, 1D; CU-07.04, 3A).
 - **Cuándo.** Cada caso fija cuándo da su aviso y si lo repite. Este caso lo guarda y lo
   entrega.
+- **Desde dónde.** Lo incluyen CU-01.14 (9A y 9B), CU-06.04 (3, 5 y 1D) y CU-07.04 (3A).
+  Lo usan CU-01.17 (Un aviso), CU-06.05 (Falla) y CU-10.05 (Falla).
 - **Cada aviso.** Se guarda con su tipo, la hora en que se generó, en la hora de la
   operación (R5), y los datos que fija el caso que lo da: el vehículo, el chofer, el
   servicio, la parada, la posición o la tarea.
@@ -99,7 +99,8 @@ administrador de la falla de una tarea automática.
 - **Aviso de detención.** La posición se ve en el despacho, en el mapa (CU-06.04).
 - **Notificaciones en el celular.** La manager las activa desde la aplicación web en cada
   celular donde quiere recibirlas, y las desactiva igual. En iPhone, con la aplicación web
-  instalada en la pantalla de inicio (RNF15).
+  instalada en la pantalla de inicio (RNF15). Las notificaciones van atadas a la sesión
+  del celular. Cerrar esa sesión (CU-01.05) o desactivar al usuario (CU-01.06) las corta.
 - **Desde una notificación.** Al tocarla, se abre el aviso en la aplicación web. Sin una
   sesión abierta, pide el ingreso en dos pasos (CU-01.01, R25).
 - **Dirección.** Ve los avisos en el despacho. No recibe notificaciones (CU-10.01). Solo
@@ -132,8 +133,7 @@ administrador de la falla de una tarea automática.
   cambió y, de cada dato, el valor anterior y el nuevo. Un alta muestra los valores
   iniciales. Una desactivación o un borrado muestra los valores que tenía el registro.
 - **Cambios del sistema.** Los que el sistema hace solo figuran con el sistema como autor:
-  la carga automática de la cotización (CU-07.04) y la reversión sola de una cancelación
-  pendiente (CU-04.10, 4E).
+  la carga automática de la cotización (CU-07.04).
 - **Hechos y cobros.** No figuran. Guardan quién los registró y cuándo, y se corrigen con
   un registro nuevo (R9). Se ven en los hechos del servicio (CU-04.12) y en los cobros
   (CU-07.01, CU-07.07).
@@ -147,9 +147,9 @@ administrador de la falla de una tarea automática.
   tablet, abre su historial de cambios.
 - **Sin cambios.** El registro de cambios no se modifica ni se borra desde la aplicación.
 - **Exportación.** El listado se exporta con CU-09.07.
-- **Datos visibles.** La manager y Dirección, en la web. Muestra los
-  datos como en la pantalla de cada registro, con montos y datos de pasajeros y
-  contactos. Dirección solo consulta. El registro de cambios no baja a la tablet (R13).
+- **Datos visibles.** La manager y Dirección, en la web. Muestra los datos como en la
+  pantalla de cada registro, con montos y datos de pasajeros y contactos. Dirección solo
+  consulta. El registro de cambios no baja a la tablet (R13).
 
 ## CU-10.04. Configurar los parámetros
 
@@ -173,7 +173,7 @@ código.
   Fija también el fin del día en la tablet (CU-05.14), el fin del día en curso para el
   servidor (CU-06.04, CU-10.02) y la salida del vehículo del mapa de la flota
   (CU-06.02). El margen de la jornada, que se suma a la hora estimada de fin del último
-  servicio del día (CU-01.17, RF1.21).
+  servicio no cancelado del día (CU-01.17, RF1.21).
 - **Posición y llegada.** La frecuencia del GPS (RF6.1, CU-06.01). El radio de parada, el
   radio de movimiento y el tiempo de la llegada automática (CU-05.04). El radio de
   movimiento y el tiempo de la llegada automática fijan también la detención que corta el

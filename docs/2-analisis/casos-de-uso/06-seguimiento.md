@@ -32,7 +32,7 @@ avisos no cambian reservas, asignaciones ni estados.
   registra nada (R7, R17).
 - **Frecuencia.** La fija un parámetro (CU-10.04).
 - **Cada posición.** Se guarda en la tablet al momento, con un identificador único, la
-  hora de la tablet, el vehículo de la tablet y el chofer del turno (RNF3).
+  hora de la tablet, el vehículo y el chofer del turno (RNF3).
 - **Sin intervención del chofer.** Corre en segundo plano, también con la navegación
   abierta (CU-05.11). No pide ningún toque (R22).
 - **Sin posición del GPS.** La tablet no guarda posición en ese momento.
@@ -118,31 +118,25 @@ iniciado.
   viaje vacío del siguiente. El viaje vacío nunca empieza antes de la última llegada del
   servicio anterior en el mismo turno.
 - **Horas de uso.** Cada servicio cuenta el tiempo de los mismos tramos que sus
-  kilómetros, desde el inicio del viaje vacío, o desde un cambio de chofer o de vehículo
-  en curso, hasta el fin del regreso, o hasta el cambio.
+  kilómetros, desde el inicio del viaje vacío, o desde un cambio de chofer en curso,
+  hasta el fin del regreso, o hasta el cambio.
 - **Kilómetros por vehículo y por chofer.** La suma de los tramos de servicio que recorrió
   cada uno. Los movimientos fuera de los servicios no suman. Un turno sin servicios no
   suma kilómetros a ningún servicio. El recorrido del vehículo muestra sus posiciones.
 - **Chofer del servicio.** El recorrido y los kilómetros del servicio salen de las
   posiciones de la tablet donde el chofer del servicio tiene el turno abierto, sea o no
-  la del vehículo asignado, salvo en el cambio de vehículo en curso, donde las posiciones
-  de cada tramo salen de la tablet del vehículo del tramo. Sin turno abierto del chofer
-  del servicio, el servicio no tiene recorrido. Las posiciones de otro chofer en el
-  vehículo asignado son de su turno y no cuentan para el servicio.
+  la del vehículo asignado. Sin turno abierto del chofer del servicio, el servicio no
+  tiene recorrido. Las posiciones de otro chofer en el vehículo asignado son de su turno
+  y no cuentan para el servicio.
 - **Vehículo de los kilómetros.** Los kilómetros de un servicio suman al vehículo que
   hizo el recorrido, el de la tablet de donde salen las posiciones, sea o no el asignado.
 - **Cambio de chofer en curso.** Si otro chofer toma turno en la tablet donde el chofer
   del servicio tiene el turno abierto, con el servicio iniciado (CU-01.14), el servicio
   tiene un tramo por chofer. Hasta el cambio, con las posiciones del turno del chofer
   anterior. Desde el cambio, con las del turno del nuevo.
-- **Cambio de vehículo en curso.** Si la manager cambia el vehículo y el chofer del
-  servicio iniciado (CU-04.06, 2B), el servicio tiene un tramo por vehículo. La hora del
-  cambio la carga la manager. Las posiciones de cada tramo salen de la tablet del
-  vehículo del tramo. El tramo anterior termina a la hora del cambio, sin regreso. El
-  nuevo empieza a esa hora e incluye el viaje del vehículo nuevo hasta donde sigue el
-  servicio.
-- **Tramos de un servicio.** Los kilómetros de cada tramo suman al vehículo y al chofer
-  del tramo. Las horas de uso, al vehículo. Los del servicio suman todos sus tramos.
+- **Tramos de un servicio.** Los kilómetros de cada tramo suman al chofer del tramo y al
+  vehículo que hizo el recorrido. Las horas de uso, al vehículo. Los del servicio suman
+  todos sus tramos.
 - **Datos sin señal.** El recorrido muestra las posiciones que llegaron al servidor. Las
   que la tablet guardó sin señal aparecen cuando sincroniza (CU-05.13).
 - **Tablet apagada en un servicio.** El período apagado queda sin posiciones. Las horas
@@ -206,7 +200,7 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
 - **1A. El servicio está tercerizado.**
   1. El servidor no lo vigila.
   2. La manager registra sus llegadas con lo que informa el proveedor (CU-04.13).
-- **1B. El servicio está cancelado, finalizado o cobrado.**
+- **1B. El servicio está cancelado o finalizado.**
   1. El servidor no lo revisa.
 - **1C. El servicio tiene cambios pendientes de publicar o la marca de revisión.**
   1. El servidor lo revisa según la última versión publicada, la que tiene el chofer
@@ -242,8 +236,7 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
      curso, sus posiciones son de su turno y no cuentan para el servicio. El aviso de que
      tomó turno en un vehículo con servicios de otro chofer lo da CU-01.14 (RF1.20).
 - **4B. El chofer del servicio está en turno en otro vehículo.**
-  1. El servidor usa las posiciones de ese turno, las del vehículo en el que está, salvo
-     en el cambio de vehículo en curso (4F).
+  1. El servidor usa las posiciones de ese turno, las del vehículo en el que está.
   2. El aviso de que tomó turno en un vehículo distinto del de sus servicios lo da
      CU-01.14 (RF1.20).
 - **4C. El chofer está en turno sin un servicio iniciado.**
@@ -258,10 +251,6 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
      servicio.
   2. El servidor usa las posiciones de su turno, como el recorrido (CU-06.03). El aviso
      del paso 3 lleva la última sincronización de la tablet donde tomó turno.
-- **4F. La manager cambió el vehículo y el chofer del servicio iniciado (CU-04.06, 2B).**
-  1. Desde la hora del cambio, el servidor revisa el servicio con el vehículo y el chofer
-     nuevos, con las posiciones de la tablet del vehículo nuevo, como el recorrido
-     (CU-06.03).
 - **5A. El vehículo está detenido dentro del radio de parada de una parada del servicio.**
   1. No hay aviso de detención. La llegada la detecta la tablet (CU-05.04).
 
