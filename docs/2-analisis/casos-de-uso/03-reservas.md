@@ -73,9 +73,9 @@ cuándo (RF10.3).
   1. La reserva no lleva monto. Conserva su moneda.
   2. Figura en cobros como "sin cargo", sin advertencia de monto faltante.
 - **6C. Cobra el chofer y la reserva queda cubierta por un servicio tercerizado.**
-  1. Quién cobra no cambia en la reserva. En la parte de ese servicio cobra la oficina
-     (CU-04.07, 3B). Lo que cobra el proveedor lo registra la manager como cobro de la
-     oficina (CU-07.02).
+  1. Quién cobra no cambia en la reserva. En lo que lleva ese servicio de la reserva
+     cobra la oficina (CU-04.07, 3B). Lo que cobra el proveedor lo registra la manager
+     como cobro de la oficina (CU-07.02).
 - **7A. El contacto no está en el catálogo.**
   1. La manager lo da de alta sin salir de la reserva (CU-02.04).
   2. Sigue en el paso 7.
@@ -129,7 +129,9 @@ antes de subir y los que necesitan que la manager vuelva a repartir el monto. Si
 servicios publicados la cubren, el cambio queda pendiente en cada uno, para publicar o
 revertir por servicio (CU-04.10). Los servicios que toca el cambio van juntos. Hasta
 entonces, el chofer sigue viendo la versión anterior. En un servicio iniciado o
-finalizado, el cambio baja enseguida a la tablet, sin publicación (5C).
+finalizado, el cambio baja enseguida a la tablet, sin publicación (5C). En un servicio de
+un día terminado, el cambio se guarda directo, sin publicación y sin bajar a la tablet
+(5H).
 
 **Escenario principal.**
 
@@ -163,7 +165,7 @@ finalizado, el cambio baja enseguida a la tablet, sin publicación (5C).
   1. El sistema guarda el cambio y muestra la advertencia de lista incompleta (RF3.8).
      La advertencia nunca impide guardar ni publicar.
   2. La manager carga la lista en el momento (CU-03.03) o más tarde.
-- **5C. El cambio afecta a un servicio iniciado o finalizado.**
+- **5C. El cambio afecta a un servicio iniciado o finalizado de un día que no terminó.**
   1. El sistema guarda el cambio con las reglas de este caso, incluidas 5D a 5G y 6A a
      6E (`README.md`, "Servicios iniciados o finalizados").
   2. En ese servicio, el cambio no queda pendiente ni se publica.
@@ -176,8 +178,7 @@ finalizado, el cambio baja enseguida a la tablet, sin publicación (5C).
   6. Si el cambio deja el servicio en conflicto, baja igual. El servicio se destaca en el
      despacho hasta que la manager lo resuelve.
   7. La manager puede avisarle al chofer por teléfono (R18).
-  8. Si el servicio es de un día terminado, el cambio no baja a la tablet (CU-05.14).
-  9. En los demás servicios que toca el cambio, sigue en 7A.
+  8. En los demás servicios que toca el cambio, sigue en 5H o 7A.
 - **5D. Cambia el monto o la moneda y la reserva tiene cobros.**
   1. Los cobros no cambian (R9). El estado de cobro de la reserva se recalcula con el
      monto nuevo (CU-07.01).
@@ -195,6 +196,15 @@ finalizado, el cambio baja enseguida a la tablet, sin publicación (5C).
   1. Los cobros no cambian (R9).
   2. La reserva los muestra y no los cuenta en su estado de cobro, que pasa a "sin
      cargo" (CU-07.01).
+- **5H. El cambio afecta a un servicio de un día terminado.**
+  1. El sistema guarda el cambio con las reglas de este caso, en cualquier estado del
+     servicio.
+  2. En ese servicio, el cambio no queda pendiente, no se publica, no baja a la tablet y
+     no se le notifica al chofer (CU-05.14).
+  3. Los hechos ya registrados en el servicio se conservan y cuentan con su hora (R9).
+  4. Si el cambio deja el servicio en conflicto, el servicio se destaca en el despacho
+     hasta que la manager lo resuelve. No lleva la marca de revisión.
+  5. En los demás servicios que toca el cambio, sigue en 5C o 7A.
 - **6A. Un servicio deja de cubrir la reserva o de cumplir RF4.10.**
   1. Pasa cuando un cambio de fecha, hora o cantidad de pasajeros deja a la reserva fuera
      de lo que cubre el servicio. También cuando el servicio supera la capacidad del
@@ -224,8 +234,8 @@ finalizado, el cambio baja enseguida a la tablet, sin publicación (5C).
      repartir el monto entre ellos (CU-04.05).
   2. Si la reserva está repartida y pasa a cobrar la oficina o queda sin cargo, los
      servicios del reparto dejan de llevar monto y no quedan en conflicto por el reparto.
-  3. Si la reserva pasa a cobrar el chofer y la cubre un servicio tercerizado, en la parte
-     de ese servicio cobra la oficina (CU-04.07, 3B).
+  3. Si la reserva pasa a cobrar el chofer y la cubre un servicio tercerizado, en lo que
+     lleva ese servicio de la reserva cobra la oficina (CU-04.07, 3B).
   4. En los demás casos, el cambio no deja ningún servicio en conflicto.
 - **6E. Cambia el origen, el destino o la hora de la reserva.**
   1. Si cambia el origen o la hora y el servicio tiene otra parada de subida en el origen
@@ -246,7 +256,7 @@ finalizado, el cambio baja enseguida a la tablet, sin publicación (5C).
      antes de bajar (CU-04.04, 3D). El servicio conserva su vehículo, su chofer y sus
      reservas, y se destaca en el despacho. No se puede publicar hasta que la manager lo
      resuelva.
-- **7A. Un servicio publicado cubre la reserva.**
+- **7A. Un servicio publicado de un día que no terminó cubre la reserva.**
   1. El sistema muestra el cambio como pendiente de publicar.
   2. La manager elige seguir editando, publicarlo o revertirlo (CU-04.10). Se publica o
      se revierte por servicio, y los servicios que toca este cambio van juntos. Publicar
@@ -256,9 +266,9 @@ finalizado, el cambio baja enseguida a la tablet, sin publicación (5C).
      anterior, con la marca de servicio en revisión por la oficina (RF5.26).
 
 **Datos en la tablet.** Un cambio de la reserva llega a la tablet con la publicación.
-Con el servicio iniciado o finalizado, baja enseguida, sin publicación (5C). El monto lo
-ve solo el chofer asignado, y solo si cobra el chofer. En una reserva repartida, cada
-chofer ve solo lo que cobra en su servicio (R13).
+Con el servicio iniciado o finalizado, baja enseguida, sin publicación (5C). En un día
+terminado, no baja (5H). El monto lo ve solo el chofer asignado, y solo si cobra el
+chofer. En una reserva repartida, cada chofer ve solo lo que cobra en su servicio (R13).
 
 **Relaciones.**
 

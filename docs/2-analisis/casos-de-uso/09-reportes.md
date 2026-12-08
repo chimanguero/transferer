@@ -197,7 +197,7 @@ valor de las reservas, para que la manager se los pase.
   (RF9.4).
 - **Documentos.** No lleva documentos ni teléfonos de pasajeros. La lista para la
   frontera se exporta con CU-09.05.
-- **Reserva repartida.** Lleva la cantidad de pasajeros de la parte de ese servicio y los
+- **Reserva repartida.** Muestra la cantidad de pasajeros que lleva ese servicio y los
   nombres de toda la reserva, con los de ese servicio resaltados si el reparto los indica.
 - **Proveedor sin servicios.** Si el proveedor no tiene servicios tercerizados en el día
   o el período, el sistema lo informa y no genera el archivo.
@@ -282,7 +282,7 @@ tercerizados y los cobros registrados y pendientes de un período.
 - **Ocupación por tiempo (RF9.7).** De cada vehículo, sus horas de uso sobre las horas de
   operación por día, un parámetro (CU-10.04), por la cantidad de días del período en que
   el vehículo estuvo activo y no marcado como no disponible (CU-02.06). Un día que toca
-  un período de indisponibilidad, entero o en parte, no cuenta. Las horas de uso son las
+  un período no disponible, entero o en parte, no cuenta. Las horas de uso son las
   de sus servicios (RF6.5, CU-06.03).
 - **Ocupación por asientos (RF9.7).** De cada vehículo, el promedio de sus servicios
   del período que se iniciaron (iniciados o finalizados). En cada servicio, la cantidad
@@ -297,7 +297,7 @@ tercerizados y los cobros registrados y pendientes de un período.
   recorridos (CU-06.05, R7).
 - **Servicios tercerizados (RF9.8).** Por proveedor, la cantidad de servicios
   tercerizados del período, de sus reservas y de sus pasajeros. Los cancelados no
-  figuran. De una reserva repartida cuenta la parte de cada servicio. No se calcula el
+  figuran. De una reserva repartida cuenta lo que lleva cada servicio. No se calcula el
   saldo con el proveedor, que queda para la expansión de finanzas.
 - **Cobros registrados (RF9.9).** Los cobros del período, con lo recibido y su moneda,
   por moneda. Cada cobro cuenta con los valores de su última corrección (CU-07.06). Los

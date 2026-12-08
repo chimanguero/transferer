@@ -504,7 +504,7 @@ el caso pide el PIN actual.
 |---|---|
 | Código | CU-01.13 |
 | Nombre | Restablecer el PIN de un chofer |
-| Actor | Manager |
+| Actor | Manager, Dirección |
 | Nivel | Breve |
 | Requisitos | RF1.14 |
 | Restricciones | R1, R13, R23 |
@@ -513,7 +513,7 @@ el caso pide el PIN actual.
 
 **Reglas.**
 
-- **Quién.** La manager y el administrador. Dirección no restablece el PIN.
+- **Quién.** La manager, Dirección y el administrador.
 - **Qué hace.** El chofer queda sin PIN. El PIN anterior deja de valer en cada tablet
   desde que la tablet lo sabe con la sincronización (CU-05.13). Hasta entonces, una
   tablet sin señal lo acepta.
@@ -596,7 +596,7 @@ cerrado por otro chofer (RF1.18) y la pantalla no muestra nada del chofer anteri
      espera cada vez más antes del próximo intento, hasta un máximo de 2 minutos. Nunca
      bloquea al chofer (RF1.16).
 - **3B. El chofer olvidó su PIN.**
-  1. Llama a la oficina. La manager lo restablece (CU-01.13).
+  1. Llama a la oficina. La manager o Dirección lo restablece (CU-01.13).
   2. Cuando la tablet lo sabe, sigue en 2A.
 - **5A. La tablet tenía un turno abierto de otro chofer (1A).**
   1. La tablet cierra ese turno con cierre por otro chofer, a la hora del turno nuevo

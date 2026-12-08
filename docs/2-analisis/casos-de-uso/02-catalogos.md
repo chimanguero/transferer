@@ -1,8 +1,8 @@
 # Módulo 2. Catálogos
 
 Casos de uso de los clientes, los lugares, los proveedores, los contactos y los vehículos,
-de la indisponibilidad de un vehículo y de la búsqueda en los catálogos. Las convenciones
-están en `README.md`.
+de los períodos no disponibles de un vehículo y de la búsqueda en los catálogos. Las
+convenciones están en `README.md`.
 
 Los siete casos corren en la aplicación web. Ningún caso de este módulo corre en la
 tablet. No llevan extensiones sin señal (R1) ni de tablet apagada (R3). Donde figura la
@@ -217,15 +217,15 @@ empresas contratantes para coordinar la búsqueda de los pasajeros.
 | Requisitos | RF2.7, RF4.19 |
 | Restricciones | R5, R6, R9, R13, R18 |
 
-**Objetivo.** Marcar un vehículo como no disponible entre dos fechas, y que el sistema
-marque en conflicto los servicios que lo usan en ese período.
+**Objetivo.** Marcar un vehículo como no disponible entre dos fechas y horas, y que el
+sistema marque en conflicto los servicios que lo usan en ese período.
 
 **Reglas.**
 
 - **Período.** Desde una fecha y hora hasta otra, en la hora de la operación (R5). El fin
   es posterior al inicio. Si no, el sistema indica el dato y no guarda.
 - **Motivo.** Texto libre, optativo.
-- **Varios períodos.** Un vehículo puede tener varios períodos de indisponibilidad.
+- **Varios períodos.** Un vehículo puede tener varios períodos no disponibles.
 - **Efecto.** Mientras dura el período, el vehículo no figura libre (CU-04.02). Asignarlo
   a un servicio cuyo horario se superpone con el período deja el servicio en conflicto
   (RF4.10, CU-04.06, 5A).
@@ -247,9 +247,8 @@ marque en conflicto los servicios que lo usan en ese período.
   y no tiene cambios pendientes, la marca de revisión se va con la sincronización.
 - **Registro de cambios.** Guarda quién marcó, cambió o borró el período y cuándo
   (RF10.3).
-- **Ocupación.** Los períodos de indisponibilidad cuentan en la ocupación de la flota. Un
-  día que toca un período, entero o en parte, cuenta entero como no disponible
-  (CU-09.06).
+- **Ocupación.** Los períodos no disponibles cuentan en la ocupación de la flota. Un día
+  que toca un período, entero o en parte, cuenta entero como no disponible (CU-09.06).
 - **Sin avisos.** El caso no da avisos. Al chofer no se le comunica nada fuera de la
   publicación (R18).
 - **Desde dónde.** Desde el vehículo (CU-02.05).
@@ -280,7 +279,7 @@ contactos o los vehículos.
 - **Activos y desactivados.** Muestra los activos. El usuario pide ver también los
   desactivados, que figuran marcados.
 - **Resultado.** Cada registro con sus datos. Desde un registro, el usuario abre su
-  historial de cambios (CU-10.03). Desde un vehículo, sus períodos de indisponibilidad
+  historial de cambios (CU-10.03). Desde un vehículo, sus períodos no disponibles
   (CU-02.06), su uso (CU-08.02) y sus lecturas del odómetro (CU-08.03).
 - **Al elegir un registro.** En una reserva, un molde o un servicio, la búsqueda ofrece
   solo los activos (CU-02.01 a CU-02.05).

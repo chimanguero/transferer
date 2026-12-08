@@ -15,8 +15,8 @@ nadie cerró se cierra solo a una hora configurable o cuando otro chofer toma tu
 tablet.
 
 **2. Catálogos.** Clientes (con datos fiscales), lugares (con su país y su ubicación en el
-mapa), proveedores, contactos y vehículos (con su categoría y capacidad), con la
-indisponibilidad temporal de un vehículo.
+mapa), proveedores, contactos y vehículos (con su categoría y capacidad), con los
+períodos no disponibles de un vehículo.
 Son datos que se cargan una vez y se buscan al armar la operación; la manager puede dar de
 alta uno nuevo en el momento si no existe.
 
@@ -136,9 +136,10 @@ Solo ve montos de dinero cuando le toca cobrar a él. Son seis.
 
 **Dirección.** El dueño de la empresa. Ve toda la operación (despacho, mapa de la flota,
 recorridos, cobros y estadísticas) pero no crea, asigna, publica ni modifica nada. Esas
-acciones son solo de la manager. Usa la aplicación web desde la computadora o el
-celular, con menor frecuencia y para seguimiento y control. Si además maneja, tiene
-también un acceso de chofer, con su PIN, separado de su usuario de la web.
+acciones son solo de la manager. Como ella, restablece el PIN de un chofer. Usa la
+aplicación web desde la computadora o el celular, con menor frecuencia y para seguimiento
+y control. Si además maneja, tiene también un acceso de chofer, con su PIN, separado de
+su usuario de la web.
 
 **Administrador.**
 Perfil técnico, a cargo del desarrollador. Gestiona usuarios y roles, registra y revoca

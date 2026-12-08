@@ -31,6 +31,10 @@ sí:
 - **Sentido:** ida, vuelta, o ida y vuelta. Sigue siendo una sola reserva en los tres
   casos.
 
+**Parte.** La ida o la vuelta de una reserva. Una reserva de ida o de vuelta tiene una
+parte, y una de ida y vuelta, dos. Cada parte tiene su fecha y hora, su vuelo, si lo
+lleva, y su cancelación.
+
 **Estado de la reserva.** Se deriva de los servicios que la cubren y de su cancelación.
 Los estados y sus reglas se definen en los diagramas de estados.
 
@@ -164,7 +168,17 @@ oficina baja con la sincronización, sin publicación. Los cambios de un servici
 o finalizado no se publican. Bajan a la tablet con la sincronización. En un servicio
 iniciado, se le notifica al chofer asignado. En uno finalizado, bajan sin notificación,
 salvo que lo vuelvan a iniciado. Los cambios pendientes de un servicio que se inicia
-bajan como los de un iniciado, salvo una cancelación pendiente.
+bajan como los de un iniciado, salvo una cancelación pendiente. Los cambios de un día
+terminado no se publican, no bajan a la tablet y no se le notifican al chofer.
+
+**Cambio pendiente.** Un cambio de la manager en un servicio publicado o en sus reservas,
+el armado de un servicio después de publicar el día, o el arreglo de un servicio que
+quedó afuera de la publicación por un conflicto o por faltarle vehículo o chofer, que
+todavía no se publicó ni se revirtió. Se publica o se revierte por servicio, con todos
+los cambios del servicio. Los servicios que toca un mismo cambio de una reserva van
+juntos. La cancelación de una reserva solo se publica. Un cambio de un servicio iniciado
+o finalizado, o de un día terminado, no queda pendiente. Los cambios pendientes de un día
+que termina quedan guardados como están, sin publicarse ni bajar a la tablet.
 
 **Hoja de ruta.** Los servicios de toda la empresa para un día, en orden, con paradas,
 pasajeros y contactos. Es lo que se publica y lo que se exporta. En la tablet, el chofer
@@ -180,8 +194,8 @@ hasta el cierre automático de los turnos de la madrugada siguiente. En la table
 siguiente pasa a ser el día en curso al cambiar la fecha, y el anterior se sigue
 mostrando hasta ese cierre.
 
-**Día terminado.** En la tablet, el día queda terminado con el cierre automático de los
-turnos de la madrugada siguiente.
+**Día terminado.** Un día de la operación después del cierre automático de los turnos de
+la madrugada siguiente, para el servidor y para la tablet.
 
 **Turno.** El período en que un chofer está a cargo de un vehículo, desde que se
 identifica en la tablet hasta que cierra el turno, otro chofer toma turno en la misma
@@ -215,7 +229,7 @@ de las de sus servicios.
 
 **Vehículo.** Un vehículo de la flota propia, con su patente, que no se repite, su
 categoría, de una lista configurable, y su capacidad en pasajeros, sin contar al chofer.
-Puede estar marcado como no disponible entre dos fechas.
+Puede tener períodos no disponibles, cada uno entre dos fechas y horas.
 
 **Vehículo habitual.** El vehículo que el sistema propone al asignar a un chofer. Es un
 dato del chofer. La manager lo cambia.

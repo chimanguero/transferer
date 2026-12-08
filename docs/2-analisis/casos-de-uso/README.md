@@ -39,7 +39,7 @@ uno.
 | CU-01.10 | Asociar una tablet a un vehículo | Manager | Breve | RF1.11 |
 | CU-01.11 | Elegir el PIN | Chofer | Completo | RF1.12, RF1.13 |
 | CU-01.12 | Cambiar el PIN | Chofer | Completo | RF1.12, RF1.16 |
-| CU-01.13 | Restablecer el PIN de un chofer | Manager | Breve | RF1.14 |
+| CU-01.13 | Restablecer el PIN de un chofer | Manager, Dirección | Breve | RF1.14 |
 | CU-01.14 | Tomar turno | Chofer | Completo | RF1.15, RF1.16, RF1.18, RF1.19, RF1.20 |
 | CU-01.15 | Cerrar el turno | Chofer | Completo | RF1.17, RF1.19 |
 | CU-01.16 | Cerrar los turnos abiertos | Sistema (tablet) | Completo | RF1.18, RF1.19 |
@@ -166,18 +166,28 @@ uno.
   elige con señal (CU-01.11). CU-05.12 necesita señal de teléfono.
 - **Cambios sobre lo publicado.** Todo caso que cambia una reserva o un servicio ya
   publicado se relaciona con CU-04.10, salvo con el servicio iniciado o finalizado (nota
-  siguiente).
+  siguiente) y con el servicio de un día terminado (nota "Días terminados").
 - **Servicios iniciados o finalizados.** La manager cambia cualquier dato de un servicio
   iniciado o finalizado y de sus reservas: horario, paradas, reservas, pasajeros, monto,
   moneda, sin cargo, asignación, tercerización y cancelación. El cambio no queda
   pendiente ni se publica. Baja enseguida a la tablet. En un servicio iniciado, la tablet
   le muestra al chofer asignado que el servicio fue modificado (CU-03.02, 5C; CU-05.01,
   3E). En un servicio finalizado, baja sin notificación, salvo que el cambio lo vuelva a
-  iniciado (CU-04.04, 2A). Los cambios pendientes de un servicio que
-  se inicia bajan como los de un iniciado, salvo una cancelación pendiente, que lo deja
-  en conflicto (CU-04.10, 4E). Los hechos ya registrados se conservan y cuentan con su
-  hora. La manager puede avisarle al chofer por teléfono (R18). Si el servicio es de un
-  día terminado, el cambio no baja a la tablet.
+  iniciado (CU-04.04, 2A). Los cambios pendientes de un servicio que se inicia bajan como
+  los de un iniciado, salvo una cancelación pendiente, que lo deja en conflicto (CU-04.10,
+  4E). Los hechos ya registrados se conservan y cuentan con su hora. La manager puede
+  avisarle al chofer por teléfono (R18). Si el servicio es de un día terminado, sigue la
+  nota siguiente.
+- **Días terminados.** Un cambio de la manager en un servicio o una reserva de un día
+  terminado se guarda directo, en cualquier estado del servicio. No queda pendiente, no se
+  publica, no baja a la tablet y no se le notifica al chofer (CU-03.02, 5H; CU-04.08,
+  2C). Los hechos ya registrados se conservan y cuentan con su hora. Los hechos que
+  registra la oficina (CU-04.13) y las correcciones de cobros (CU-07.06) de un día
+  terminado tampoco bajan a la tablet. Las extensiones y las postcondiciones que hablan
+  de un servicio publicado, de cambios pendientes, de la marca de revisión o de lo que
+  baja enseguida a la tablet valen para un día que no terminó. En un día terminado vale
+  CU-03.02, 5H, en cualquier caso. Los cambios que seguían pendientes cuando el día
+  terminó quedan guardados como están, sin publicarse ni bajar (CU-04.10, \*A).
 - **Servicio que no puede seguir en su vehículo.** La asignación no cambia sola. Si el
   chofer asignado sigue en otro vehículo, toma turno en la tablet de ese vehículo
   (CU-01.14) y registra los hechos que faltan. La manager cambia el vehículo, el chofer o

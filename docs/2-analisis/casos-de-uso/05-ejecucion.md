@@ -1057,7 +1057,7 @@ la hora de esta sincronización (RF5.21).
      chofer asignado. Con el servicio finalizado, no la muestra (CU-05.01, 3E).
   3. Si el servicio pasó a otro chofer, la tablet donde ese chofer tiene el turno abierto
      baja también los hechos del servicio registrados en otras tablets, como en 1B.
-  4. Si el servicio es de un día terminado, no baja (CU-03.02, 5C; CU-05.14).
+  4. Si el servicio es de un día terminado, no baja (CU-03.02, 5H; CU-05.14).
 - **9A. El servidor se restauró desde una copia.**
   1. La tablet vuelve a enviar lo que conserva. El servidor ignora lo que ya tenía
      (RNF8).
