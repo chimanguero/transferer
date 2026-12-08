@@ -52,7 +52,7 @@ Clave pública del servidor: `XvFHSRzc5+tLYUkOdizyNyCVod3ptNALJfx2Ov0ogEk=`.
 
    [Peer]
    PublicKey = XvFHSRzc5+tLYUkOdizyNyCVod3ptNALJfx2Ov0ogEk=
-   Endpoint = byjulito.alope.ar:51820
+   Endpoint = <dominio>:51820
    AllowedIPs = 10.8.0.0/24
    PersistentKeepalive = 25
    ```

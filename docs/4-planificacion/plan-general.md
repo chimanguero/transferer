@@ -19,7 +19,7 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   "terminado"); las guías de revisión adaptadas a Transferer.
 - **0.4 Contratar el VPS.** Consola web de emergencia, 2 GB de RAM como mínimo, snapshots,
   IPv4, centro de datos cercano; Debian.
-- **0.5 Dominio y DNS.** `byjulito.alope.ar` en Cloudflare, sin proxy.
+- **0.5 Dominio y DNS.** Dominio propio en Cloudflare, sin proxy.
 - **0.6 Endurecer el servidor.** Usuario propio, SSH solo con claves, parches automáticos,
   firewall con reversión automática, consola de emergencia probada; `infra/` en el repo.
 - **0.7 Red privada.** WireGuard nativo; SSH solo dentro de la VPN; desde internet, solo

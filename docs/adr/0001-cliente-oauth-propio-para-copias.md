@@ -6,7 +6,7 @@ Fecha: 2026-11-30
 ## Contexto
 
 Las copias de seguridad del servidor usan restic sobre rclone. El remoto de rclone se
-llama `drive-byjulito` y guarda el repositorio en la carpeta `transferer-copias` del
+llama `<remoto>` y guarda el repositorio en la carpeta `transferer-copias` del
 Google Drive de la empresa. R20 pide una copia diaria fuera del servidor, con prueba de
 restauración.
 

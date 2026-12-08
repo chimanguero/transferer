@@ -1,8 +1,10 @@
-# Bitácora del servidor `transferer-byjulito`
+# Bitácora del servidor `<servidor>`
 
 Registro, en orden, de todo lo que se hizo en el servidor. Sirve para reconstruirlo desde
 cero (restricción R26). Nunca incluye secretos. Las contraseñas, claves privadas y tokens
-viven en KeePassXC.
+viven en KeePassXC. El dominio, el nombre del servidor y el remoto de rclone figuran como
+`<dominio>`, `<servidor>` y `<remoto>`, y la dirección y el acceso como `<ipv4>`, `<ipv6>`,
+`<host-proveedor>` y `<puerto-ssh>`. Sus valores también están en KeePassXC.
 
 ## Datos del servidor
 
@@ -11,12 +13,12 @@ viven en KeePassXC.
 | Proveedor | DonWeb Cloud Server |
 | Recursos | 2 vCPU, 4 GB de RAM, 40 GB SSD, 1 TB/mes |
 | Sistema | Debian 13 minimal (kernel 6.12) |
-| Host del proveedor | `vps-6683631-x.dattaweb.com` |
-| IPv4 / IPv6 | `201.32.135.19` / `2800:6c0:6::1016` |
-| Nombre del servidor | `transferer-byjulito` |
-| Puerto SSH | `5893` (lo define DonWeb en `/etc/ssh/sshd_config`) |
+| Host del proveedor | `<host-proveedor>` |
+| IPv4 / IPv6 | `<ipv4>` / `<ipv6>` |
+| Nombre del servidor | `<servidor>` |
+| Puerto SSH | `<puerto-ssh>` (lo define DonWeb en `/etc/ssh/sshd_config`) |
 | Consola de emergencia | VNC desde el panel de DonWeb (entra como root con contraseña) |
-| DNS | `byjulito.alope.ar` (A y AAAA) y `admin.byjulito.alope.ar`, que apunta a `10.8.0.1`, en Cloudflare, sin proxy |
+| DNS | `<dominio>` (A y AAAA) y `admin.<dominio>`, que apunta a `10.8.0.1`, en Cloudflare, sin proxy |
 | Firewall del panel | Propio de DonWeb, bloquea todo por defecto. Reglas en "Firewall del panel de DonWeb", abajo |
 | VPN | WireGuard nativo, red `10.8.0.0/24`, servidor en `10.8.0.1`. Ver [wireguard.md](wireguard.md) |
 | Copias | restic con rclone, en la carpeta `transferer-copias` del Drive de la empresa, con un cliente de Google propio (ADR 0001). Contraseña, ID y secreto del cliente en KeePassXC y en el sobre cerrado del comitente |
@@ -28,9 +30,9 @@ viven en KeePassXC.
 1. Consola VNC probada. Entra como root.
 2. Huella del servidor verificada antes de aceptar la primera conexión. En la consola VNC:
    `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. En la PC:
-   `ssh-keygen -lF "[201.32.135.19]:5893"`. Coinciden.
+   `ssh-keygen -lF "[<ipv4>]:<puerto-ssh>"`. Coinciden.
 3. Clave principal cargada en root:
-   `ssh-copy-id -p 5893 -i ~/.ssh/transferer_principal.pub root@201.32.135.19`.
+   `ssh-copy-id -p <puerto-ssh> -i ~/.ssh/transferer_principal.pub root@<ipv4>`.
 
 ### Base del sistema (como root)
 
@@ -38,8 +40,8 @@ viven en KeePassXC.
 apt update && apt full-upgrade -y
 apt install -y sudo curl nano          # Debian minimal no las trae
 timedatectl set-timezone UTC           # el servidor en UTC; la aplicación muestra la hora de Ushuaia
-hostnamectl set-hostname transferer-byjulito
-sed -i 's/^127\.0\.1\.1.*/127.0.1.1\ttransferer-byjulito/' /etc/hosts
+hostnamectl set-hostname <servidor>
+sed -i 's/^127\.0\.1\.1.*/127.0.1.1\t<servidor>/' /etc/hosts
 ```
 
 La última línea evita el aviso `sudo: unable to resolve host`. No hay cloud-init, así que el
@@ -57,14 +59,14 @@ chmod 600 /home/chimango/.ssh/authorized_keys
 ```
 
 Desde la PC se agregó la clave de respaldo:
-`cat ~/.ssh/transferer_respaldo.pub | ssh -p 5893 -i ~/.ssh/transferer_principal chimango@201.32.135.19 'cat >> ~/.ssh/authorized_keys'`.
+`cat ~/.ssh/transferer_respaldo.pub | ssh -p <puerto-ssh> -i ~/.ssh/transferer_principal chimango@<ipv4> 'cat >> ~/.ssh/authorized_keys'`.
 Probadas las dos claves. La de respaldo vive solo en KeePassXC.
 
 ### SSH solo con claves y un solo puerto
 
 Configuración que trae DonWeb:
 
-- `/etc/ssh/sshd_config` define `Port 22` y `Port 5893` (líneas 14 y 15) y
+- `/etc/ssh/sshd_config` define `Port 22` y `Port <puerto-ssh>` (líneas 14 y 15) y
   `PermitRootLogin yes` (líneas 34 y 126, fuera de cualquier bloque `Match`). El
   `Include /etc/ssh/sshd_config.d/*.conf` está en la línea 12, antes de todo eso.
 - `/etc/ssh/sshd_config.d/80-step.conf`, que se explica más abajo en "Acceso por
@@ -82,14 +84,14 @@ PubkeyAuthentication yes
 AllowUsers chimango
 EOF
 
-# Solo el puerto 5893
+# Solo el puerto <puerto-ssh>
 sudo sed -i 's/^Port 22$/#Port 22/' /etc/ssh/sshd_config
 
 sudo sshd -t && sudo systemctl reload ssh
 ```
 
 Verificación: `sudo sshd -T | grep -E '^(port|permitrootlogin|passwordauthentication|allowusers) '`
-devuelve `port 5893`, `permitrootlogin no`, `passwordauthentication no`,
+devuelve `port <puerto-ssh>`, `permitrootlogin no`, `passwordauthentication no`,
 `allowusers chimango`. Probado desde la PC. Entra `chimango` con clave, y se rechazan
 root, la contraseña y el puerto 22.
 
@@ -131,23 +133,23 @@ grep '^IPV6' /etc/default/ufw                          # IPV6=yes
 echo "ufw --force disable" | sudo at now + 5 minutes   # red de seguridad
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
-sudo ufw allow 5893/tcp
+sudo ufw allow <puerto-ssh>/tcp
 sudo ufw --force enable
 # Probado el ingreso desde una terminal nueva; cancelada la red de seguridad:
 sudo atq && sudo atrm <número>
 ```
 
-Estado: `deny (incoming)`, `allow (outgoing)`, solo `5893/tcp` permitido en IPv4 e IPv6.
+Estado: `deny (incoming)`, `allow (outgoing)`, solo `<puerto-ssh>/tcp` permitido en IPv4 e IPv6.
 
 ### Estado al cierre del 2026-11-29
 
 | Qué | Estado |
 |---|---|
 | Usuario | `chimango`, con `sudo` |
-| SSH | Solo clave (principal o respaldo), solo `chimango`, solo el puerto 5893 |
+| SSH | Solo clave (principal o respaldo), solo `chimango`, solo el puerto <puerto-ssh> |
 | Root | Sin SSH (ni con certificado de DonWeb); solo consola VNC |
 | Parches | Automáticos, diarios |
-| Firewall | Todo cerrado salvo 5893/tcp |
+| Firewall | Todo cerrado salvo <puerto-ssh>/tcp |
 
 ## 2026-11-30 - Fase 0, paso 0.7
 
@@ -177,14 +179,14 @@ el panel, cada una para IPv4 `0.0.0.0/0` e IPv6 `::/0`:
 | TCP | 80 | HTTP, redirige a HTTPS |
 | TCP | 443 | Webapp HTTPS |
 | UDP | 443 | Webapp HTTP/3 |
-| TCP | 5893 | SSH Emergencia |
+| TCP | <puerto-ssh> | SSH Emergencia |
 | UDP | 51820 | Wireguard |
 
 Los puertos 80 y 443 se usan desde la Fase 2.
 
-**Decisión: el 5893 queda abierto en el panel.** Desde el 0.7, el SSH público lo cierra
-ufw dentro del servidor. Si se perdiera la VPN, alcanza con volver a abrirlo con ufw desde
-la consola VNC, sin tener que acordarse de tocar también el panel.
+**Decisión: el <puerto-ssh> queda abierto en el panel.** Desde el 0.7, el SSH público lo
+cierra ufw dentro del servidor. Si se perdiera la VPN, alcanza con volver a abrirlo con ufw
+desde la consola VNC, sin tener que acordarse de tocar también el panel.
 
 ### WireGuard en el servidor (como root)
 
@@ -213,7 +215,7 @@ ellos ni hacia internet a través de él.
 apt install -y wireguard-tools
 cd /etc/wireguard && umask 077
 wg genkey | tee pc.key | wg pubkey > pc.pub
-printf '[Interface]\nAddress = 10.8.0.2/32\nPrivateKey = %s\n\n[Peer]\nPublicKey = XvFHSRzc5+tLYUkOdizyNyCVod3ptNALJfx2Ov0ogEk=\nEndpoint = byjulito.alope.ar:51820\nAllowedIPs = 10.8.0.0/24\nPersistentKeepalive = 25\n' "$(cat pc.key)" > transferer.conf
+printf '[Interface]\nAddress = 10.8.0.2/32\nPrivateKey = %s\n\n[Peer]\nPublicKey = XvFHSRzc5+tLYUkOdizyNyCVod3ptNALJfx2Ov0ogEk=\nEndpoint = <dominio>:51820\nAllowedIPs = 10.8.0.0/24\nPersistentKeepalive = 25\n' "$(cat pc.key)" > transferer.conf
 systemctl enable wg-quick@transferer
 ```
 
@@ -234,10 +236,10 @@ systemctl restart wg-quick@wg0
 sudo wg-quick up transferer
 ping -c 3 10.8.0.1            # 3 recibidos; el primero tarda más mientras se arma el túnel
 sudo wg show                  # latest handshake reciente y tráfico en ambos sentidos
-ssh -p 5893 -i ~/.ssh/transferer_principal chimango@10.8.0.1
+ssh -p <puerto-ssh> -i ~/.ssh/transferer_principal chimango@10.8.0.1
 ```
 
-La PC se conectó por IPv6 (endpoint `[2800:6c0:6::1016]:51820`). En una red sin IPv6, si
+La PC se conectó por IPv6 (endpoint `[<ipv6>]:51820`). En una red sin IPv6, si
 el túnel no levanta, reiniciarlo con `sudo wg-quick down transferer && sudo wg-quick up
 transferer`.
 
@@ -249,21 +251,21 @@ dirección (la IP pública). Eso confirma que es el mismo servidor.
 Desde una sesión abierta por `10.8.0.1`:
 
 ```bash
-echo "ufw allow 5893/tcp" | sudo at now + 5 minutes     # red de seguridad
-sudo ufw allow in on wg0 to any port 5893 proto tcp
-sudo ufw delete allow 5893/tcp
+echo "ufw allow <puerto-ssh>/tcp" | sudo at now + 5 minutes     # red de seguridad
+sudo ufw allow in on wg0 to any port <puerto-ssh> proto tcp
+sudo ufw delete allow <puerto-ssh>/tcp
 ```
 
-Probado desde terminales nuevas. Por `10.8.0.1` entra y por `201.32.135.19` no responde.
+Probado desde terminales nuevas. Por `10.8.0.1` entra y por `<ipv4>` no responde.
 Después se canceló la red de seguridad con `sudo atrm 2`.
 
 Estado final de ufw:
 
 ```
 51820/udp                  ALLOW       Anywhere
-5893/tcp on wg0            ALLOW       Anywhere
+<puerto-ssh>/tcp on wg0            ALLOW       Anywhere
 51820/udp (v6)             ALLOW       Anywhere (v6)
-5893/tcp (v6) on wg0       ALLOW       Anywhere (v6)
+<puerto-ssh>/tcp (v6) on wg0       ALLOW       Anywhere (v6)
 ```
 
 El plan de direcciones, la configuración sin secretos y el alta de equipos nuevos están en
@@ -279,7 +281,7 @@ al Drive.
 
 ### rclone (como root)
 
-El remoto es `drive-byjulito`, de tipo `drive`, con el permiso `drive.file`. Con ese permiso,
+El remoto es `<remoto>`, de tipo `drive`, con el permiso `drive.file`. Con ese permiso,
 rclone solo ve lo que crea él mismo. Se configuró con `rclone config`, respondiendo "no" a
 la configuración automática, porque el servidor no tiene navegador. La autorización se hizo
 desde la PC de administración con `rclone authorize "drive" "..."` y la cuenta de Google de
@@ -295,7 +297,7 @@ una copia en KeePassXC, en la entrada "Copias restic". Se verificó con `rclone 
 install -d -m 700 /root/.restic
 nano /root/.restic/password          # contraseña de 32 caracteres, en KeePassXC
 chmod 600 /root/.restic/password
-printf 'RESTIC_REPOSITORY=rclone:drive-byjulito:transferer-copias\nRESTIC_PASSWORD_FILE=/root/.restic/password\n' > /root/.restic/env
+printf 'RESTIC_REPOSITORY=rclone:<remoto>:transferer-copias\nRESTIC_PASSWORD_FILE=/root/.restic/password\n' > /root/.restic/env
 chmod 600 /root/.restic/env
 set -a; . /root/.restic/env; set +a
 restic init                          # repositorio 5b3bb4fc
@@ -340,10 +342,10 @@ secreto están en KeePassXC, en la entrada "Copias restic".
 
 ### Baja del remoto anterior
 
-`rclone purge drive-byjulito:transferer-copias` falló con `appNotAuthorizedToChild`. La
+`rclone purge <remoto>:transferer-copias` falló con `appNotAuthorizedToChild`. La
 carpeta tenía un archivo agregado a mano desde el Drive, y con `drive.file` rclone no
 puede tocar lo que no creó. Se sacó el archivo y se borró la carpeta desde la web del
-Drive. Después, `rclone config delete drive-byjulito`.
+Drive. Después, `rclone config delete <remoto>`.
 
 En la carpeta de las copias no va nada más que el repositorio de restic.
 
@@ -352,7 +354,7 @@ empresa, desde Seguridad, Conexiones con terceros.
 
 ### Remoto nuevo (como root)
 
-Un remoto nuevo con el mismo nombre, `drive-byjulito`, así que `/root/.restic/env` no
+Un remoto nuevo con el mismo nombre, `<remoto>`, así que `/root/.restic/env` no
 cambia. Se creó con `rclone config`, igual que en el paso 0.8, pero cargando el `client_id` y el
 `client_secret` propios. La autorización se hizo otra vez desde la PC de administración
 con `rclone authorize "drive" "..."` y la cuenta de la empresa. El token nuevo está en
@@ -382,25 +384,25 @@ ID y el secreto del cliente, que hacen falta para conectar rclone al restaurar.
 | Qué | Estado |
 |---|---|
 | Usuario | `chimango`, con `sudo` |
-| SSH | Solo clave (principal o respaldo), solo `chimango`, puerto 5893, solo por `wg0` |
-| Acceso habitual | `ssh -p 5893 -i ~/.ssh/transferer_principal chimango@10.8.0.1`, por la VPN |
+| SSH | Solo clave (principal o respaldo), solo `chimango`, puerto <puerto-ssh>, solo por `wg0` |
+| Acceso habitual | `ssh -p <puerto-ssh> -i ~/.ssh/transferer_principal chimango@10.8.0.1`, por la VPN |
 | Root | Sin SSH (ni con certificado de DonWeb); solo consola VNC |
 | Parches | Automáticos, diarios |
-| Firewall (ufw) | Todo cerrado salvo 51820/udp; 5893/tcp solo en `wg0` |
+| Firewall (ufw) | Todo cerrado salvo 51820/udp; <puerto-ssh>/tcp solo en `wg0` |
 | Consola VNC | Sin avisos del kernel (`kernel.printk = 3 4 1 3`) |
 | Copias | restic hacia el Drive de la empresa, con ensayo de restauración OK; todavía manuales |
 
 ## Si perdés el acceso por SSH
 
 1. Entrar por la consola VNC del panel de DonWeb como root (contraseña en KeePassXC).
-2. Abrir el SSH público: `ufw allow 5893/tcp`.
+2. Abrir el SSH público: `ufw allow <puerto-ssh>/tcp`.
 3. Entrar por la IP pública
-   (`ssh -p 5893 -i ~/.ssh/transferer_principal chimango@201.32.135.19`) y arreglar
-   WireGuard (`systemctl status wg-quick@wg0`, `wg show`). El panel ya permite el 5893,
+   (`ssh -p <puerto-ssh> -i ~/.ssh/transferer_principal chimango@<ipv4>`) y arreglar
+   WireGuard (`systemctl status wg-quick@wg0`, `wg show`). El panel ya permite el <puerto-ssh>,
    así que no hay que tocarlo. Si el problema es SSH, revisar
    `/etc/ssh/sshd_config.d/10-transferer.conf`, probar con `sshd -t` y aplicar con
    `systemctl reload ssh`.
-4. Volver a cerrar el SSH público: `ufw delete allow 5893/tcp`.
+4. Volver a cerrar el SSH público: `ufw delete allow <puerto-ssh>/tcp`.
 
 ## Pendiente
 
@@ -408,5 +410,5 @@ ID y el secreto del cliente, que hacen falta para conectar rclone al restaurar.
   semanales, 12 mensuales), prueba de restauración real y procedimiento de copias manuales
   en la PC de administración y en la de la manager.
 - **Hasta el paso 2.5:** usar rclone al menos una vez cada pocos meses (por ejemplo,
-  `rclone about drive-byjulito:`). Google invalida el token si pasan 6 meses sin uso.
+  `rclone about <remoto>:`). Google invalida el token si pasan 6 meses sin uso.
 - **Con DonWeb:** confirmar virtualización KVM y ciudad del centro de datos.
