@@ -56,17 +56,18 @@ pedirle a la empresa que le cubra una reserva, y en ese caso actúa como cliente
 sistema vincula el proveedor con el cliente que corresponde a la misma empresa.
 
 **Cobro.** Un pago recibido por una reserva, no necesariamente el total. Es de una sola
-reserva. Lo registra el chofer o la oficina, y se atribuye a quien lo cobró: el chofer, la
-oficina o un proveedor. Una reserva puede cobrarse en varios cobros, con distintos medios
-de pago y monedas. Cada cobro guarda su moneda y su monto originales y cuánto cubre en la
-moneda de la reserva, con una sola cotización, la del par de monedas del cobro y de la
-reserva. En un cobro del chofer es la vigente a la hora del cobro. En uno de la oficina o
-de un proveedor, la carga la manager. La equivalencia la calcula el servidor, también si
-la reserva es sin cargo. Un cobro sin cuánto cubre en la moneda actual de la reserva, por
-falta de cotización o porque la reserva cambió de moneda, queda señalado y no suma hasta
-corregirse. La reserva sin cargo muestra sus cobros y no los cuenta en su estado de
-cobro. Cambiar el monto o la moneda de la reserva no cambia sus cobros. Un error se
-corrige con un registro nuevo vinculado al original, y un cobro mal registrado se anula.
+reserva. Lo registra el chofer o la oficina, y se atribuye a quien lo cobró: el chofer o
+la oficina. Lo que cobra un proveedor lo registra la manager como cobro de la oficina.
+Una reserva puede cobrarse en varios cobros, con distintos medios de pago y monedas. Cada
+cobro guarda su moneda y su monto originales y cuánto cubre en la moneda de la reserva,
+con una sola cotización, la del par de monedas del cobro y de la reserva. En un cobro del
+chofer es la vigente a la hora del cobro. En uno de la oficina, la carga la manager. La
+equivalencia la calcula el servidor, también si la reserva es sin cargo. Un cobro sin
+cuánto cubre en la moneda actual de la reserva, por falta de cotización o porque la
+reserva cambió de moneda, queda señalado y no suma hasta corregirse. La reserva sin cargo
+muestra sus cobros y no los cuenta en su estado de cobro. Cambiar el monto o la moneda de
+la reserva no cambia sus cobros. Un error se corrige con un registro nuevo vinculado al
+original, y un cobro mal registrado se anula.
 Los estados del cobro se definen en los diagramas de estados.
 
 **Estado de cobro.** Lo que una reserva tiene cobrado frente a su monto, en la moneda de
@@ -78,9 +79,11 @@ cargo". Una reserva cancelada figura como "cancelada", conserva sus cobros y nun
 como pendiente. Lo calcula el servidor.
 
 **Cotización.** El valor oficial de una moneda en otra, para un par de monedas de la
-operación. El sistema guarda cada mañana la última que publicó el BCRA de cada par, que
-queda vigente desde ese momento. La manager puede fijar la del día, desactivar la carga
-automática o corregir la de un cobro.
+operación. El sistema guarda cada mañana la última que publicó el BCRA de cada par con
+ARS, que queda vigente desde ese momento. Un par sin ARS no tiene cotización vigente. La
+manager la carga en cada cobro de la oficina y al corregir un cobro del chofer. En los
+pares con ARS, la manager puede fijar la del día o desactivar la carga automática. En
+cualquier par, puede corregir la de un cobro.
 
 **Agenda.** Un archivo que genera el sistema para que la manager lo comparta con los
 choferes por fuera del sistema. La agenda del día tiene el resumen de todos los servicios.
@@ -91,26 +94,12 @@ R13.
 
 **Servicio.** El movimiento físico de un vehículo, con su chofer (o un proveedor), una
 ventana horaria y un itinerario de paradas. Agrupa una o varias reservas. Es lo que se
-asigna, lo que se terceriza y lo que ve el chofer.
-
-**Chofer del servicio.** El chofer a cargo de un servicio en cada momento. Es el chofer
-asignado hasta que otro chofer toma turno en la tablet con el servicio iniciado. Desde
-ese momento es el chofer de ese turno, y el asignado sigue figurando en el despacho. Un
-servicio es propio del chofer del servicio y ajeno para los demás choferes.
+asigna, lo que se terceriza y lo que ve el chofer. Es propio del chofer asignado y ajeno
+para los demás choferes.
 
 **Servicio iniciado.** Un servicio en estado iniciado. Se inicia con su primer hecho,
 incluida la llegada automática, y sigue iniciado hasta que queda finalizado. Si subieron
 pasajeros se ve en el avance de su itinerario.
-
-**Cambio de chofer en curso.** Otro chofer toma turno en la tablet donde el chofer del
-servicio tiene el turno abierto, con el servicio iniciado, y sigue con él en el mismo
-vehículo. La asignación no cambia. El chofer nuevo pasa a ser el chofer del servicio. El
-anterior lo ve como ajeno y deja de registrar sus hechos.
-
-**Tramo de servicio.** La parte de un servicio que hace un mismo chofer del servicio,
-desde el inicio de su viaje vacío, o desde un cambio de chofer en curso, hasta el fin de
-su regreso, o hasta el cambio. Un servicio tiene un tramo, o varios si tuvo un cambio de
-chofer en curso.
 
 **Viaje vacío.** El recorrido de un vehículo desde la última detención antes de salir
 hacia la primera parada de un servicio hasta esa parada.
@@ -152,6 +141,15 @@ cancelado. No se escribe a mano. Se deriva de las acciones de la manager (armar,
 tercerizar, publicar, revertir, cancelar) y de los hechos vigentes del servicio. Las
 reglas se definen en los diagramas de estados.
 
+**Servicio en conflicto.** Un servicio que supera la capacidad del vehículo entre algún
+par de paradas, se superpone con otro del mismo vehículo o chofer, usa un vehículo no
+disponible, junta una reserva grupal con otras, deja de cubrir una reserva, queda sin
+reservas, tiene paradas por volver a ordenar o un reparto del monto que dejó de
+corresponder, o se inició con la cancelación pendiente. Un cambio que incumple RF4.10 se
+guarda, con una advertencia, y deja el servicio en conflicto. Es una marca que se suma al
+estado del servicio. El servicio conserva su vehículo, su chofer y sus reservas, se
+destaca en el despacho y no se publica hasta que se resuelve.
+
 **Servicio con cobros pendientes.** Un servicio finalizado con alguna reserva con estado
 de cobro pendiente. Es un indicador que se deriva del estado de cobro de sus reservas y se
 va solo cuando ninguna queda pendiente. Se ve en el calendario y en el detalle del
@@ -166,8 +164,8 @@ oficina baja con la sincronización, sin publicación.
 **Hoja de ruta.** Los servicios de toda la empresa para un día, en orden, con paradas,
 pasajeros y contactos. Es lo que se publica y lo que se exporta. En la tablet, el chofer
 ve el detalle de los servicios propios y, solo cuando debe cobrar él, el monto a cobrar.
-De los ajenos ve un resumen con horario, lugares, vehículo, chofer del servicio, cantidad
-de pasajeros y modalidad. Ve el día en curso y, una vez publicado, el siguiente.
+De los ajenos ve un resumen con horario, lugares, vehículo, chofer, cantidad de pasajeros
+y modalidad. Ve el día en curso y, una vez publicado, el siguiente.
 
 **Jornada.** El día de trabajo de la operación. Termina a la hora estimada de fin del
 último servicio no cancelado del día, más un margen configurable.
@@ -210,7 +208,7 @@ servicios en un período.
 
 **Horas de uso.** El tiempo de un servicio, desde el inicio de su viaje vacío hasta el fin
 de su regreso, lo mismo que sus kilómetros. Las de un vehículo en un período son la suma
-de las de los tramos de servicio que recorrió.
+de las de sus servicios.
 
 **Vehículo.** Un vehículo de la flota propia, con su patente, que no se repite, su
 categoría, de una lista configurable, y su capacidad en pasajeros, sin contar al chofer.
@@ -259,13 +257,13 @@ llamar "regular" a la modalidad individual.
 
 **Sincronización sin conexión.** La tablet trabaja siempre contra su almacenamiento local.
 Cuando hay señal, baja la última versión publicada, la marca de servicio en revisión, los
-hechos que registró la oficina, las correcciones de los cobros del chofer, los cambios de
-chofer en curso y el monto, la moneda o el sin cargo cambiados con el servicio iniciado,
-cuando el servicio queda finalizado. Baja también los parámetros y las listas que usa la
-tablet, los choferes activos con su PIN como resumen, los PIN restablecidos, los choferes
-desactivados y el vehículo asociado a la tablet. Al tomar turno, baja también los hechos
-y las confirmaciones del día de los servicios del chofer. Sube los hechos, las posiciones
-y las confirmaciones de versión registrados mientras no había conexión.
+hechos que registró la oficina, las correcciones de los cobros del chofer y el monto, la
+moneda o el sin cargo cambiados con el servicio iniciado, cuando el servicio queda
+finalizado. Baja también los parámetros y las listas que usa la tablet, los choferes
+activos con su PIN como resumen, los PIN restablecidos, los choferes desactivados y el
+vehículo asociado a la tablet. Al tomar turno, baja también los hechos y las
+confirmaciones del día de los servicios del chofer. Sube los hechos, las posiciones y las
+confirmaciones de versión registrados mientras no había conexión.
 
 **Idempotencia.** Propiedad por la que reenviar el mismo dato no lo duplica. Cada hecho y
 cada posición nace en la tablet con un identificador único (UUID), y el servidor ignora el

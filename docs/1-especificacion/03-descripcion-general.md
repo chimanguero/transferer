@@ -22,22 +22,23 @@ alta uno nuevo en el momento si no existe.
 
 **3. Reservas.**
 Alta, edición y copia de reservas con su nombre de referencia, tipo de traslado,
-modalidad, sentido, cantidad de pasajeros, monto, moneda, quién cobra (chofer, oficina,
-proveedor o sin cargo) y observaciones. Reservas recurrentes. Lista de pasajeros
-opcional, que puede hacer falta para el cruce a Chile. Cancelación.
+modalidad, sentido, cantidad de pasajeros, monto, moneda, quién cobra (chofer, oficina o
+sin cargo) y observaciones. Reservas recurrentes. Lista de pasajeros opcional, que puede
+hacer falta para el cruce a Chile. Cancelación.
 
 **4. Despacho.** Calendario de reservas y servicios por día, semana y mes, con la
 disponibilidad de vehículos y choferes, y las horas y servicios acumulados de cada chofer
 en el período para repartir el trabajo de forma pareja. Armado y modificación de servicios
 agrupando reservas, reparto de un grupo grande en varios vehículos, orden de las paradas
-y asignación de vehículo y chofer o tercerización a un proveedor. El sistema impide
-superar la capacidad de un vehículo, superponer servicios del mismo vehículo o chofer y
-usar un vehículo no disponible. Si un cambio en una reserva o en la disponibilidad de un
-vehículo rompe esas reglas o deja un servicio sin reservas, marca los servicios afectados
-en conflicto. Un servicio en conflicto conserva lo asignado, se destaca en el despacho y
-no se publica hasta que se resuelva. Publicación del día con versión numerada, publicación
-o reversión de cada cambio posterior y seguimiento de qué tablet recibió cada versión y si
-el chofer la confirmó. Registro de hechos en lugar del chofer cuando hace falta.
+y asignación de vehículo y chofer o tercerización a un proveedor. Un cambio que supera la
+capacidad de un vehículo, superpone servicios del mismo vehículo o chofer, usa un vehículo
+no disponible o junta una reserva grupal con otras se guarda, con una advertencia, y deja
+el servicio en conflicto. Lo mismo un cambio en una reserva que deja un servicio sin
+reservas. Un servicio en conflicto conserva lo asignado, se destaca en el
+despacho y no se publica hasta que se resuelva. Publicación del día con versión numerada,
+publicación o reversión de cada cambio posterior y seguimiento de qué tablet recibió cada
+versión y si el chofer la confirmó. Registro de hechos en lugar del chofer cuando hace
+falta.
 
 **5. Ejecución del servicio (aplicación del chofer).** Hoja de ruta del día en la tablet,
 con los servicios de toda la empresa, los cambios de cada versión destacados, la
@@ -59,9 +60,10 @@ kilómetros de los servicios y avisos a la manager.
 Estado de cobro de cada reserva, cobros registrados por el chofer o por la oficina y lo
 pendiente de cada reserva. Montos siempre con su moneda original. Un cobro en otra moneda
 guarda cuánto cubre en la moneda de la reserva, según una cotización. El cobro del chofer
-usa la vigente a la hora del cobro. El de la oficina o de un proveedor, la que carga la
-manager. La manager puede corregir un cobro. Cotizaciones diarias del Banco Central, que
-la manager puede sobrescribir para el día o dejar de cargar en forma automática. Si no se
+usa la vigente a la hora del cobro. El de la oficina, la que carga la manager. Lo que
+cobra un proveedor lo registra la manager como cobro de la oficina. La manager puede
+corregir un cobro. Cotizaciones diarias del Banco Central de los pares con ARS, que la
+manager puede sobrescribir para el día o dejar de cargar en forma automática. Si no se
 pueden obtener, se sigue con la última y la manager recibe un aviso.
 
 **8. Flota y personal.**
@@ -128,7 +130,7 @@ Ejecuta los servicios y registra lo que pasa en el viaje. Nunca modifica reserva
 asignaciones, solo registra hechos. Es un usuario sin contraseña que se identifica con su
 PIN y usa exclusivamente la tablet del vehículo, sin acceso a la aplicación web. Ve los
 servicios de toda la empresa del día y, una vez publicado, los del día siguiente. De los
-servicios en los que es el chofer del servicio ve el detalle y de los demás, un resumen.
+servicios que tiene asignados ve el detalle y de los demás, un resumen.
 Solo ve montos de dinero cuando le toca cobrar a él. Son seis.
 
 **Dirección.** El dueño de la empresa. Ve toda la operación (despacho, mapa de la flota,

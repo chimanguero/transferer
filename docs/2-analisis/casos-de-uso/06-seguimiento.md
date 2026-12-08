@@ -98,10 +98,10 @@ iniciado.
 - **Recorrido.** Las posiciones en orden de la hora en que pasaron (RNF3), en la hora de
   la operación (R5), con el chofer de cada turno y los kilómetros (RF6.5).
 - **De un vehículo.** El usuario elige el vehículo y el período. Solo hay posiciones de
-  los turnos (R7). Entre turnos no hay recorrido. Los kilómetros son la suma de los
-  tramos de servicio que recorrió en el período.
-- **De un servicio.** Las posiciones de sus tramos de servicio, del turno del chofer de
-  cada tramo, con sus paradas y sus llegadas.
+  los turnos (R7). Entre turnos no hay recorrido. Los kilómetros son la suma de los de
+  los servicios que recorrió en el período.
+- **De un servicio.** Las posiciones del turno del chofer asignado desde el inicio del
+  viaje vacío hasta el fin del regreso, con sus paradas y sus llegadas.
 - **Kilómetros de un servicio.** Incluyen el viaje vacío hasta su primera parada, el
   itinerario y el regreso después de la última parada.
 - **Primera y última parada.** La primera y la última con una llegada registrada y no
@@ -113,30 +113,24 @@ iniciado.
   Si el turno no tiene ninguna detención antes, empieza con el turno.
 - **Regreso.** Termina en la primera detención después de salir de la última parada. Si
   el turno se cierra antes, termina con el turno.
-- **Servicios seguidos.** Los tramos de dos servicios no se superponen. El recorrido entre
-  la última parada de un servicio y la primera del siguiente cuenta una sola vez, como
-  viaje vacío del siguiente. El viaje vacío nunca empieza antes de la última llegada del
-  servicio anterior en el mismo turno.
-- **Horas de uso.** Cada servicio cuenta el tiempo de los mismos tramos que sus
-  kilómetros, desde el inicio del viaje vacío, o desde un cambio de chofer en curso,
-  hasta el fin del regreso, o hasta el cambio.
-- **Kilómetros por vehículo y por chofer.** La suma de los tramos de servicio que recorrió
-  cada uno. Los movimientos fuera de los servicios no suman. Un turno sin servicios no
-  suma kilómetros a ningún servicio. El recorrido del vehículo muestra sus posiciones.
-- **Chofer del servicio.** El recorrido y los kilómetros del servicio salen de las
-  posiciones de la tablet donde el chofer del servicio tiene el turno abierto, sea o no
-  la del vehículo asignado. Sin turno abierto del chofer del servicio, el servicio no
-  tiene recorrido. Las posiciones de otro chofer en el vehículo asignado son de su turno
-  y no cuentan para el servicio.
-- **Vehículo de los kilómetros.** Los kilómetros de un servicio suman al vehículo que
-  hizo el recorrido, el de la tablet de donde salen las posiciones, sea o no el asignado.
-- **Cambio de chofer en curso.** Si otro chofer toma turno en la tablet donde el chofer
-  del servicio tiene el turno abierto, con el servicio iniciado (CU-01.14), el servicio
-  tiene un tramo por chofer. Hasta el cambio, con las posiciones del turno del chofer
-  anterior. Desde el cambio, con las del turno del nuevo.
-- **Tramos de un servicio.** Los kilómetros de cada tramo suman al chofer del tramo y al
-  vehículo que hizo el recorrido. Las horas de uso, al vehículo. Los del servicio suman
-  todos sus tramos.
+- **Servicios seguidos.** Los recorridos de dos servicios no se superponen. El recorrido
+  entre la última parada de un servicio y la primera del siguiente cuenta una sola vez,
+  como viaje vacío del siguiente. El viaje vacío nunca empieza antes de la última
+  llegada del servicio anterior en el mismo turno.
+- **Horas de uso.** Cada servicio cuenta el tiempo del mismo recorrido que sus
+  kilómetros, desde el inicio del viaje vacío hasta el fin del regreso.
+- **Kilómetros por vehículo y por chofer.** La suma de los de sus servicios. Los de un
+  servicio suman al chofer asignado. Los movimientos fuera de los servicios no suman. Un
+  turno sin servicios no suma kilómetros a ningún servicio. El recorrido del vehículo
+  muestra sus posiciones.
+- **Chofer asignado.** El recorrido y los kilómetros del servicio salen de las posiciones
+  de la tablet donde el chofer asignado tiene el turno abierto, sea o no la del vehículo
+  asignado. Sin turno abierto del chofer asignado, el servicio no tiene recorrido. Las
+  posiciones de otro chofer en el vehículo asignado son de su turno y no cuentan para el
+  servicio (CU-01.14, 5B).
+- **Vehículo de los kilómetros.** Los kilómetros y las horas de uso de un servicio suman
+  al vehículo que hizo el recorrido, el de la tablet de donde salen las posiciones, sea o
+  no el asignado.
 - **Datos sin señal.** El recorrido muestra las posiciones que llegaron al servidor. Las
   que la tablet guardó sin señal aparecen cuando sincroniza (CU-05.13).
 - **Tablet apagada en un servicio.** El período apagado queda sin posiciones. Las horas
@@ -181,11 +175,11 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
    la hora de llegada (R16).
 3. Pasados la hora prevista y el margen, el servidor da un aviso a la manager (CU-10.01)
    con el vehículo, el chofer, el servicio, la parada, su hora prevista, la última
-   sincronización de la tablet donde el chofer del servicio tiene el turno abierto y la
-   hora de su última posición (RF6.6). Da un solo aviso por parada.
+   sincronización de la tablet donde el chofer asignado tiene el turno abierto y la hora
+   de su última posición (RF6.6). Da un solo aviso por parada.
 4. De cada servicio iniciado, el servidor revisa las posiciones recibidas de la tablet
-   donde el chofer del servicio tiene el turno abierto (CU-06.01), sea o no la del
-   vehículo asignado.
+   donde el chofer asignado tiene el turno abierto (CU-06.01), sea o no la del vehículo
+   asignado.
 5. Si el vehículo está detenido fuera de las paradas del servicio más de un tiempo
    configurable (CU-10.04), el servidor da un aviso a la manager (CU-10.01) con el
    vehículo, el chofer, el servicio, la posición, desde cuándo está detenido y la hora de
@@ -228,14 +222,14 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
   1. Pasa cuando la llegada a otra parada del servicio, registrada y no anulada, es
      posterior a la hora prevista de la parada y anterior al fin de su margen.
   2. El servidor no da el aviso de llegada de esa parada.
-- **4A. El chofer del servicio no tiene turno abierto.**
+- **4A. El chofer asignado no tiene turno abierto.**
   1. No hay posiciones del servicio (R7) ni aviso de detención.
   2. El aviso de llegada a horario sigue (paso 2), sin la última sincronización ni la
      última posición.
-  3. Si otro chofer está en turno en el vehículo asignado sin un cambio de chofer en
-     curso, sus posiciones son de su turno y no cuentan para el servicio. El aviso de que
-     tomó turno en un vehículo con servicios de otro chofer lo da CU-01.14 (RF1.20).
-- **4B. El chofer del servicio está en turno en otro vehículo.**
+  3. Si otro chofer está en turno en el vehículo asignado, sus posiciones son de su turno
+     y no cuentan para el servicio. El aviso de que tomó turno en un vehículo con
+     servicios de otro chofer lo da CU-01.14 (RF1.20).
+- **4B. El chofer asignado está en turno en otro vehículo.**
   1. El servidor usa las posiciones de ese turno, las del vehículo en el que está.
   2. El aviso de que tomó turno en un vehículo distinto del de sus servicios lo da
      CU-01.14 (RF1.20).
@@ -246,11 +240,6 @@ reservas, las asignaciones, los servicios y sus estados no cambian (R8).
      (RNF3).
   2. Da el aviso de detención solo si la detención sigue en la última posición recibida.
      Una detención ya terminada se ve en el recorrido (CU-06.03).
-- **4E. Otro chofer toma turno en la tablet con el servicio iniciado (CU-01.14).**
-  1. Es un cambio de chofer en curso. Desde el cambio, el chofer nuevo es el chofer del
-     servicio.
-  2. El servidor usa las posiciones de su turno, como el recorrido (CU-06.03). El aviso
-     del paso 3 lleva la última sincronización de la tablet donde tomó turno.
 - **5A. El vehículo está detenido dentro del radio de parada de una parada del servicio.**
   1. No hay aviso de detención. La llegada la detecta la tablet (CU-05.04).
 

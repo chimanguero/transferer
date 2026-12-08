@@ -597,25 +597,23 @@ cerrado por otro chofer (RF1.18) y la pantalla no muestra nada del chofer anteri
   2. La pantalla no muestra nada del chofer anterior (RF1.19). Desde el cierre, los hechos
      y las posiciones se atribuyen al chofer nuevo.
   3. El cierre sube con la sincronización, junto con el turno nuevo.
-- **5B. El chofer anterior era el chofer del servicio de un servicio iniciado.**
-  1. Es un cambio de chofer en curso. Sigue en 5A.
-  2. Desde el cambio, el chofer nuevo es el chofer del servicio. Ve su detalle y, en las
-     reservas que cobra el chofer, el monto a cobrar (R13), y registra los hechos que
-     faltan (CU-05.03, 1C).
-  3. El chofer anterior lo ve como ajeno y deja de registrar sus hechos (CU-05.01, 3D).
-  4. El cambio baja a todas las tablets, sin publicación (CU-05.13, 5F). La asignación no
-     cambia (R6).
-  5. El servicio tiene un tramo por chofer, para el recorrido, los kilómetros y las horas
-     de uso (CU-06.03). La vigilancia sigue con el turno del chofer nuevo (CU-06.04, 4E).
-  6. Al recibir el turno, el servidor da el aviso de 9B.
+- **5B. El chofer anterior es el asignado de un servicio iniciado.**
+  1. Sigue en 5A. La asignación no cambia (R6).
+  2. El servicio sigue siendo del chofer asignado. El chofer nuevo lo ve como ajeno, sin
+     montos ni datos de pasajeros y contactos (R13), y no registra sus hechos (CU-05.01,
+     3D).
+  3. Las posiciones del turno nuevo no cuentan para el servicio (CU-06.03).
+  4. Al recibir el turno, el servidor da el aviso de 9B. La manager registra los hechos
+     que faltan en lugar del chofer (CU-04.13). Los hechos que registró la tablet cuentan
+     con su hora (CU-05.13, 3B).
 - **5C. El chofer tiene un turno abierto en otra tablet.**
   1. Los dos turnos siguen abiertos. El otro se cierra en su tablet (CU-01.15, CU-01.16 o
      el cierre por otro chofer).
   2. El tiempo superpuesto cuenta una sola vez en las horas trabajadas (CU-08.01).
-- **8A. El chofer del servicio sigue en otro vehículo.**
+- **8A. El chofer asignado sigue en otro vehículo.**
   1. El chofer de un servicio iniciado toma turno en la tablet de otro vehículo.
   2. La tablet le muestra el servicio como propio, con los hechos ya registrados en la
-     otra tablet (CU-05.13, 1B), y el chofer registra los que faltan (CU-05.03, 1E).
+     otra tablet (CU-05.13, 1B), y el chofer registra los que faltan (CU-05.03, 1D).
   3. La asignación no cambia (R6). El servidor da el aviso de 9A.
 - **9A. El vehículo de la tablet es distinto del de los servicios del chofer en el día.**
   1. El chofer tiene servicios no cancelados en la última versión publicada del día y
@@ -626,7 +624,7 @@ cerrado por otro chofer (RF1.18) y la pantalla no muestra nada del chofer anteri
 - **9B. El vehículo de la tablet tiene servicios del día asignados a otro chofer.**
   1. El servidor da un aviso a la manager con el chofer del turno, el vehículo y el
      chofer asignado (CU-10.01, RF1.20).
-  2. Incluye el cambio de chofer en curso (5B).
+  2. Incluye el vehículo con un servicio iniciado del chofer anterior (5B).
 - **9C. Se dan 9A y 9B.**
   1. El servidor da los dos avisos.
 

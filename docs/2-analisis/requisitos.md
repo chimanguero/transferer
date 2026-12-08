@@ -95,7 +95,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.7 | Ordenar las paradas de un servicio. | Manager | Alta | |
 | RF4.8 | Asignar un vehículo y un chofer a un servicio, proponiendo el vehículo habitual del chofer, y cambiarlos. | Manager | Alta | R6 |
 | RF4.9 | Tercerizar un servicio a un proveedor. | Manager | Alta | |
-| RF4.10 | Impedir que un servicio supere la capacidad del vehículo entre algún par de paradas, se superponga con otro del mismo vehículo o chofer, use un vehículo no disponible o junte una reserva grupal con otras. | Sistema | Alta |  |
+| RF4.10 | Advertir al guardar, con lo que choca, cuando un servicio supera la capacidad del vehículo entre algún par de paradas, se superpone con otro del mismo vehículo o chofer, usa un vehículo no disponible o junta una reserva grupal con otras. El cambio se guarda y el servicio queda en conflicto (RF4.19). | Sistema | Alta |  |
 | RF4.11 | Publicar el día. | Manager | Alta | |
 | RF4.12 | Ver los cambios de reservas y servicios hechos después de publicar, y publicarlos o revertirlos. | Manager | Alta | |
 | RF4.13 | Ver qué versión de la hoja de ruta recibió cada tablet y si el chofer confirmó que la vio. | Manager, Dirección | Alta | R1, R18 |
@@ -104,8 +104,8 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.16 | Ver los hechos registrados en cada servicio, con quién los registró y cuándo. | Manager, Dirección | Alta | R9 |
 | RF4.17 | Registrar un hecho de un servicio en lugar del chofer. | Manager | Alta | R8 |
 | RF4.18 | Modificar el horario, las reservas y las paradas de un servicio. | Manager | Alta | |
-| RF4.19 | Marcar en conflicto los servicios que dejan de cumplir RF4.10, que dejan de cubrir una reserva, que quedan sin reservas, cuyas paradas hay que volver a ordenar o cuyo reparto del monto, o lo que cobra el proveedor, deja de corresponder con la reserva, por un cambio en una reserva, en el horario de un servicio o en la disponibilidad de un vehículo, y los que se inician con la cancelación pendiente. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta |  |
-| RF4.20 | *Descartado.* Lo cubren CU-01.14 y CU-04.13. | | | |
+| RF4.19 | Marcar en conflicto los servicios que no cumplen RF4.10, que dejan de cubrir una reserva, que quedan sin reservas, cuyas paradas hay que volver a ordenar o cuyo reparto del monto deja de corresponder con la reserva, por cualquier cambio de la manager en una reserva, en un servicio, en su asignación, en un vehículo o en su disponibilidad, o por la reversión de un cambio, y los que se inician con la cancelación pendiente. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta |  |
+| RF4.20 | *Descartado.* La asignación de un servicio iniciado no cambia (CU-04.06, 2A). | | | |
 | RF4.21 | *Descartado.* Lo cubre RF4.19. | | | |
 
 ## Módulo 5. Ejecución del servicio
@@ -147,7 +147,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF6.2 | Ver en un mapa la última posición de cada vehículo en turno, con su antigüedad, el chofer y el servicio iniciado. | Manager, Dirección | Alta | |
 | RF6.3 | Ver el recorrido de un vehículo en un período. | Manager, Dirección | Alta | |
 | RF6.4 | Ver el recorrido de un servicio. | Manager, Dirección | Alta | |
-| RF6.5 | Calcular los kilómetros de cada servicio, con el viaje vacío desde la última detención antes de salir hacia su primera parada y el regreso hasta la primera detención después de la última, y los de cada vehículo y cada chofer como la suma de los tramos de servicio que recorrió. Calcular las horas de uso de cada servicio, con los mismos tramos que sus kilómetros, y las de cada vehículo como la suma de las de sus tramos de servicio. Los movimientos fuera de los servicios no suman. | Sistema | Alta | R7 |
+| RF6.5 | Calcular los kilómetros de cada servicio, con el viaje vacío desde la última detención antes de salir hacia su primera parada y el regreso hasta la primera detención después de la última, y los de cada vehículo y cada chofer como la suma de los de sus servicios. Calcular las horas de uso de cada servicio, con el mismo recorrido que sus kilómetros, y las de cada vehículo como la suma de las de sus servicios. Los movimientos fuera de los servicios no suman. | Sistema | Alta | R7 |
 | RF6.6 | Dar un aviso a la manager cuando un vehículo no llegó a una parada a horario. | Sistema | Alta | R8, R16 |
 | RF6.7 | Dar un aviso a la manager cuando un vehículo con un servicio iniciado está detenido fuera de una parada más de un tiempo configurable. | Sistema | Media | R8, R16 |
 | RF6.8 | Reducir el recorrido guardado de más de 12 meses a lo que fija R7. | Sistema | Alta | R7 |
@@ -158,11 +158,11 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | Código | Requisito | Usuarios | Prioridad | Origen |
 |---|---|---|---|---|
 | RF7.1 | Ver el estado de cobro de cada reserva (cobrada, pendiente, sin monto, sin cargo o cancelada) y lo que falta cobrar, en la moneda de la reserva. | Manager, Dirección | Alta | R10 |
-| RF7.2 | Registrar desde la oficina un cobro de la oficina o de un proveedor, total o parcial, con lo recibido, su moneda, el medio de pago y, si la moneda es otra que la de la reserva, la cotización. | Manager | Alta | R10, R11 |
-| RF7.3 | Calcular cuánto cubre un cobro en la moneda de la reserva, con una sola cotización, la del par de monedas del cobro y de la reserva: la vigente a la hora del cobro en un cobro del chofer y la que cargó la manager en uno de la oficina o de un proveedor. | Sistema | Alta | R10 |
-| RF7.4 | Guardar cada mañana la cotización oficial del BCRA de cada par de monedas de la operación. | Sistema | Alta | |
+| RF7.2 | Registrar desde la oficina un cobro de la oficina, total o parcial, con lo recibido, su moneda, el medio de pago y, si la moneda es otra que la de la reserva, la cotización. | Manager | Alta | R10, R11 |
+| RF7.3 | Calcular cuánto cubre un cobro en la moneda de la reserva, con una sola cotización, la del par de monedas del cobro y de la reserva: la vigente a la hora del cobro en un cobro del chofer y la que cargó la manager en uno de la oficina. | Sistema | Alta | R10 |
+| RF7.4 | Guardar cada mañana la cotización oficial del BCRA de cada par de monedas de la operación con ARS. | Sistema | Alta | |
 | RF7.5 | Si no se pudo obtener la cotización del día, seguir con la última guardada y dar un aviso a la manager. | Sistema | Media | |
-| RF7.6 | Fijar la cotización del día de cada par de monedas, y desactivar o volver a activar la carga automática. | Manager | Alta |  |
+| RF7.6 | Fijar la cotización del día de cada par de monedas con ARS, y desactivar o volver a activar la carga automática. | Manager | Alta |  |
 | RF7.7 | Corregir cualquier dato que registró una persona en un cobro con un registro nuevo vinculado al original, y anular un cobro mal registrado. | Manager | Alta | R9 |
 | RF7.8 | Ver las reservas con cobro pendiente y los cobros no realizados, con su motivo. | Manager, Dirección | Alta | |
 | RF7.9 | Ver los cobros de un período, por quién cobró, moneda y medio de pago. | Manager, Dirección | Alta | R10 |

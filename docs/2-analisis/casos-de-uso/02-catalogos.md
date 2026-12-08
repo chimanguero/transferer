@@ -125,8 +125,8 @@ independientes a los que se tercerizan servicios, y vincular cada uno con su cli
   con un solo proveedor. La manager cambia o saca el vínculo.
 - **Uso del vínculo.** El vínculo se muestra en el proveedor y en el cliente. No calcula
   saldos entre los dos, que quedan para la expansión de finanzas.
-- **Proveedor desactivado.** Sus servicios tercerizados y sus cobros lo conservan. No se
-  ofrece al tercerizar (CU-04.07).
+- **Proveedor desactivado.** Sus servicios tercerizados lo conservan. No se ofrece al
+  tercerizar (CU-04.07).
 - **Desde dónde.** Desde el catálogo (CU-02.07), o sin salir del servicio (CU-04.07, 2A).
 - **Datos en la tablet.** El nombre del proveedor baja con la hoja de ruta publicada. El
   chofer lo ve en el resumen de los servicios ajenos tercerizados, en lugar del vehículo y
@@ -158,7 +158,7 @@ empresas contratantes para coordinar la búsqueda de los pasajeros.
 - **Desde dónde.** Desde el catálogo (CU-02.07), o sin salir de la reserva o del molde
   (CU-03.01, 7A; CU-03.02, 3A; CU-03.05, 3B; CU-03.06, 5C).
 - **Datos en la tablet.** El nombre y el teléfono del contacto bajan con la hoja de ruta
-  publicada. Los ve solo el chofer del servicio, en el detalle de la reserva, y los usa
+  publicada. Los ve solo el chofer asignado, en el detalle de la reserva, y los usa
   para llamar (CU-05.12). El resumen de los servicios ajenos no los muestra. La tablet los
   borra de los días terminados, una vez enviados sus hechos (CU-05.14, RF5.23, R13).
 
@@ -170,7 +170,7 @@ empresas contratantes para coordinar la búsqueda de los pasajeros.
 | Nombre | Gestionar vehículos |
 | Actor | Manager |
 | Nivel | Breve |
-| Requisitos | RF2.6, RF2.9 |
+| Requisitos | RF2.6, RF2.9, RF4.19 |
 | Restricciones | R6, R13, R24 |
 
 **Objetivo.** Dar de alta, modificar y desactivar los vehículos de la flota propia.
@@ -184,10 +184,12 @@ empresas contratantes para coordinar la búsqueda de los pasajeros.
 - **Capacidad.** La cantidad de pasajeros que lleva, sin contar al chofer. Es un número
   entero mayor que cero. La usa el control de capacidad entre cada par de paradas
   (RF4.10).
-- **Capacidad que baja.** Si la capacidad nueva es menor que la cantidad máxima de
-  pasajeros a bordo entre dos paradas de un servicio del vehículo que no se inició ni
-  está cancelado, el sistema no guarda y lista esos servicios. La manager los cambia
-  antes (CU-04.04, CU-04.06, CU-04.07).
+- **Capacidad que baja (RF4.19).** Si la capacidad nueva es menor que la cantidad máxima
+  de pasajeros a bordo entre dos paradas de un servicio del vehículo que no se inició ni
+  está cancelado, al guardar el sistema advierte y lista esos servicios. Guarda la
+  capacidad y marca esos servicios en conflicto. No se publican hasta que la manager los
+  resuelve (CU-04.04, CU-04.05, CU-04.06, CU-04.07). Un servicio publicado muestra la
+  marca de servicio en revisión por la oficina (RF5.26).
 - **Vehículo desactivado.** No se ofrece al asignar un servicio (CU-04.02, CU-04.06), ni
   al asociar una tablet (CU-01.10), ni se propone como vehículo habitual de un chofer
   (CU-04.06). Sus servicios, sus turnos, sus recorridos y sus lecturas del odómetro se
@@ -223,12 +225,14 @@ marque en conflicto los servicios que lo usan en ese período.
   es posterior al inicio. Si no, el sistema indica el dato y no guarda.
 - **Motivo.** Texto libre, optativo.
 - **Varios períodos.** Un vehículo puede tener varios períodos de indisponibilidad.
-- **Efecto.** Mientras dura el período, el vehículo no figura libre (CU-04.02) y no se
-  puede asignar a un servicio cuyo horario se superpone con el período (RF4.10, CU-04.06).
-- **Servicios en conflicto (RF4.19).** Los servicios del vehículo que no se iniciaron ni
-  están cancelados y cuyo horario se superpone con el período quedan en conflicto, con el
-  motivo y el período. Conservan su vehículo, su chofer y sus reservas, se destacan en el
-  despacho y no se pueden publicar hasta que la manager los resuelva. Los resuelve
+- **Efecto.** Mientras dura el período, el vehículo no figura libre (CU-04.02). Asignarlo
+  a un servicio cuyo horario se superpone con el período deja el servicio en conflicto
+  (RF4.10, CU-04.06, 5A).
+- **Servicios en conflicto (RF4.19).** Al guardar el período, el sistema advierte y lista
+  los servicios del vehículo que no se iniciaron ni están cancelados y cuyo horario se
+  superpone con el período. Guarda el período y esos servicios quedan en conflicto, con
+  el motivo y el período. Conservan su vehículo, su chofer y sus reservas, se destacan en
+  el despacho y no se pueden publicar hasta que la manager los resuelva. Los resuelve
   cambiando su horario (CU-04.04) o su vehículo (CU-04.06), tercerizándolos (CU-04.07) o
   cancelándolos (CU-04.08).
 - **Servicio publicado.** El chofer sigue viendo la última versión publicada, con la

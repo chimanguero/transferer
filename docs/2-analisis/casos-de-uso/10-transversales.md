@@ -209,9 +209,9 @@ código.
   tiene (R1).
 - **Registro de cambios.** Guarda quién cambió qué parámetro, el valor anterior y el
   nuevo, y cuándo (RF10.3, CU-10.03).
-- **Lo que no es un parámetro.** La carga automática de cada par de monedas la activa y la
-  desactiva la manager (CU-07.05). Los usuarios, las tablets y los catálogos tienen sus
-  casos (módulos 1 y 2). Los secretos no son parámetros. Viven donde fija R23.
+- **Lo que no es un parámetro.** La carga automática de cada par de monedas con ARS la
+  activa y la desactiva la manager (CU-07.05). Los usuarios, las tablets y los catálogos
+  tienen sus casos (módulos 1 y 2). Los secretos no son parámetros. Viven donde fija R23.
 - **Sin intervención rutinaria.** El administrador cambia un parámetro ante una falla, una
   mejora o un pedido de asistencia (R19, RNF17).
 - **Datos visibles.** Los parámetros no llevan montos ni datos de pasajeros y contactos

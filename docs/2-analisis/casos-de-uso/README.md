@@ -53,7 +53,7 @@ uno.
 | CU-02.02 | Gestionar lugares | Manager | Breve | RF2.2, RF2.9 |
 | CU-02.03 | Gestionar proveedores | Manager | Breve | RF2.3, RF2.4, RF2.9 |
 | CU-02.04 | Gestionar contactos | Manager | Breve | RF2.5, RF2.9 |
-| CU-02.05 | Gestionar vehículos | Manager | Breve | RF2.6, RF2.9 |
+| CU-02.05 | Gestionar vehículos | Manager | Breve | RF2.6, RF2.9, RF4.19 |
 | CU-02.06 | Marcar un vehículo como no disponible | Manager | Breve | RF2.7, RF4.19 |
 | CU-02.07 | Buscar en un catálogo | Manager, Dirección | Breve | RF2.8 |
 
@@ -76,7 +76,7 @@ uno.
 |---|---|---|---|---|
 | CU-04.01 | Consultar el calendario de reservas y servicios | Manager, Dirección | Completo | RF4.1, RF4.2, RF4.15, RF4.19 |
 | CU-04.02 | Consultar la disponibilidad de vehículos y choferes | Manager, Dirección | Completo | RF4.3 |
-| CU-04.03 | Armar un servicio | Manager | Completo | RF4.5, RF4.7, RF4.10 |
+| CU-04.03 | Armar un servicio | Manager | Completo | RF4.5, RF4.7, RF4.10, RF4.19 |
 | CU-04.04 | Modificar un servicio | Manager | Completo | RF4.18, RF4.10, RF4.19 |
 | CU-04.05 | Repartir una reserva entre servicios | Manager | Completo | RF4.6, RF4.10, RF4.19 |
 | CU-04.06 | Asignar vehículo y chofer a un servicio | Manager | Completo | RF4.8, RF4.10, RF4.19 |
@@ -171,17 +171,19 @@ uno.
   (CU-03.02, 5C), la reversión de sus cambios pendientes y la publicación o la reversión
   de su cancelación pendiente (CU-04.10, 4E).
 - **Servicio que no puede seguir en su vehículo.** La asignación no cambia. Si el chofer
-  del servicio sigue en otro vehículo, toma turno en su tablet (CU-01.14) y registra los
-  hechos que faltan. Si sigue otro chofer en otro vehículo, la manager registra los hechos
-  en su lugar (CU-04.13). Lo que pasó queda como incidencia (CU-05.09, CU-04.13).
-- **Cambio de chofer en curso.** Lo inicia el chofer nuevo al tomar turno (CU-01.14,
-  5B). Lo siguen CU-04.06 (2A), CU-04.12 (2A y 2I), CU-04.13 (3A), CU-05.01 (3D y 3E),
-  CU-05.03 (1C y 1D), CU-05.08 (datos en la tablet), CU-05.13 (3B y 5F), CU-06.03,
-  CU-06.04 (4E), CU-07.06 (3C), CU-08.01, CU-08.02, CU-09.01, CU-09.02, CU-09.03,
-  CU-09.05 y CU-09.06.
-- **Servicios en conflicto.** CU-02.06, CU-03.02, CU-03.03 (3D), CU-03.04, CU-03.06,
-  CU-04.04 y CU-04.10 (4E) marcan servicios en conflicto (RF4.19). La manager los
-  resuelve con CU-04.04, CU-04.05, CU-04.06, CU-04.07 o CU-04.08.
+  asignado sigue en otro vehículo, toma turno en la tablet de ese vehículo (CU-01.14) y
+  registra los hechos que faltan. Si sigue otro chofer en otro vehículo, la manager
+  registra los hechos en su lugar (CU-04.13). Lo que pasó queda como incidencia
+  (CU-05.09, CU-04.13).
+- **Otro chofer en un vehículo con un servicio iniciado.** La asignación no cambia sola.
+  Sale el aviso de RF1.20 (CU-01.14) y la manager registra los hechos que faltan con
+  CU-04.13. Los hechos que registre esa tablet cuentan con su hora.
+- **Servicios en conflicto.** Un cambio que incumple RF4.10 se guarda, con una
+  advertencia que dice qué choca, y deja el servicio en conflicto. Los datos inválidos
+  siguen sin guardarse. CU-02.05, CU-02.06, CU-03.02, CU-03.03 (3D), CU-03.04, CU-03.06,
+  CU-04.03 (3B), CU-04.04, CU-04.05 (7C), CU-04.06 (5A) y CU-04.10 (3F y 4E) marcan
+  servicios en conflicto (RF4.19). La manager los resuelve con CU-04.04, CU-04.05,
+  CU-04.06, CU-04.07 o CU-04.08.
 - **Avisos.** CU-01.14, CU-01.17, CU-06.04, CU-06.05, CU-07.04 y CU-10.05 dan sus avisos
   con CU-10.01.
 - **Tareas automáticas.** Corren en el servidor. CU-10.05 cubre la copia nocturna, las

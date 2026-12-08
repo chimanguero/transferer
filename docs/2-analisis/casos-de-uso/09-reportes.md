@@ -59,9 +59,6 @@ demostraciones usan datos inventados (R24).
   con su última versión publicada y la marca de servicio en revisión por la oficina, como
   en la tablet (RF5.26).
 - **Servicio cancelado.** Si la versión lleva su cancelación, figura cancelado.
-- **Cambio de chofer en curso.** No cambia la asignación ni genera una versión. El
-  servicio figura con el chofer asignado. El chofer de cada tramo se ve en los hechos del
-  servicio (CU-04.12, 2I).
 - **Día posterior al siguiente.** Se exporta igual (CU-04.09, 4B).
 - **Desde dónde.** Desde un día publicado en el calendario (CU-04.01) o al publicar el
   día (CU-04.09, 5A).
@@ -84,10 +81,10 @@ la manager lo comparta con los choferes.
 
 **Reglas.**
 
-- **Qué lleva.** Los servicios del día de la última versión publicada, con los cambios de
-  chofer en curso, en orden de hora y con el número de la versión. De cada servicio, el
-  resumen que la tablet muestra de los servicios ajenos: horario, lugares, vehículo,
-  chofer del servicio, cantidad de pasajeros y modalidad (CU-05.01).
+- **Qué lleva.** Los servicios del día de la última versión publicada, en orden de hora y
+  con el número de la versión. De cada servicio, el resumen que la tablet muestra de los
+  servicios ajenos: horario, lugares, vehículo, chofer asignado, cantidad de pasajeros y
+  modalidad (CU-05.01).
 - **Formatos.** PDF y Excel. En Excel, una sola hoja compacta, lista para copiar y pegar
   como imagen en un mensaje.
 - **Sin montos ni datos de pasajeros.** No lleva montos, nombres de referencia ni datos de
@@ -98,8 +95,6 @@ la manager lo comparta con los choferes.
   vehículo y el chofer.
 - **Servicio cancelado.** Si la versión lleva su cancelación, figura cancelado.
 - **Cambios desde la primera versión.** Como en la hoja de ruta (CU-09.01).
-- **Cambio de chofer en curso.** Desde que el chofer nuevo toma turno con el servicio
-  iniciado (CU-01.14), el servicio figura con él como chofer del servicio.
 - **Compartir.** La manager comparte el archivo con los choferes por fuera del sistema. El
   sistema no envía nada (R18).
 - **Archivo ya compartido.** No cambia con las versiones nuevas. Ante una versión nueva,
@@ -125,20 +120,18 @@ para que la manager se lo comparta.
 
 **Reglas.**
 
-- **Qué lleva.** Los servicios del día de la última versión publicada, con los cambios de
-  chofer en curso, en los que el chofer es el chofer del servicio, en orden de hora, con
-  el número de la versión. De cada servicio, el horario, las paradas en orden, el vehículo
-  y, de cada reserva, el nombre de referencia, el tipo de traslado con sus datos propios,
-  la modalidad, la cantidad de pasajeros, el contacto con su teléfono, las observaciones
-  y los nombres de los pasajeros.
+- **Qué lleva.** Los servicios del día de la última versión publicada asignados al
+  chofer, en orden de hora, con el número de la versión. De cada servicio, el horario,
+  las paradas en orden, el vehículo y, de cada reserva, el nombre de referencia, el tipo
+  de traslado con sus datos propios, la modalidad, la cantidad de pasajeros, el contacto
+  con su teléfono, las observaciones y los nombres de los pasajeros.
 - **Formatos.** PDF y Excel, con el mismo contenido.
 - **Datos de pasajeros.** Los nombres, con el lugar y el vuelo propios de quien los tiene
   (CU-03.03, 3D). Sin documentos ni teléfonos de pasajeros, también en las reservas que
   cruzan a Chile (R13).
 - **Montos.** El monto de cada reserva que cobra el chofer, con su moneda (R10, R13). En
   una reserva repartida, solo lo que cobra en ese servicio. Las reservas que cobra la
-  oficina o el proveedor, las sin cargo y las que tienen monto cero en ese servicio no
-  llevan monto.
+  oficina, las sin cargo y las que tienen monto cero en ese servicio no llevan monto.
 - **Reserva repartida.** Lleva la cantidad de pasajeros de ese servicio y los nombres de
   toda la reserva, con los de ese servicio resaltados si el reparto los indica (CU-05.01,
   4D).
@@ -153,9 +146,6 @@ para que la manager se lo comparta.
   como en la hoja de ruta (CU-09.01).
 - **Servicio cancelado.** Si la versión lleva su cancelación, figura cancelado.
 - **Cambios desde la primera versión.** Como en la hoja de ruta (CU-09.01).
-- **Cambio de chofer en curso.** Desde que el chofer nuevo toma turno con el servicio
-  iniciado (CU-01.14), el servicio figura en su agenda y sale de la del anterior, como en
-  la tablet (CU-05.01, 3D y 3E).
 - **Chofer sin servicios en el día.** El sistema lo informa y no genera la agenda.
 - **Respaldo de la tablet (R12).** Si la tablet falla en la ruta, el chofer sigue con la
   agenda. La manager registra los hechos en su lugar (CU-04.13).
@@ -177,7 +167,7 @@ para que la manager se lo comparta.
 | Actor | Manager |
 | Nivel | Breve |
 | Requisitos | RF9.4 |
-| Restricciones | R5, R10, R13, R14, R24 |
+| Restricciones | R5, R13, R14, R24 |
 
 **Objetivo.** Exportar los datos de los servicios tercerizados a un proveedor, sin el
 valor de las reservas, para que la manager se los pase.
@@ -195,8 +185,6 @@ valor de las reservas, para que la manager se los pase.
   nombre de referencia, el tipo de traslado con sus datos propios, la modalidad, la
   cantidad de pasajeros, el contacto con su teléfono, las observaciones y los nombres de
   los pasajeros, con el lugar y el vuelo propios de quien los tiene (CU-03.03, 3D).
-- **Lo que cobra el proveedor.** En cada reserva que cobra el proveedor, lo que cobra en
-  ese servicio, con su moneda (CU-04.07, 3B; R10).
 - **Sin el valor de las reservas.** No lleva el monto de las reservas ni sus cobros
   (RF9.4).
 - **Documentos.** No lleva documentos ni teléfonos de pasajeros. La lista para la
@@ -240,8 +228,7 @@ Chile, para el cruce de la frontera.
 - **Cada pasajero.** Nombre, apellido, nacionalidad y documento, de la lista que cargó la
   manager (CU-03.03).
 - **Vehículo y chofer.** La patente del vehículo y el nombre del chofer o, si el servicio
-  está tercerizado, el proveedor. Con un cambio de chofer en curso, figura el chofer del
-  servicio.
+  está tercerizado, el proveedor.
 - **Reserva repartida.** Van los pasajeros que el reparto indica para este servicio. Si
   no se indicaron, va la lista completa de la reserva y el sistema muestra una
   advertencia.
@@ -287,24 +274,21 @@ tercerizados y los cobros registrados y pendientes de un período.
 - **Ocupación por tiempo (RF9.7).** De cada vehículo, sus horas de uso sobre las horas de
   operación por día, un parámetro (CU-10.04), por la cantidad de días del período en que
   el vehículo estuvo activo y no marcado como no disponible (CU-02.06). Las horas de uso
-  son las de sus tramos de servicio (RF6.5, CU-06.03).
+  son las de sus servicios (RF6.5, CU-06.03).
 - **Ocupación por asientos (RF9.7).** De cada vehículo, el promedio de sus servicios
   del período que se iniciaron (iniciados o finalizados). En cada servicio, la cantidad
   máxima de pasajeros a bordo registrados, sobre la capacidad del vehículo.
-- **Horas de uso por tramo.** Con un cambio de chofer en curso, el vehículo cuenta los
-  tramos de los dos choferes (CU-08.02).
 - **Servicios sin horas de uso.** Los tercerizados, los cancelados, los que no se
-  iniciaron y los que no tienen posiciones del turno del chofer de cada tramo no suman
+  iniciaron y los que no tienen posiciones del turno del chofer asignado no suman
   tiempo (CU-08.02). Estos últimos figuran sin recorrido.
 - **Recorrido incompleto.** Las horas de uso incluyen el tiempo con la tablet apagada. El
   servicio figura con el recorrido incompleto (CU-06.03).
 - **Más de 12 meses.** Las horas de uso son las calculadas antes de reducir los
   recorridos (CU-06.05, R7).
 - **Servicios tercerizados (RF9.8).** Por proveedor, la cantidad de servicios
-  tercerizados del período, de sus reservas y de sus pasajeros, y lo que cobra el
-  proveedor, por moneda (CU-04.07, 3B). Los cancelados no figuran. De una reserva
-  repartida cuenta la parte de cada servicio. No se calcula el saldo con el proveedor,
-  que queda para la expansión de finanzas.
+  tercerizados del período, de sus reservas y de sus pasajeros. Los cancelados no
+  figuran. De una reserva repartida cuenta la parte de cada servicio. No se calcula el
+  saldo con el proveedor, que queda para la expansión de finanzas.
 - **Cobros registrados (RF9.9).** Los cobros del período, con lo recibido y su moneda,
   por moneda. Cada cobro cuenta con los valores de su última corrección (CU-07.06). Los
   anulados no suman (R9). Los registrados sin señal cuentan cuando la tablet sincroniza
