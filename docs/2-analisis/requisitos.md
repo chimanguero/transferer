@@ -97,14 +97,14 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF4.9 | Tercerizar un servicio a un proveedor. | Manager | Alta | |
 | RF4.10 | Advertir al guardar, con lo que choca, cuando un servicio supera la capacidad del vehículo entre algún par de paradas, se superpone con otro del mismo vehículo o chofer, usa un vehículo no disponible o junta una reserva grupal con otras. El cambio se guarda y el servicio queda en conflicto (RF4.19). | Sistema | Alta |  |
 | RF4.11 | Publicar el día. | Manager | Alta | |
-| RF4.12 | Ver los cambios de reservas y servicios hechos después de publicar, y publicarlos o revertirlos, salvo los de un servicio iniciado o finalizado, que bajan sin publicación. | Manager | Alta | |
+| RF4.12 | Ver los cambios de reservas y servicios hechos después de publicar, y publicarlos o revertirlos, salvo los de un servicio iniciado o finalizado, que no se publican. Bajan a la tablet sin publicación. También bajan los pendientes de un servicio que se inicia, salvo una cancelación pendiente. | Manager | Alta | |
 | RF4.13 | Ver qué versión de la hoja de ruta recibió cada tablet y si el chofer confirmó que la vio. | Manager, Dirección | Alta | R1, R18 |
 | RF4.14 | Cancelar un servicio. | Manager | Alta | |
 | RF4.15 | Ver el estado de cada servicio y si tiene cobros pendientes. | Manager, Dirección | Alta | |
 | RF4.16 | Ver los hechos registrados en cada servicio, con quién los registró y cuándo. | Manager, Dirección | Alta | R9 |
 | RF4.17 | Registrar un hecho de un servicio en lugar del chofer. | Manager | Alta | R8 |
 | RF4.18 | Modificar el horario, las reservas y las paradas de un servicio. | Manager | Alta | |
-| RF4.19 | Marcar en conflicto los servicios que no cumplen RF4.10, que dejan de cubrir una reserva, que quedan sin reservas, que dejan una reserva bajando antes de subir o cuyo reparto del monto deja de corresponder con la reserva, por cualquier cambio de la manager en una reserva, en un servicio, en su asignación, en un vehículo o en su disponibilidad, o por la reversión de un cambio, y los que se inician con su cancelación o la de una de sus reservas pendiente de publicar. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. | Sistema | Alta |  |
+| RF4.19 | Marcar en conflicto los servicios que no cumplen RF4.10, que dejan de cubrir una reserva, que quedan sin reservas, que dejan una reserva bajando antes de subir o cuyo reparto del monto deja de corresponder con la reserva, por cualquier cambio de la manager en una reserva, en un servicio, en su asignación, en un vehículo o en su disponibilidad, o por la reversión de un cambio, y los que se inician con su cancelación o la de una de sus reservas pendiente de publicar. Un servicio en conflicto conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se puede publicar hasta que se resuelva. Ningún conflicto de un servicio iniciado bloquea la publicación de su cancelación pendiente ni la de una de sus reservas. | Sistema | Alta |  |
 | RF4.20 | *Descartado.* El cambio de vehículo o de chofer de un servicio iniciado lo cubre RF4.8, sin tramos por vehículo (CU-04.06, 2A). | | | |
 | RF4.21 | *Descartado.* Lo cubre RF4.19. | | | |
 
@@ -115,7 +115,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF5.1 | Ver la hoja de ruta del día, con el detalle de los servicios propios y un resumen de los ajenos. | Chofer | Alta | R13 |
 | RF5.2 | Ver la hoja de ruta del día siguiente, una vez publicada. | Chofer | Alta | |
 | RF5.3 | Ver el monto de una reserva solo cuando la cobra el chofer. | Sistema | Alta | R13 |
-| RF5.4 | Recibir una notificación en la tablet cuando llega la primera versión del día, una versión que cambia los servicios propios o un cambio de un servicio propio iniciado o finalizado, con los cambios destacados. | Chofer | Alta | R18 |
+| RF5.4 | Recibir una notificación en la tablet cuando llega la primera versión del día, una versión que cambia los servicios propios o un cambio de un servicio propio iniciado o que lo vuelve a iniciado, con los cambios destacados. | Chofer | Alta | R18 |
 | RF5.5 | Confirmar que se vio la última versión y sus cambios. La confirmación cubre las versiones anteriores. | Chofer | Alta | R18 |
 | RF5.6 | Mostrar, durante un servicio iniciado, el servicio y un mapa con sus paradas y la posición del vehículo. Las paradas visitadas quedan marcadas. | Sistema | Alta | |
 | RF5.7 | Usar el mapa sin conexión, con la zona de operación guardada en la tablet. | Sistema | Alta | R1 |
@@ -137,7 +137,7 @@ Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
 | RF5.23 | Borrar de la tablet los nombres de referencia y los datos de pasajeros y contactos de los días terminados, una vez enviados sus hechos, y todos al revocarse su credencial. | Sistema | Alta | R13 |
 | RF5.24 | Abrir la aplicación sola al encender la tablet. | Sistema | Alta | R3 |
 | RF5.25 | Conservar en la tablet los hechos y posiciones enviados hasta que el servidor confirma una copia nocturna posterior. | Sistema | Alta | R1, R20 |
-| RF5.26 | Mostrar al chofer que un servicio publicado está en revisión por la oficina desde que entra en conflicto hasta que se publica el arreglo o se revierte el cambio, sin el detalle, con la última versión publicada. | Sistema | Alta | R6, R18 |
+| RF5.26 | Mostrar al chofer, sin el detalle, que un servicio está en revisión por la oficina: un servicio publicado, desde que entra en conflicto hasta que se publica el arreglo, se revierte el cambio o se inicia, y un servicio iniciado con su cancelación o la de una de sus reservas pendiente, hasta que se publica o se revierte. Los servicios iniciados o finalizados no la llevan por otros conflictos. | Sistema | Alta | R6, R18 |
 
 ## Módulo 6. Seguimiento de la flota
 

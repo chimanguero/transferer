@@ -170,10 +170,14 @@ uno.
 - **Servicios iniciados o finalizados.** La manager cambia cualquier dato de un servicio
   iniciado o finalizado y de sus reservas: horario, paradas, reservas, pasajeros, monto,
   moneda, sin cargo, asignación, tercerización y cancelación. El cambio no queda
-  pendiente ni se publica. Baja enseguida a la tablet, que le muestra al chofer asignado
-  que el servicio fue modificado (CU-03.02, 5C; CU-05.01, 3E). Los hechos ya registrados
-  se conservan y cuentan con su hora. La manager puede avisarle al chofer por teléfono
-  (R18). Si el servicio es de un día terminado, el cambio no baja a la tablet.
+  pendiente ni se publica. Baja enseguida a la tablet. En un servicio iniciado, la tablet
+  le muestra al chofer asignado que el servicio fue modificado (CU-03.02, 5C; CU-05.01,
+  3E). En un servicio finalizado, baja sin notificación, salvo que el cambio lo vuelva a
+  iniciado (CU-04.04, 2A). Los cambios pendientes de un servicio que
+  se inicia bajan como los de un iniciado, salvo una cancelación pendiente, que lo deja
+  en conflicto (CU-04.10, 4E). Los hechos ya registrados se conservan y cuentan con su
+  hora. La manager puede avisarle al chofer por teléfono (R18). Si el servicio es de un
+  día terminado, el cambio no baja a la tablet.
 - **Servicio que no puede seguir en su vehículo.** La asignación no cambia sola. Si el
   chofer asignado sigue en otro vehículo, toma turno en la tablet de ese vehículo
   (CU-01.14) y registra los hechos que faltan. La manager cambia el vehículo, el chofer o

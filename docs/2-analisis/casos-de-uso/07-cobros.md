@@ -150,8 +150,7 @@ existente cambia (R9). El monto, la moneda y quién cobra de la reserva no cambi
   3. La manager le avisa al chofer por teléfono, por fuera del sistema.
   4. La manager puede cambiar quién cobra (CU-03.02). Con el servicio publicado, publica
      el cambio (CU-04.10). Con el servicio iniciado o finalizado, el cambio baja
-     enseguida a la tablet
-     (CU-03.02, 5C).
+     enseguida a la tablet (CU-03.02, 5C).
 - **4A. Lo recibido es menos o más que lo que falta cobrar.**
   1. El sistema registra lo recibido sin clasificarlo como parcial o excedente. El estado
      de cobro lo calcula el servidor (CU-07.01).

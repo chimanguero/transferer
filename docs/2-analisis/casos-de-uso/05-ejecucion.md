@@ -22,8 +22,9 @@ faltan. La asignación no cambia sola. La manager puede cambiar el vehículo del
 (CU-04.06, 2A).
 
 La manager puede cambiar un servicio iniciado o finalizado. El cambio baja con la
-sincronización, sin publicación, y la tablet le muestra al chofer asignado que el
-servicio fue modificado (CU-05.01, 3E).
+sincronización, sin publicación. En un servicio iniciado, la tablet le muestra al chofer
+asignado que el servicio fue modificado (CU-05.01, 3E). En un servicio finalizado, el
+cambio baja sin notificación, salvo que lo vuelva a iniciado.
 
 El chofer puede recorrer las paradas en otro orden que el del itinerario. Las llegadas,
 automáticas o a mano, se registran en cualquier orden, sin advertencias. El orden del
@@ -96,10 +97,13 @@ llegada automática (R8). Los hechos que la manager registra o anula desde la we
 - **3A. El chofer no tiene servicios en el día.**
   1. La tablet lo informa y muestra el resumen de los servicios de toda la empresa.
 - **3B. Un servicio propio tiene la marca de revisión por la oficina.**
-  1. La tablet muestra que el servicio está en revisión por la oficina, sin el detalle del
-     conflicto, con la última versión publicada (RF5.26).
-  2. La marca se va cuando baja la versión con el arreglo o cuando la reversión saca el
-     conflicto (CU-04.10).
+  1. Pasa con un servicio publicado en conflicto, o con un servicio iniciado con su
+     cancelación o la de una de sus reservas pendiente (CU-04.10, 4E).
+  2. La tablet muestra que el servicio está en revisión por la oficina, sin el detalle
+     (RF5.26), con lo que tiene guardado.
+  3. La marca se va cuando baja la versión con el arreglo, cuando la reversión saca el
+     conflicto o cuando se publica o se revierte la cancelación (CU-04.10). En un
+     servicio publicado, también se va cuando se inicia sin una cancelación pendiente.
 - **3C. Un servicio está cancelado en la versión.**
   1. La tablet lo muestra cancelado.
 - **3D. El chofer tomó turno en un vehículo con un servicio iniciado de otro chofer.**
@@ -109,21 +113,25 @@ llegada automática (R8). Los hechos que la manager registra o anula desde la we
      servicio (CU-04.06, 2A), y el servicio pasa a ser propio del chofer del turno (3E), o
      registra los hechos que faltan (CU-04.13).
 - **3E. La oficina cambió un servicio propio iniciado o finalizado.**
-  1. El cambio baja con la sincronización, sin versión nueva (CU-05.13, 5F).
-  2. La tablet muestra el servicio con los datos nuevos y una notificación de servicio
-     modificado, con los cambios destacados (RF5.4). Si el servicio se canceló, lo
-     muestra cancelado.
-  3. La notificación sigue a la vista hasta que el chofer la cierra con un toque. No
+  1. El cambio baja con la sincronización, sin versión nueva (CU-05.13, 5F). Pasa
+     también con los cambios pendientes de un servicio que se inicia (CU-04.10, 4E).
+  2. Con el servicio iniciado, la tablet muestra el servicio con los datos nuevos y una
+     notificación de servicio modificado, con los cambios destacados (RF5.4). Si el
+     servicio se canceló, lo muestra cancelado.
+  3. Con el servicio finalizado, la tablet muestra los datos nuevos sin notificación. Si
+     el cambio lo vuelve a iniciado (CU-04.04, 2A), muestra la notificación como en el
+     paso 2.
+  4. La notificación sigue a la vista hasta que el chofer la cierra con un toque. No
      sube ninguna confirmación. Si el chofer no está en turno, espera a que tome turno.
-  4. Si el cambio le saca el servicio al chofer, porque cambió el chofer o se tercerizó,
+  5. Si el cambio le saca el servicio al chofer, porque cambió el chofer o se tercerizó,
      la tablet lo muestra como ajeno, en resumen (R13). Si se lo suma, lo muestra con su
      detalle y los hechos ya registrados.
-  5. La manager puede avisarle además por teléfono (R18).
+  6. La manager puede avisarle además por teléfono (R18).
 - **4A. Una reserva la cobra el chofer.**
   1. La tablet muestra el monto con su moneda (RF5.3, R10).
   2. Si la reserva está repartida, muestra solo lo que cobra en este servicio.
-  3. Si la manager cambió el monto, la moneda o el sin cargo con el servicio iniciado, la
-     tablet muestra los nuevos desde que bajan (3E).
+  3. Si la manager cambió el monto, la moneda o el sin cargo con el servicio iniciado o
+     finalizado, la tablet muestra los nuevos desde que bajan (3E).
 - **4B. Una reserva la cobra la oficina, es sin cargo o tiene monto cero en este
   servicio.**
   1. La tablet no muestra monto.
@@ -303,9 +311,10 @@ turno. Siguen las reglas de CU-05.01 sobre montos y datos de pasajeros y contact
   1. La tablet muestra la lista de paradas sin mapa, con una advertencia.
   2. El servicio y lo que falta registrar se muestran igual.
 - **2C. El servicio tiene la marca de revisión por la oficina.**
-  1. La tablet muestra la marca, sin el detalle del conflicto, con la última versión
-     publicada (RF5.26).
-  2. El chofer registra hechos en el servicio igual que sin la marca. La manager los ve
+  1. Pasa cuando se inició con su cancelación o la de una de sus reservas pendiente
+     (CU-04.10, 4E). Un servicio iniciado no lleva la marca por otros conflictos.
+  2. La tablet muestra la marca, sin el detalle (RF5.26).
+  3. El chofer registra hechos en el servicio igual que sin la marca. La manager los ve
      con el servicio (CU-04.12).
 - **3A. Una llegada fue anulada.**
   1. La parada vuelve a figurar sin visitar y su llegada vuelve a lo que falta registrar.
@@ -1041,11 +1050,14 @@ la hora de esta sincronización (RF5.21).
      terminado (CU-05.14).
 - **5F. Baja el cambio de un servicio iniciado o finalizado (CU-03.02, 5C).**
   1. Baja sin publicación y sin versión nueva. No cuenta en la recepción de versiones
-     (CU-04.11).
-  2. La tablet guarda el servicio con los datos nuevos y muestra la notificación de
-     servicio modificado al chofer asignado (CU-05.01, 3E).
+     (CU-04.11). Bajan igual los cambios pendientes de un servicio que se inicia, salvo
+     una cancelación pendiente (CU-04.10, 4E).
+  2. La tablet guarda el servicio con los datos nuevos. Con el servicio iniciado, o si
+     el cambio lo vuelve a iniciado, muestra la notificación de servicio modificado al
+     chofer asignado. Con el servicio finalizado, no la muestra (CU-05.01, 3E).
   3. Si el servicio pasó a otro chofer, la tablet donde ese chofer tiene el turno abierto
      baja también los hechos del servicio registrados en otras tablets, como en 1B.
+  4. Si el servicio es de un día terminado, no baja (CU-03.02, 5C; CU-05.14).
 - **9A. El servidor se restauró desde una copia.**
   1. La tablet vuelve a enviar lo que conserva. El servidor ignora lo que ya tenía
      (RNF8).

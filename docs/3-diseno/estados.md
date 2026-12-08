@@ -18,9 +18,9 @@ deja de corresponder.
 
 | Marca | De qué | Cuándo |
 |---|---|---|
-| **En conflicto** | Servicio | No cumple RF4.10 o alguna regla de RF4.19, por cualquier cambio de la manager o por una reversión. El cambio se guarda, con una advertencia de qué choca, y el servicio no se publica hasta resolverse. También el servicio que se inició con su cancelación o la de una de sus reservas pendiente, hasta que la manager publica o revierte la cancelación (CU-04.10, 4E). |
+| **En conflicto** | Servicio | No cumple RF4.10 o alguna regla de RF4.19, por cualquier cambio de la manager o por una reversión. El cambio se guarda, con una advertencia de qué choca, y el servicio no se publica hasta resolverse. También el servicio que se inició con su cancelación o la de una de sus reservas pendiente, hasta que la manager publica o revierte la cancelación (CU-04.10, 4E). Ningún conflicto de un servicio iniciado bloquea la publicación de su cancelación pendiente ni la de una de sus reservas (CU-04.10, 4A). |
 | **Cambios pendientes** | Servicio | Cambió después de publicado. Se publican o se revierten (CU-04.10). |
-| **En revisión** | Servicio, en la tablet | Entró en conflicto después de publicado. Sigue hasta que se publica el arreglo o la reversión saca el conflicto. El chofer ve la marca y la última versión publicada (RF5.26). |
+| **En revisión** | Servicio, en la tablet | Entró en conflicto después de publicado. Sigue hasta que se publica el arreglo, la reversión saca el conflicto o el servicio se inicia. También el servicio que se inició con su cancelación o la de una de sus reservas pendiente, hasta que la manager publica o revierte la cancelación (CU-04.10, 4E). Un servicio iniciado o finalizado no la lleva por otros conflictos. El chofer ve la marca, sin el detalle (RF5.26). |
 | **Recorrido incompleto** | Servicio | La tablet se apagó durante el servicio (CU-06.03, CU-08.02). |
 | **Con cobros pendientes** | Servicio | Está finalizado y alguna de las reservas que cobra su chofer tiene el estado de cobro pendiente. Se ve en el calendario y en el detalle del servicio (CU-04.01, 2G). |
 | **Señalado** | Cobro | No tiene cuánto cubre en la moneda actual de la reserva, por falta de cotización o porque la reserva cambió de moneda, y no suma en el estado de cobro. Se va cuando la manager lo corrige (CU-07.06, 2C). |
@@ -49,8 +49,8 @@ stateDiagram-v2
     Publicado --> Cancelado: publicar la cancelación (CU-04.08, 5A)
     Iniciado --> Cancelado: cancelar (CU-04.08, 2A) o publicar la cancelación pendiente (CU-04.10, 4E)
     Finalizado --> Cancelado: cancelar (CU-04.08, 2A) o publicar la cancelación pendiente
-    Finalizado --> Iniciado: la manager suma una reserva o pasajeros sin entrega (CU-04.04, 2A)
-    Iniciado --> Finalizado: la manager saca las reservas sin entrega ni ausencia (CU-04.04, 2A)
+    Finalizado --> Iniciado: la manager suma una reserva o pasajeros sin entrega (CU-04.04, 2A; CU-03.02, 5C; CU-04.05, 3C)
+    Iniciado --> Finalizado: la manager saca o cancela las reservas sin entrega ni ausencia (CU-04.04, 2A y 3B; CU-03.04, 2B)
     Cancelado --> [*]
     Finalizado --> [*]
 ```
@@ -79,8 +79,10 @@ lleva la marca de servicio con cobros pendientes.
 finalizado, o se publicó su cancelación. Es final.
 
 Los cambios de la manager en un servicio iniciado o finalizado no se publican. Bajan a la
-tablet enseguida (CU-03.02, 5C). Salvo la cancelación, el estado sigue derivándose de
-sus reservas y de sus hechos vigentes.
+tablet enseguida (CU-03.02, 5C). En un servicio finalizado, bajan sin notificación al
+chofer, salvo que el cambio lo vuelva a iniciado. Si el servicio es de un día terminado,
+el cambio no baja. Salvo la cancelación, el estado sigue derivándose de sus reservas y de
+sus hechos vigentes.
 
 | Estado | Situación | Qué pasa | Resultado |
 |---|---|---|---|
@@ -102,15 +104,18 @@ sus reservas y de sus hechos vigentes.
 | Publicado, con la cancelación pendiente | La manager publica la cancelación | La versión nueva lleva la cancelación (CU-04.10, 6B) | Cancelado |
 | Publicado, con la cancelación pendiente | La manager revierte la cancelación | Vuelve a la última versión publicada, con sus reservas, su vehículo y su chofer | Publicado |
 | Publicado, con la cancelación pendiente | La manager intenta otro cambio del servicio | El sistema no lo permite. La cancelación solo se publica o se revierte (CU-04.08, 5A) | Sin cambio |
-| Publicado, con la cancelación pendiente | Se inicia antes de publicarse la cancelación | El servicio queda en conflicto, con la cancelación pendiente. La manager la publica o la revierte (CU-04.10, 4E) | Iniciado, en conflicto, en revisión |
+| Publicado, con la cancelación pendiente | Se inicia antes de publicarse la cancelación | El servicio queda en conflicto, con la cancelación pendiente, y no admite otros cambios hasta que la manager la publica o la revierte. Revertirla deshace solo la cancelación (CU-04.10, 4E) | Iniciado, en conflicto, en revisión |
 | Publicado | Termina la jornada sin que se inicie | Aviso a la manager (RF1.21) | Publicado |
 | Publicado | Está tercerizado, no tiene hechos y termina la jornada | Queda finalizado, sin aviso (CU-01.17) | Finalizado |
-| Iniciado o finalizado | La manager cambia el servicio, una de sus reservas, sus pasajeros o su asignación, o lo terceriza | Se guarda sin publicación y baja enseguida a la tablet, que le muestra al chofer asignado que el servicio fue modificado (CU-03.02, 5C; CU-05.01, 3E). Los hechos se conservan y cuentan con su hora | El que se derive de sus reservas y sus hechos vigentes |
-| Iniciado o finalizado | El cambio rompe RF4.10 o alguna regla de RF4.19 | El cambio baja igual. El servicio se destaca en el despacho hasta que la manager lo resuelve | El mismo, en conflicto |
+| Iniciado | La manager cambia el servicio, una de sus reservas, sus pasajeros o su asignación, o lo terceriza | Se guarda sin publicación y baja enseguida a la tablet, que le muestra al chofer asignado que el servicio fue modificado (CU-03.02, 5C; CU-05.01, 3E). Los hechos se conservan y cuentan con su hora | El que se derive de sus reservas y sus hechos vigentes |
+| Finalizado | La manager cambia el servicio, una de sus reservas, sus pasajeros o su asignación, o lo terceriza | Se guarda sin publicación y baja enseguida a la tablet, sin notificación al chofer (CU-03.02, 5C). Los hechos se conservan y cuentan con su hora | El que se derive de sus reservas y sus hechos vigentes |
+| Finalizado | La manager suma una reserva o pasajeros sin entrega | El cambio baja enseguida a la tablet, con la notificación de servicio modificado, como en un iniciado (CU-03.02, 5C; CU-04.04, 2A; CU-04.05, 3C; CU-05.01, 3E) | Iniciado |
+| Iniciado | La manager saca o cancela las reservas sin entrega ni ausencia | El cambio baja enseguida, con la notificación de servicio modificado (CU-04.04, 2A y 3B; CU-03.04, 2B) | Finalizado |
+| Iniciado o finalizado | El cambio rompe RF4.10 o alguna regla de RF4.19 | El cambio baja igual. El servicio se destaca en el despacho hasta que la manager lo resuelve. No lleva la marca de revisión | El mismo, en conflicto |
 | Iniciado o finalizado | La manager cambia el monto, la moneda o el sin cargo de una de sus reservas | Como cualquier cambio. El estado de cobro se recalcula | Sin cambio. La marca de cobros pendientes se recalcula |
 | Iniciado o finalizado | La manager cambia el vehículo o el chofer | El servicio pasa a la tablet del chofer asignado, con los hechos ya registrados. Los kilómetros y las horas de uso de todo el servicio salen del vehículo asignado, sin tramos (CU-04.06, 2A; CU-06.03) | Sin cambio |
-| Iniciado o finalizado | La manager cancela el servicio | Queda cancelado enseguida, sin cancelación pendiente, con sus hechos. Baja a la tablet sin publicación (CU-04.08, 2A) | Cancelado |
-| Iniciado | Tenía cambios pendientes | Se publican o se revierten como en cualquier servicio. Una cancelación pendiente, suya o de una de sus reservas, deja el servicio en conflicto hasta que la manager la publica o, si es la del servicio, la revierte (CU-04.10, 4E) | Sin cambio |
+| Iniciado o finalizado | La manager cancela el servicio | Queda cancelado enseguida, sin cancelación pendiente, con sus hechos. Baja a la tablet sin publicación, sin notificación en un finalizado (CU-04.08, 2A) | Cancelado |
+| Iniciado | Tenía cambios pendientes | Dejan de estar pendientes y bajan enseguida a la tablet, sin publicación, con la notificación de servicio modificado, como cualquier cambio posterior al inicio. Una cancelación pendiente, suya o de una de sus reservas, no baja y deja el servicio en conflicto y en revisión hasta que la manager la publica o, si es la del servicio, la revierte. Hasta entonces, el servicio no admite otros cambios. Revertir la cancelación del servicio deshace solo la cancelación. Los otros cambios ya bajaron y se conservan (CU-03.04, 5B; CU-04.08, 5A; CU-04.10, 4E) | Sin cambio. Con una cancelación pendiente, en conflicto y en revisión |
 | Iniciado | Otro chofer toma turno en el vehículo | Aviso a la manager (RF1.20). El servicio sigue siendo del chofer asignado y es ajeno para el chofer del turno. La asignación no cambia sola. La manager le cambia el chofer (CU-04.06, 2A) o registra los hechos que faltan (CU-01.14, 5B; CU-04.13). Los hechos que registró la tablet cuentan con su hora (CU-05.13, 3B) | Sin cambio |
 | Iniciado | El chofer asignado sigue en otro vehículo | Toma turno en la tablet de ese vehículo (CU-01.14). Aviso a la manager (RF1.20). La asignación no cambia sola. La manager puede cambiar el vehículo (CU-04.06, 2A) | Sin cambio |
 | Iniciado | El vehículo queda detenido fuera de una parada | Aviso a la manager | Sin cambio |
@@ -152,6 +157,7 @@ stateDiagram-v2
     Iniciada --> EnParte: se cancela su servicio iniciado
     Finalizada --> NoCubierta: se cancela su servicio finalizado (CU-04.08, 2A; CU-04.10, 4E)
     Finalizada --> EnParte: se cancela su servicio finalizado
+    Finalizada --> Iniciada: uno de sus servicios vuelve a iniciado (CU-04.04, 2A; CU-03.02, 5C)
     NoCubierta --> Cancelada: cancelar (CU-03.04)
     EnParte --> Cancelada: cancelar
     Cubierta --> Cancelada: cancelar
@@ -190,6 +196,7 @@ El estado de cobro es otro eje y tiene su propio diagrama, en la sección "Cobro
 | Iniciada o finalizada | La manager cambia el monto, la moneda o el sin cargo | Como cualquier cambio (CU-03.02, 5C). El estado de cobro se recalcula | Sin cambio |
 | Iniciada | Los pasajeros no se presentaron | El chofer registra la ausencia | Finalizada cuando terminan sus servicios |
 | Iniciada | Sus servicios terminan y le quedan pasajeros o una parte sin cubrir | No queda finalizada | Iniciada |
+| Finalizada | Uno de sus servicios vuelve a iniciado, porque la manager le suma una reserva o pasajeros sin entrega | El cambio baja a la tablet con la notificación de servicio modificado (CU-04.04, 2A; CU-03.02, 5C) | Iniciada |
 | Finalizada | Tiene cobro pendiente | Figura pendiente en cobros. Sus servicios llevan la marca de cobros pendientes | Finalizada |
 | Cancelada | Tenía cobros | Se conservan (R9). Nunca figura como pendiente | Cancelada |
 | Cancelada | Recibe cobros de la oficina | Se registran. Ningún servicio la cubre (CU-07.02, 1A) | Cancelada |
@@ -412,6 +419,7 @@ stateDiagram-v2
     Publicado --> Pendientes: cambia un servicio publicado o se arma uno nuevo
     Pendientes --> Publicado: publicar los cambios, versión nueva
     Pendientes --> Publicado: revertir los cambios, sin versión
+    Pendientes --> Publicado: se inician los servicios con cambios pendientes, sin cancelación pendiente (CU-04.10, 4E)
     Publicado --> Terminado: cierre de los turnos de la madrugada siguiente
     Pendientes --> Terminado: cierre de los turnos de la madrugada siguiente
     Terminado --> [*]
@@ -424,10 +432,11 @@ stateDiagram-v2
 | Sin publicar | Ningún servicio se puede publicar | No se publica. El resumen lista cada servicio bloqueado con su motivo (CU-04.09, 2E) | Sin publicar |
 | Sin publicar | Hay advertencias en las reservas | Figuran en el resumen y no impiden publicar | Publicado |
 | Con cambios pendientes | Un cambio de una reserva toca varios servicios | Se publican o se revierten juntos | Publicado |
-| Con cambios pendientes | Un servicio se inició | Sus cambios se publican o se revierten como los de cualquier servicio. Con una cancelación pendiente, suya o de una de sus reservas, el servicio queda en conflicto hasta que la manager la publica o, si es la del servicio, la revierte (CU-04.10, 4E) | Con cambios pendientes |
-| Publicado o con cambios pendientes | La manager cambia un servicio iniciado o finalizado | El cambio no queda pendiente. Baja enseguida a la tablet, sin versión nueva (CU-03.02, 5C) | Sin cambio |
+| Con cambios pendientes | Un servicio se inició | Sus cambios dejan de estar pendientes y bajan enseguida a la tablet, sin versión nueva, con la notificación de servicio modificado. Una cancelación pendiente, suya o de una de sus reservas, sigue pendiente y deja el servicio en conflicto hasta que la manager la publica o, si es la del servicio, la revierte (CU-04.10, 4E) | Con cambios pendientes si quedan otros. Si no, publicado |
+| Publicado o con cambios pendientes | La manager cambia un servicio iniciado o finalizado | El cambio no queda pendiente. Baja enseguida a la tablet, sin versión nueva (CU-03.02, 5C). En un finalizado, sin notificación, salvo que lo vuelva a iniciado | Sin cambio |
 | Con cambios pendientes | Se cancela una reserva | La cancelación no se revierte. Queda pendiente de publicar | Con cambios pendientes |
 | Terminado | La tablet tiene nombres de referencia y datos de pasajeros del día | Los borra una vez enviados sus hechos (RF5.23) | Terminado |
+| Terminado | La manager cambia un servicio iniciado o finalizado del día | Se guarda y no baja a la tablet (CU-03.02, 5C) | Terminado |
 
 ### Recepción en cada tablet
 

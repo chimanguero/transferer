@@ -285,8 +285,11 @@ sin publicación (2A). El registro de cambios guarda quién cambió qué y cuán
   1. La manager lo cambia igual, con las reglas de este caso.
   2. El cambio no queda pendiente ni se publica. Baja enseguida a la tablet, sin versión
      nueva, como en CU-03.02, 5C.
-  3. Los hechos ya registrados se conservan y cuentan con su hora (R9).
-  4. Si el cambio deja el servicio en conflicto, baja igual. El servicio se destaca en el
+  3. Con el servicio finalizado, el cambio baja sin notificación al chofer. Si suma una
+     reserva o pasajeros sin entrega, el servicio vuelve a iniciado y el cambio baja con
+     la notificación de servicio modificado (CU-05.01, 3E).
+  4. Los hechos ya registrados se conservan y cuentan con su hora (R9).
+  5. Si el cambio deja el servicio en conflicto, baja igual. El servicio se destaca en el
      despacho hasta que la manager lo resuelve.
 - **3A. La manager suma una reserva.**
   1. La elige entre las no cubiertas o cubiertas en parte del día del servicio.
@@ -472,14 +475,14 @@ RF4.10 queda en conflicto (7C). El registro de cambios guarda quién la reparti�
      revierten juntos (CU-04.10, 3E).
 
 **Datos en la tablet.** El reparto baja a la tablet con la publicación o, en un servicio
-iniciado o finalizado, enseguida (3C). Cada chofer del
-reparto ve la reserva en el detalle de su servicio, con la cantidad de pasajeros que
-lleva y la lista completa de pasajeros de la reserva, con los datos que fija CU-05.01,
-paso 4. Si el reparto indica cuáles van en su servicio, los ve resaltados. Si cobra el
-chofer, cada uno ve solo lo que cobra en su servicio, con la moneda de la reserva. De los
-servicios ajenos del reparto ve solo el resumen, sin montos, nombres de referencia ni
-datos de pasajeros y contactos. La tablet borra los nombres de referencia y los datos de
-pasajeros y contactos de los días terminados (R13).
+iniciado o finalizado, enseguida (3C). Cada chofer del reparto ve la reserva en el
+detalle de su servicio, con la cantidad de pasajeros que lleva y la lista completa de
+pasajeros de la reserva, con los datos que fija CU-05.01, paso 4. Si el reparto indica
+cuáles van en su servicio, los ve resaltados. Si cobra el chofer, cada uno ve solo lo
+que cobra en su servicio, con la moneda de la reserva. De los servicios ajenos del
+reparto ve solo el resumen, sin montos, nombres de referencia ni datos de pasajeros y
+contactos. La tablet borra los nombres de referencia y los datos de pasajeros y contactos
+de los días terminados (R13).
 
 **Relaciones.**
 
@@ -536,14 +539,15 @@ tablets, sin publicación (2A). El registro de cambios guarda quién asignó qu�
      caso.
   2. El cambio no queda pendiente ni se publica. Baja enseguida a las tablets, sin
      versión nueva, como en CU-03.02, 5C.
-  3. Si cambió el chofer, el servicio pasa a ser propio del chofer nuevo y ajeno para el
+  3. Con el servicio finalizado, el cambio baja sin notificación a los choferes.
+  4. Si cambió el chofer, el servicio pasa a ser propio del chofer nuevo y ajeno para el
      anterior. La tablet donde el chofer nuevo tiene el turno abierto baja los hechos del
      servicio registrados en otras tablets (CU-05.13, 5F).
-  4. Los hechos ya registrados se conservan y cuentan con su hora (R9). Un hecho que el
+  5. Los hechos ya registrados se conservan y cuentan con su hora (R9). Un hecho que el
      chofer anterior registró sin señal llega después y cuenta igual (CU-05.13, 3B).
-  5. Los kilómetros y las horas de uso de todo el servicio salen del vehículo asignado,
+  6. Los kilómetros y las horas de uso de todo el servicio salen del vehículo asignado,
      sin tramos (CU-06.03).
-  6. La manager puede avisarles a los choferes por teléfono (R18).
+  7. La manager puede avisarles a los choferes por teléfono (R18).
 - **3A. El servicio ya tenía vehículo y chofer.**
   1. La manager cambia uno o los dos (RF4.8).
   2. El vehículo y el chofer anteriores quedan libres en ese horario.
@@ -592,11 +596,11 @@ vieron (CU-05.02).
 
 Con el servicio iniciado o finalizado (2A), la asignación baja sin publicación ni
 confirmación de versión. El chofer nuevo ve el servicio como propio, con los hechos ya
-registrados, y la notificación de servicio modificado (CU-05.01, 3E). El anterior lo ve
-como ajeno, en resumen (R13). Si el chofer asignado sigue en otro vehículo sin que cambie
-la asignación, ve el servicio como propio en la tablet de ese vehículo, con los hechos ya
-registrados (CU-05.13, 1B). Otro chofer que toma turno en el vehículo del servicio
-iniciado lo ve como ajeno.
+registrados, y, con el servicio iniciado, la notificación de servicio modificado
+(CU-05.01, 3E). El anterior lo ve como ajeno, en resumen (R13). Si el chofer asignado
+sigue en otro vehículo sin que cambie la asignación, ve el servicio como propio en la
+tablet de ese vehículo, con los hechos ya registrados (CU-05.13, 1B). Otro chofer que
+toma turno en el vehículo del servicio iniciado lo ve como ajeno.
 
 **Relaciones.**
 
@@ -626,8 +630,8 @@ empresa. Si los tenía, quedan libres en ese horario. En cada reserva que cobrab
 chofer, cobra la oficina. En una reserva repartida, eso vale solo para la parte de este
 servicio. Su estado se deriva de la tercerización. Si estaba publicado, el cambio queda
 pendiente de publicar o revertir (CU-04.10). Si estaba iniciado o finalizado, el cambio
-baja enseguida, sin publicación (2B). El registro de cambios guarda quién lo
-tercerizó y cuándo (RF10.3).
+baja enseguida, sin publicación (2B). El registro de cambios guarda quién lo tercerizó y
+cuándo (RF10.3).
 
 **Escenario principal.**
 
@@ -688,8 +692,8 @@ choferes, sin montos, nombres de referencia ni datos de pasajeros y contactos (R
 el resumen figura como tercerizado, con el proveedor en lugar del vehículo y el chofer.
 Ningún chofer de la empresa ve su detalle. Si el servicio estaba publicado con chofer,
 ese chofer recibe la notificación de la versión (RF5.4) y confirma que la vio
-(CU-05.02). Con el servicio iniciado o finalizado, el chofer que lo tenía recibe la
-notificación de servicio modificado (CU-05.01, 3E).
+(CU-05.02). Con el servicio iniciado, el chofer que lo tenía recibe la notificación de
+servicio modificado (CU-05.01, 3E). Con el servicio finalizado, baja sin notificación.
 
 **Relaciones.**
 
@@ -742,9 +746,11 @@ guarda la cancelación (RF10.3).
 - **2A. El servicio ya se inició o finalizó.**
   1. El sistema cancela igual, sin cancelación pendiente. El servicio queda cancelado y
      conserva sus hechos (R9, CU-04.12, 2H).
-  2. La cancelación baja enseguida a la tablet, sin publicación, como en CU-03.02, 5C. La
-     tablet le muestra al chofer asignado que el servicio fue cancelado (CU-05.01, 3E).
-  3. Un hecho que llega después, registrado sin señal, se guarda y el servicio sigue
+  2. La cancelación baja enseguida a la tablet, sin publicación, como en CU-03.02, 5C.
+     Con el servicio iniciado, la tablet le muestra al chofer asignado que el servicio
+     fue cancelado (CU-05.01, 3E).
+  3. Con el servicio finalizado, la cancelación baja sin notificación al chofer.
+  4. Un hecho que llega después, registrado sin señal, se guarda y el servicio sigue
      cancelado (CU-05.13, 3B).
 - **2B. El servicio está en conflicto por quedar sin reservas.**
   1. El sistema muestra que no cubre ninguna reserva.
@@ -766,7 +772,8 @@ guarda la cancelación (RF10.3).
   5. Mientras la cancelación está pendiente, el servicio no admite otros cambios. La
      manager solo la publica o la revierte.
   6. Si el servicio se inicia antes de publicarla, queda en conflicto, con la cancelación
-     pendiente. La manager la publica o la revierte (CU-04.10, 4E).
+     pendiente. Sigue sin admitir otros cambios hasta que la manager publica o revierte
+     la cancelación. Revertirla deshace solo la cancelación (CU-04.10, 4E).
   7. Si el servicio se inició sin que el servidor lo supiera y la cancelación ya se
      publicó, el servicio sigue cancelado (CU-04.10, 4E).
 
@@ -801,7 +808,8 @@ vehículo y chofer o están tercerizados, y su estado se deriva de la publicaci�
 servicios en conflicto quedan afuera hasta que la manager los resuelve y publica el
 arreglo (CU-04.10). Los servicios sin vehículo o sin chofer quedan afuera hasta que la
 manager los completa y los publica (CU-04.10). Desde ahora, cada cambio del día se publica
-por separado (CU-04.10), salvo los de un servicio iniciado o finalizado (CU-03.02, 5C).
+por separado (CU-04.10), salvo los de un servicio iniciado o finalizado, que bajan
+enseguida (CU-03.02, 5C).
 El registro de cambios guarda la publicación (RF10.3).
 
 **Escenario principal.**
@@ -902,12 +910,14 @@ terminados (CU-05.14).
 **Postcondición.** Al publicar, queda una versión nueva numerada de la hoja de ruta del
 día, con quién la publicó y cuándo. Actualiza solo los servicios elegidos que se pueden
 publicar, cada uno con todos sus cambios, y sus choferes reciben la notificación al
-sincronizar. Los cambios de los servicios que quedan afuera siguen pendientes. Al
+sincronizar. Los cambios de los servicios que quedan afuera siguen pendientes. Los de un
+servicio que se inicia bajan sin publicación, salvo una cancelación pendiente (4E). Al
 revertir, cada servicio elegido vuelve a su última versión publicada, sin versión nueva, y
-su estado se deriva de la reversión. La cancelación de una reserva no se revierte y queda
-pendiente de publicar. Los servicios que toca un mismo cambio de una reserva se publican
-o se revierten juntos. El registro de cambios guarda la publicación o la reversión
-(RF10.3).
+su estado se deriva de la reversión. Con el servicio iniciado, revertir su cancelación
+pendiente deshace solo la cancelación (4E). La cancelación de una reserva no se revierte
+y queda pendiente de publicar. Los servicios que toca un mismo cambio de una reserva se
+publican o se revierten juntos. El registro de cambios guarda la publicación o la
+reversión (RF10.3).
 
 **Escenario principal.**
 
@@ -937,7 +947,8 @@ o se revierten juntos. El registro de cambios guarda la publicación o la revers
   1. El sistema lo informa.
 - **3A. La manager elige revertir un servicio.**
   1. El sistema muestra cómo vuelve el servicio a su última versión publicada, con todos
-     sus cambios deshechos juntos.
+     sus cambios deshechos juntos. Con el servicio iniciado, revertir su cancelación
+     pendiente deshace solo la cancelación (4E).
   2. La manager confirma.
   3. El sistema deshace los cambios y registra la reversión, con quién y cuándo.
   4. No genera versión ni notifica.
@@ -981,8 +992,8 @@ o se revierten juntos. El registro de cambios guarda la publicación o la revers
   2. Si estaba publicado, su chofer sigue viendo la última versión publicada, con la
      marca de servicio en revisión por la oficina (RF5.26), hasta que se publica el
      arreglo.
-  3. El conflicto de un servicio que se inició con la cancelación pendiente no bloquea la
-     publicación de la cancelación (4E).
+  3. Ningún conflicto de un servicio iniciado bloquea la publicación de su cancelación
+     pendiente ni la de una de sus reservas (4E).
 - **4B. Ningún servicio elegido se puede publicar.**
   1. El sistema informa que no hay nada para publicar y no genera versión.
 - **4C. Hay advertencias pendientes.**
@@ -990,20 +1001,26 @@ o se revierten juntos. El registro de cambios guarda la publicación o la revers
 - **4D. Un servicio elegido no tiene vehículo y chofer, ni está tercerizado.**
   1. Queda afuera y figura en el resumen, hasta que la manager le asigna los dos
      (CU-04.06) o lo terceriza (CU-04.07).
-- **4E. Un servicio elegido se inició con cambios pendientes.**
-  1. Sus cambios pendientes se publican como los de cualquier servicio. La manager
-     también puede revertirlos (3A). Los cambios que haga después del inicio bajan
-     enseguida, sin publicación (CU-03.02, 5C).
-  2. Si el cambio pendiente es su cancelación (CU-04.08, 5A) o la cancelación de una de
-     sus reservas (CU-03.04, 5B), el servicio queda en conflicto, con la cancelación
-     pendiente. Su chofer ve la marca de servicio en revisión por la oficina (RF5.26).
-  3. La manager publica la cancelación o, si es la del servicio, la revierte (3A). La
-     cancelación de una reserva no se revierte (3G). Este conflicto no bloquea la
-     publicación de la cancelación (4A). Si publica la del servicio, el servicio queda
-     cancelado y sus hechos se conservan, sin cambiar el estado (CU-04.12). Si la
-     reversión rompe RF4.10, se aplica y el servicio queda en conflicto. Si deja una
-     reserva cubierta dos veces, no se aplica. Las dos siguen como en 3F.
-  4. Si el hecho que inició el servicio llega después de publicada su cancelación, el
+- **4E. Un servicio con cambios pendientes se inició.**
+  1. Al iniciarse, sus cambios pendientes dejan de estar pendientes y bajan enseguida a
+     la tablet, sin versión nueva, como cualquier cambio posterior al inicio (CU-03.02,
+     5C). La tablet le muestra al chofer asignado que el servicio fue modificado
+     (CU-05.01, 3E).
+  2. Si un cambio pendiente es su cancelación (CU-04.08, 5A) o la cancelación de una de
+     sus reservas (CU-03.04, 5B), esa cancelación no baja y sigue pendiente. El servicio
+     queda en conflicto. Su chofer ve la marca de servicio en revisión por la oficina
+     (RF5.26).
+  3. Mientras la cancelación está pendiente, sea del servicio o de una de sus reservas,
+     el servicio no admite otros cambios. La manager publica la cancelación o, si es la
+     del servicio, la revierte (3A). La cancelación de una reserva no se revierte (3G).
+     Ningún conflicto de un servicio iniciado bloquea la publicación de su cancelación
+     pendiente ni la de una de sus reservas (4A). Si publica la del servicio, el servicio
+     queda cancelado y sus hechos se conservan, sin cambiar el estado (CU-04.12).
+  4. Revertir la cancelación del servicio deshace solo la cancelación. Los otros cambios
+     ya bajaron al iniciarse (paso 1) y se conservan. Si la reversión rompe RF4.10, se
+     aplica y el servicio queda en conflicto. Si deja una reserva cubierta dos veces, no
+     se aplica. Las dos siguen como en 3F, sin la marca de revisión.
+  5. Si el hecho que inició el servicio llega después de publicada su cancelación, el
      servicio sigue cancelado. El servidor guarda el hecho y la manager lo ve en los
      hechos del servicio (CU-04.12), sin que cambie el estado (CU-05.13, 3B).
 - **5A. La manager desiste.**
@@ -1027,13 +1044,18 @@ o se revierten juntos. El registro de cambios guarda la publicación o la revers
   recibe la notificación con los cambios destacados (RF5.4) y confirma que los vio
   (CU-05.02). El chofer que deja un servicio también la recibe y la confirma. Lo que ve
   cada chofer sigue las reglas de CU-04.09 (R13).
-- **Marca de revisión.** Cuando un servicio publicado entra en conflicto, la marca de
-  servicio en revisión por la oficina baja con la sincronización, sin publicación y sin
-  cambiar el contenido del servicio. El chofer ve que está en revisión, sin el detalle del
-  conflicto, con la última versión publicada (RF5.26). La marca se va cuando se publica
-  el arreglo o cuando la reversión saca el conflicto (3C).
+- **Marca de revisión.** Cuando un servicio publicado entra en conflicto, o un servicio
+  se inicia con una cancelación pendiente (4E), la marca de servicio en revisión por la
+  oficina baja con la sincronización, sin publicación y sin cambiar el contenido del
+  servicio. El chofer ve que está en revisión, sin el detalle (RF5.26). La marca se va
+  cuando se publica el arreglo, cuando la reversión saca el conflicto (3C), cuando se
+  publica o se revierte la cancelación pendiente o cuando el servicio se inicia sin una
+  cancelación pendiente. Un servicio iniciado o finalizado no la lleva por otros
+  conflictos.
 - **Servicio iniciado o finalizado.** Los cambios que la manager hace después del inicio
-  no pasan por este caso. Bajan enseguida, sin versión nueva (CU-03.02, 5C).
+  no pasan por este caso. Bajan enseguida, sin versión nueva (CU-03.02, 5C), igual que
+  los cambios pendientes al iniciarse (4E). Con el servicio finalizado, bajan sin
+  notificación al chofer, salvo que lo vuelvan a iniciado.
 
 **Relaciones.**
 

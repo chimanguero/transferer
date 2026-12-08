@@ -166,16 +166,18 @@ finalizado, el cambio baja enseguida a la tablet, sin publicación (5C).
 - **5C. El cambio afecta a un servicio iniciado o finalizado.**
   1. El sistema guarda el cambio con las reglas de este caso, incluidas 5D a 5G y 6A a
      6E (`README.md`, "Servicios iniciados o finalizados").
-  2. En ese servicio, el cambio no queda pendiente ni se publica. Baja enseguida a la
-     tablet con la sincronización (CU-05.13, 5F), sin versión nueva. La tablet le muestra
-     al chofer asignado que el servicio fue modificado, con los cambios destacados
-     (CU-05.01, 3E).
-  3. Los hechos ya registrados en el servicio se conservan y cuentan con su hora (R9).
-  4. Si el cambio deja el servicio en conflicto, baja igual. El servicio se destaca en el
+  2. En ese servicio, el cambio no queda pendiente ni se publica.
+  3. El cambio baja enseguida a la tablet con la sincronización (CU-05.13, 5F), sin
+     versión nueva. Con el servicio iniciado, la tablet le muestra al chofer asignado que
+     el servicio fue modificado, con los cambios destacados (CU-05.01, 3E).
+  4. Con el servicio finalizado, el cambio baja sin notificación al chofer. Si el cambio
+     lo vuelve a iniciado, baja con la notificación, como en el paso 3.
+  5. Los hechos ya registrados en el servicio se conservan y cuentan con su hora (R9).
+  6. Si el cambio deja el servicio en conflicto, baja igual. El servicio se destaca en el
      despacho hasta que la manager lo resuelve.
-  5. La manager puede avisarle al chofer por teléfono (R18).
-  6. Si el servicio es de un día terminado, el cambio no baja a la tablet (CU-05.14).
-  7. En los demás servicios que toca el cambio, sigue en 7A.
+  7. La manager puede avisarle al chofer por teléfono (R18).
+  8. Si el servicio es de un día terminado, el cambio no baja a la tablet (CU-05.14).
+  9. En los demás servicios que toca el cambio, sigue en 7A.
 - **5D. Cambia el monto o la moneda y la reserva tiene cobros.**
   1. Los cobros no cambian (R9). El estado de cobro de la reserva se recalcula con el
      monto nuevo (CU-07.01).
@@ -340,7 +342,9 @@ cambios guarda quién la cambió y cuándo (RF10.3).
      se revierte por servicio. Si la reserva está repartida, los servicios del reparto
      van juntos.
 - **5E. Un servicio iniciado o finalizado cubre la reserva.**
-  1. El cambio baja enseguida a la tablet, sin publicación, como en CU-03.02, 5C.
+  1. El cambio baja enseguida a la tablet, sin publicación, como en CU-03.02, 5C. Con el
+     servicio finalizado, baja sin notificación al chofer, salvo que lo vuelva a
+     iniciado.
 
 **Datos en la tablet.** Los pasajeros bajan a la tablet con la hoja de ruta publicada o,
 con el servicio iniciado o finalizado, enseguida (5E). El chofer asignado ve, en su
@@ -398,7 +402,8 @@ contar entre las reservas por cubrir. El registro de cambios guarda la cancelaci
   1. El sistema cancela igual. La reserva sale del servicio, que conserva sus hechos
      (R9).
   2. En ese servicio, la cancelación no queda pendiente. Baja enseguida a la tablet, sin
-     publicación, como en CU-03.02, 5C.
+     publicación, como en CU-03.02, 5C. Con el servicio finalizado, baja sin
+     notificación al chofer.
   3. Si el servicio queda sin reservas, sigue en 4C.
 - **3A. La manager no carga el motivo.**
   1. El sistema no cancela. El motivo es obligatorio.
@@ -427,7 +432,8 @@ contar entre las reservas por cubrir. El registro de cambios guarda la cancelaci
      publica hasta resolverlo. Hasta que se publica el arreglo, el chofer sigue viendo la
      versión anterior, con la marca de servicio en revisión por la oficina (RF5.26).
   5. Si el servicio se inicia antes de publicarse la cancelación, queda en conflicto, con
-     la cancelación pendiente. La manager la publica (CU-04.10, 4E).
+     la cancelación pendiente. El servicio no admite otros cambios hasta que la manager
+     publica la cancelación (CU-04.10, 4E).
 
 **Datos en la tablet.** La cancelación baja a la tablet con la publicación o, con el
 servicio iniciado o finalizado, enseguida (2B).

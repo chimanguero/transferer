@@ -60,9 +60,10 @@ demostraciones usan datos inventados (R24).
   publicación (CU-03.02, 5C). Figura con sus datos actuales, marcado como cambiado.
 - **Servicio en revisión.** Un servicio publicado que después entró en conflicto figura
   con su última versión publicada y la marca de servicio en revisión por la oficina, como
-  en la tablet (RF5.26).
+  en la tablet (RF5.26). Un servicio iniciado con su cancelación o la de una de sus
+  reservas pendiente figura con la marca, igual.
 - **Servicio cancelado.** Si la versión lleva su cancelación o se canceló después de
-  iniciado (CU-04.08, 2A), figura cancelado.
+  iniciado o finalizado (CU-04.08, 2A), figura cancelado.
 - **Día posterior al siguiente.** Se exporta igual (CU-04.09, 4B).
 - **Desde dónde.** Desde un día publicado en el calendario (CU-04.01) o al publicar el
   día (CU-04.09, 5A).
@@ -93,12 +94,12 @@ la manager lo comparta con los choferes.
   como imagen en un mensaje.
 - **Sin montos ni datos de pasajeros.** No lleva montos, nombres de referencia ni datos de
   pasajeros y contactos (R13).
-- **Día sin publicar, cambios pendientes, servicios afuera y servicios iniciados con
-  cambios.** Como en la hoja de ruta (CU-09.01).
+- **Día sin publicar, cambios pendientes, servicios afuera y servicios iniciados o
+  finalizados con cambios.** Como en la hoja de ruta (CU-09.01).
 - **Servicio tercerizado.** Figura como tercerizado, con el proveedor en lugar del
   vehículo y el chofer.
 - **Servicio cancelado.** Si la versión lleva su cancelación o se canceló después de
-  iniciado (CU-04.08, 2A), figura cancelado.
+  iniciado o finalizado (CU-04.08, 2A), figura cancelado.
 - **Cambios desde la primera versión.** Como en la hoja de ruta (CU-09.01).
 - **Compartir.** La manager comparte el archivo con los choferes por fuera del sistema. El
   sistema no envía nada (R18).
@@ -145,12 +146,12 @@ para que la manager se lo comparta.
 - **Servicios ajenos.** No figuran. El resumen de toda la empresa está en la agenda del
   día (CU-09.02).
 - **Servicio tercerizado.** No figura en la agenda de ningún chofer.
-- **Día sin publicar, cambios pendientes, servicios afuera y servicios iniciados con
-  cambios.** Como en la hoja de ruta (CU-09.01).
+- **Día sin publicar, cambios pendientes, servicios afuera y servicios iniciados o
+  finalizados con cambios.** Como en la hoja de ruta (CU-09.01).
 - **Servicio en revisión.** Figura con la marca de servicio en revisión por la oficina,
   como en la hoja de ruta (CU-09.01).
 - **Servicio cancelado.** Si la versión lleva su cancelación o se canceló después de
-  iniciado (CU-04.08, 2A), figura cancelado.
+  iniciado o finalizado (CU-04.08, 2A), figura cancelado.
 - **Cambios desde la primera versión.** Como en la hoja de ruta (CU-09.01).
 - **Chofer sin servicios en el día.** El sistema lo informa y no genera la agenda.
 - **Respaldo de la tablet (R12).** Si la tablet falla en la ruta, el chofer sigue con la

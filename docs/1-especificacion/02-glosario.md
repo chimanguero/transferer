@@ -161,8 +161,10 @@ hoja de ruta que baja a las tablets. Después, los cambios se publican o se revi
 servicio. Cada publicación genera una versión nueva que actualiza solo los servicios
 afectados, y se le notifica al chofer de cada uno. La marca de servicio en revisión por la
 oficina baja con la sincronización, sin publicación. Los cambios de un servicio iniciado
-o finalizado no se publican. Bajan a la tablet con la sincronización, y se le notifica al
-chofer asignado.
+o finalizado no se publican. Bajan a la tablet con la sincronización. En un servicio
+iniciado, se le notifica al chofer asignado. En uno finalizado, bajan sin notificación,
+salvo que lo vuelvan a iniciado. Los cambios pendientes de un servicio que se inicia
+bajan como los de un iniciado, salvo una cancelación pendiente.
 
 **Hoja de ruta.** Los servicios de toda la empresa para un día, en orden, con paradas,
 pasajeros y contactos. Es lo que se publica y lo que se exporta. En la tablet, el chofer
