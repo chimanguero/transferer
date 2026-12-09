@@ -8,6 +8,8 @@ turísticos de Ushuaia.
 | Categorías de vehículo | Bus, minibús y van |
 | Cierre automático de un turno abierto | 4:00 |
 | Frecuencia del GPS | 30 segundos |
+| Sincronización de la tablet fuera del turno | A definir (5 a 10 minutos) |
+| Ventana del despliegue automático | A definir |
 
 Equipos de la oficina: hoy la manager y el dueño usan Android.
 

@@ -15,6 +15,13 @@ verificarse sola. Si no, se rompe sin que nadie lo note.
 El modelo de datos ya fija las capas. La decisión las traslada al código, con una app de
 Django por módulo y una herramienta que verifica los imports.
 
+Queda por resolver cómo reacciona un módulo superior a un cambio hecho en uno inferior.
+
+- **Orquestar desde el módulo superior.** El superior llama al inferior y después actúa.
+  La dependencia queda a la vista y import-linter la verifica.
+- **Señales de Django.** Descartadas para esto. Esconden la dependencia: el inferior
+  dispara algo que el superior escucha, y import-linter no la ve.
+
 ## Decisión
 
 Cada módulo es una app de Django. Las capas del modelo de datos se verifican con
@@ -44,6 +51,16 @@ Reglas operativas:
   una app.
 - **Falla de la integración continua.** Un import que viola un contrato rompe las pruebas
   y no entra a la rama principal.
+- **Reacciones entre módulos.** Cuando un cambio en un módulo inferior tiene que
+  provocar algo en uno superior, la operación la orquesta el módulo superior: llama al
+  inferior y después actúa. Una reserva modificada que deja un servicio en conflicto o
+  en revisión es un caso. Despacho expone la operación, llama a reservas y revisa sus
+  servicios. Un vehículo marcado no disponible que afecta servicios es otro.
+- **Estados derivados hacia abajo.** Los estados de la reserva son derivados (criterios
+  de `docs/3-diseno/modelo-de-datos.md`). Los calcula el módulo que tiene los datos, que
+  lee hacia abajo.
+- **Señales de Django.** No se usan para reaccionar entre módulos. Quedan solo para el
+  registro de cambios (CU-10.03).
 
 ## Consecuencias
 

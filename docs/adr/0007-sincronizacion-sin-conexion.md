@@ -26,7 +26,11 @@ La sincronización es por HTTP, iniciada por la tablet.
 - **Envío.** La tablet envía lo pendiente apenas hay señal. Cada hecho, cobro,
   confirmación, posición y turno lleva un UUID creado en la tablet. El servidor ignora el
   que ya recibió.
-- **Consulta.** La tablet consulta cada 30 segundos si hay versiones nuevas.
+- **Consulta.** Con un chofer en turno, la tablet consulta cada 30 segundos si hay
+  versiones nuevas. Fuera del turno, con un intervalo más largo, del orden de 5 a 10
+  minutos, para consumir menos datos móviles (RNF4).
+- **Un solo pedido.** Cada sincronización es un solo pedido: la tablet envía lo pendiente
+  y recibe lo nuevo en la misma ida y vuelta.
 - **Sin WebSocket.**
 - **Conservación.** La tablet conserva los hechos y las posiciones ya enviados hasta que
   el servidor le confirma una copia nocturna posterior. Si se restaura el servidor, la
@@ -43,8 +47,11 @@ La sincronización es por HTTP, iniciada por la tablet.
 - **Copias.** El servidor confirma a las tablets cada copia nocturna que termina bien
   (CU-10.05). El ADR 0013 fija la retención de las copias.
 - **Tablets en la VPN.** La sincronización viaja por la red privada (ADR 0010).
+- **Intervalo fuera del turno.** Es un valor de la instalación
+  (`docs/primera-instalacion.md`). La manager no lo configura.
 
 ## Se reabre si
 
 - La demora de hasta 30 segundos en bajar un cambio resulta inaceptable en la operación.
+- La demora fuera del turno resulta inaceptable.
 - El consumo de datos supera RNF4.

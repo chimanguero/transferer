@@ -32,6 +32,8 @@ Reglas operativas:
   aviso al administrador (CU-10.05, ADR 0019).
 - **Horarios en la hora de la operación** (R5), con los valores de los parámetros
   (CU-10.04).
+- **Señal de vida.** Una tarea del propio cron envía la señal al control de latidos
+  (ADR 0019). Si el contenedor de cron se detiene, la señal falta y llega el aviso.
 - **Configuración versionada.** El contenedor y su cron están en el repositorio, sin
   secretos (R26, RNF18).
 
@@ -44,7 +46,8 @@ Reglas operativas:
 - **Modelo de datos.** `EjecucionTarea` entra al módulo de transversales (ADR 0003).
 - **Servidor caído.** Una tarea que no corre porque el servidor está apagado queda sin
   ejecutar a su hora y el servidor no puede avisar. Ese caso lo cubre el control externo
-  de latidos del ADR 0019.
+  de latidos del ADR 0019. Si el que se detiene es el contenedor de cron, falta la señal
+  de vida y el control externo avisa igual.
 
 ## Se reabre si
 

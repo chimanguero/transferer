@@ -35,8 +35,8 @@ Reglas operativas:
 - **Demora hacia el despacho.** Un cambio hecho por otra persona o por una tablet aparece
   en el despacho con hasta 15 segundos de demora.
 - **Demora hacia la tablet.** Un cambio de la manager baja a la tablet en la próxima
-  consulta de versiones, cada 30 segundos (ADR 0007). Las dos demoras son
-  independientes y no se suman.
+  consulta de versiones, cada 30 segundos con un chofer en turno (ADR 0007). Las dos
+  demoras son independientes y no se suman.
 - **Carga.** Cada pantalla abierta consulta cada 15 segundos. Son pocas pantallas, la de
   la manager y la del dueño, y la carga para el servidor es menor.
 - **Sin cambios de infraestructura.** No se agrega un servidor de canales a Docker

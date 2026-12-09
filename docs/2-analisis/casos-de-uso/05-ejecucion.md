@@ -983,8 +983,11 @@ la hora de esta sincronización (RF5.21).
 6. La tablet informa al servidor la versión que recibió.
 7. La tablet guarda la hora de la sincronización y la muestra con la cantidad de hechos
    que faltan enviar (RF5.21).
-8. Mientras hay señal, la tablet repite la sincronización. Un hecho nuevo llega al
-   servidor en menos de un minuto (RNF2).
+8. Mientras hay señal, la tablet repite la sincronización. Un hecho nuevo se envía
+   apenas hay señal y llega al servidor en menos de un minuto (RNF2). Sin nada que
+   enviar, la tablet repite cada 30 segundos con un chofer en turno, y con un intervalo
+   más largo fuera del turno (valor de la instalación). Cada sincronización es un solo
+   pedido: envía lo pendiente (paso 2) y recibe lo nuevo (paso 5).
 9. Cuando el servidor confirma una copia nocturna posterior al envío, la tablet descarta
    los hechos y las posiciones enviados antes de esa copia (RF5.25).
 

@@ -31,7 +31,9 @@ cliente se autentica por el puerto 587 con una cuenta de correo de la empresa. L
 contraseña es una contraseña de aplicación.
 
 Además, un control externo de latidos recibe una señal del servidor cada pocos minutos. Si
-la señal falta, el servicio avisa por correo al administrador.
+la señal falta, el servicio avisa por correo al administrador. La señal la envía una
+tarea del propio cron (ADR 0015). Si el contenedor de cron se detiene, la señal falta y
+llega el aviso, igual que con el servidor caído.
 
 Reglas operativas:
 
@@ -39,8 +41,9 @@ Reglas operativas:
   de contraseñas del administrador (R23). Nunca va en el repositorio (R24).
 - **Contenido.** El aviso lleva la tarea, la hora de la falla y el error, sin secretos,
   montos ni datos de pasajeros y contactos (CU-10.01).
-- **Quién avisa.** El servidor avisa las fallas de sus tareas. El control externo avisa
-  cuando el servidor deja de dar señales.
+- **Quién avisa.** El servidor avisa las fallas de sus tareas y la vuelta del despliegue
+  a la imagen anterior (ADR 0017). El control externo avisa cuando el servidor o el cron
+  dejan de dar señales.
 - **Sin efecto sobre la operación.** Un aviso no cambia reservas, asignaciones ni
   servicios (R6, R8).
 

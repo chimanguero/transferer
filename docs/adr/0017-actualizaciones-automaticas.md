@@ -30,13 +30,24 @@ Reglas operativas:
   versión. Dependabot propone el cambio.
 - **Pruebas en verde.** La integración continua (plan, paso 2.2) es el control: sin
   pruebas en verde, nada se integra solo.
+- **Ventana de despliegue.** El despliegue automático corre solo dentro de una ventana
+  fuera de la operación, que no choca con la copia nocturna ni con el cierre automático
+  de los turnos (CU-01.16). La ventana es configuración del servidor. No es un parámetro
+  de CU-10.04, que es de la manager. Su valor está en `docs/primera-instalacion.md`.
+- **Chequeo de salud.** Después de desplegar, se chequea la salud de la aplicación. Si
+  falla, el despliegue vuelve solo a la imagen anterior y da un aviso al administrador
+  (ADR 0019). Sin esto, una dependencia rota con las pruebas en verde dejaría sin
+  despacho a la mañana.
 - **Falla.** El aviso al administrador (CU-10.05, ADR 0019) cubre lo que corre en el
-  servidor: unattended-upgrades y el despliegue. No cubre a Dependabot, que corre en
-  GitHub.
+  servidor: unattended-upgrades y el despliegue, incluida la vuelta a la imagen
+  anterior. No cubre a Dependabot, que corre en GitHub.
 
 ## Consecuencias
 
 - **Repositorio.** Agrega la configuración de Dependabot.
+- **Despliegue.** El despliegue guarda la imagen anterior y agrega el chequeo de salud y
+  la vuelta atrás. La ventana se configura en el servidor y queda en
+  `infra/servidor/bitacora.md`.
 - **Rama principal.** El requisito de pruebas en verde (plan, paso 2.2) es lo que habilita
   la integración automática de parches y menores.
 - **Reglas del negocio con pruebas.** Cuanto mejor cubiertas están (RNF18), más confiable
