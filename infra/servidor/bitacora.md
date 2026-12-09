@@ -407,8 +407,8 @@ ID y el secreto del cliente, que hacen falta para conectar rclone al restaurar.
 ## Pendiente
 
 - **Paso 2.5:** copia automática nocturna de la base de datos, retención (7 diarias, 4
-  semanales, 12 mensuales), prueba de restauración real y procedimiento de copias manuales
-  en la PC de administración y en la de la manager.
+  semanales, 3 mensuales, ADR 0013), prueba de restauración real y procedimiento de
+  copias manuales en la PC de administración y en la de la manager.
 - **Hasta el paso 2.5:** usar rclone al menos una vez cada pocos meses (por ejemplo,
   `rclone about <remoto>:`). Google invalida el token si pasan 6 meses sin uso.
 - **Con DonWeb:** confirmar virtualización KVM y ciudad del centro de datos.

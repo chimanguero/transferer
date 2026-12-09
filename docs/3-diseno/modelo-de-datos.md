@@ -14,10 +14,10 @@ exactos y los índices se fijan al programar cada entrega.
   conflicto, y el recorrido incompleto, que se conserva con la medición del servicio.
 - **Solo agregado.** Los hechos y los cobros solo suman filas (R9). Un error se corrige
   con una fila nueva vinculada a la original. Las versiones publicadas, las
-  confirmaciones de versión, las posiciones, las cotizaciones y el registro de cambios
-  (CU-10.03) también solo suman filas. En todas esas tablas la base impide modificar y
-  borrar filas. Las posiciones de más de 12 meses solo se reducen (R7), con un rol de la
-  base propio.
+  recepciones y confirmaciones de versión, las conformidades con los términos, las
+  posiciones, las cotizaciones y el registro de cambios (CU-10.03) también solo suman
+  filas. En todas esas tablas la base impide modificar y borrar filas. Las posiciones de
+  más de 12 meses solo se reducen (R7), con un rol de la base propio.
 - **Nacen donde pasan.** Los turnos, los hechos, los cobros, las confirmaciones y las
   posiciones llevan un identificador único (UUID) creado donde nace el dato, en la tablet
   o en la web. El servidor ignora el que ya recibió (RNF2).
@@ -61,7 +61,8 @@ o de uno inferior.
 | 7 | Flota y personal | Catálogos, cuentas |
 | 8 | Avisos, registro de cambios y tareas (módulo 10) | Cualquiera |
 
-Reportes y estadísticas no tiene tablas propias y lee de todos.
+Reportes y estadísticas no tiene tablas propias. Va sobre todos los niveles y lee de
+todos.
 
 ## Vista general
 

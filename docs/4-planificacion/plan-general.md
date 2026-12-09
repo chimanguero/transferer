@@ -36,11 +36,13 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 - **1.3 Modelo de datos y estados.** Diagrama entidad-relación por módulo y diagramas de
   estados de servicio, reserva, avance en el itinerario, cobro, turno y publicación del
   día (Mermaid).
-- **1.4 ADRs técnicos.** Stack; una sola webapp y su empaquetado con Capacitor para las
-  tablets; sincronización sin conexión; PostGIS; acceso en dos niveles; Web Push;
-  cotizaciones del BCRA; mapas sin conexión (MapLibre y teselas propias); retención y
-  reducción de recorridos; canal de los avisos al administrador; actualizaciones
-  automáticas.
+- **1.4 ADRs técnicos.** Stack; módulos en el código; una sola webapp, con la excepción
+  de las pantallas del chofer, que van empaquetadas con Capacitor en las tablets; datos
+  en la tablet; posición en segundo plano; sincronización sin conexión; actualización de
+  la app de la tablet; PostGIS; acceso en dos niveles; Web Push; mapas sin conexión
+  (MapLibre y teselas propias); retención y reducción de recorridos; solo agregado en la
+  base; tareas programadas; actualización del despacho; actualizaciones automáticas;
+  cotizaciones del BCRA; canal de los avisos al administrador.
 - **1.5 Validación.** Casos de uso revisados con el comitente y la manager.
 - **1.6 Planificación.** Estimación en puntos (1 punto = 3 h), entregas con margen y orden
   de recorte, cronograma tentativo.
@@ -52,13 +54,18 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   Compose con PostGIS y GDAL en la imagen.
 - **2.2 Calidad automática.** ruff, djLint, pre-commit, pytest e integración continua en
   GitHub Actions con PostGIS y cobertura. La rama `main` pasa a exigir las pruebas en
-  verde; desde ahí, cada cambio entra por una rama y un pull request.
+  verde; desde ahí, cada cambio entra por una rama y un pull request. Dependabot semanal
+  (ADR 0017).
 - **2.3 Base de la interfaz.** Plantillas, Tailwind sin Node, HTMX, Alpine y MapLibre
-  incluidos en el repo; webapp instalable (manifiesto y service worker).
+  incluidos en el repo; webapp instalable (manifiesto y service worker). Las pantallas del
+  chofer son la excepción: HTML estático con Alpine que lee los datos de la tablet,
+  empaquetado con Capacitor (ADR 0004).
 - **2.4 Datos de demostración.** Un comando reproducible con datos inventados.
 - **2.5 Despliegue continuo.** Caddy con certificado por desafío DNS y Gunicorn; webapp en
   internet, panel de administración y base solo en la VPN; CrowdSec; secretos con
-  `.env.example`; respaldo real de la base y primera prueba de restauración.
+  `.env.example`; respaldo real de la base y primera prueba de restauración. Los tres
+  roles de la base (ADR 0014), el contenedor de tareas programadas (ADR 0015), el correo
+  saliente con msmtp y el control de latidos (ADR 0019).
 
 ## Fase 3 - Prueba de riesgo: tablet y GPS
 
@@ -66,14 +73,16 @@ Arranca al terminar la Fase 0 y corre en paralelo con la Fase 1.
 
 - **3.1 Comprar una tablet** con chip, soporte y cargador de 12 V; VPN siempre activa.
 - **3.2 Prototipo mínimo.** GPS cada 30 s, guardado local y subida al servidor; probado
-  como webapp instalada y empaquetado con Capacitor.
+  como webapp instalada y empaquetado con Capacitor (ADR 0004).
 - **3.3 Prueba de campo.** Un turno completo a Tolhuin para medir huecos y precisión del
   GPS con la pantalla apagada, la detección de llegadas a las paradas, el mapa sin
   conexión, apagados y reinicios, lectura al sol y frío, y llamadas de voz con altavoz
   desde la tablet, con el chip de la operadora que se va a usar, en ruta.
-- **3.4 Decidir, preparar la distribución y comprar.** Confirmar los ADRs; si va
-  empaquetada, APK en la integración continua, clave de firma resguardada, actualizaciones
-  (parte web desde el servidor, envoltorio con Obtainium); comprar las 6 restantes.
+- **3.4 Decidir, preparar la distribución y comprar.** Confirmar los ADRs. La aplicación
+  va empaquetada (ADR 0004): APK en la integración continua, clave de firma resguardada y
+  actualizaciones (parte web desde el servidor; APK con Obtainium en cada tablet, que lee
+  las versiones publicadas en GitHub, y el administrador confirma con un toque, ADR 0008).
+  Comprar las 6 restantes.
 
 ## Fase 4 - Desarrollo por entregas (vertical slices)
 

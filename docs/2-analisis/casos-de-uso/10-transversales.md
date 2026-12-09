@@ -35,9 +35,9 @@ administrador de la falla de una tarea automática.
   RF1.20). Al terminar la jornada queda un servicio publicado o iniciado (CU-01.17,
   RF1.21). No se pudo obtener la cotización del día (CU-07.04, 3A, RF7.5).
 - **Avisos al administrador.** La falla de una tarea automática (RF10.7): la copia
-  nocturna, las actualizaciones y la renovación de certificados (CU-10.05), la carga de
-  las cotizaciones (CU-07.04), la vigilancia de los servicios del día (CU-06.04) y la
-  reducción de los recorridos (CU-06.05).
+  nocturna, las actualizaciones, la renovación de certificados y la del mapa de la zona
+  (CU-10.05), la carga de las cotizaciones (CU-07.04), la vigilancia de los servicios del
+  día (CU-06.04) y la reducción de los recorridos (CU-06.05).
 - **Dos avisos.** La falla de la carga de las cotizaciones da un aviso a la manager y otro
   al administrador (CU-07.04, 3A). La detención de la vigilancia avisa solo al
   administrador (CU-06.04, 1D).
@@ -59,8 +59,8 @@ administrador de la falla de una tarea automática.
   el aviso queda igual en el despacho (CU-10.02).
 - **Dirección.** No recibe notificaciones. Ve los avisos en el despacho (CU-10.02).
 - **Aviso al administrador.** Lleva la tarea, la hora de la falla y el error. No lleva
-  secretos (R23), montos ni datos de pasajeros y contactos. Llega por el canal que fija un
-  ADR. No se muestra en el despacho.
+  secretos (R23), montos ni datos de pasajeros y contactos. Llega por correo (ADR 0019).
+  No se muestra en el despacho.
 - **Sin efecto sobre la operación.** Un aviso no cambia reservas, asignaciones, servicios
   ni sus estados (R8). La manager decide qué hacer (R6).
 - **Sin intervención.** El servidor da los avisos solo, sin tareas rutinarias del
@@ -237,7 +237,8 @@ falla.
 
 - **Sin intervención.** Las tareas corren solas, sin tareas rutinarias del administrador
   (R19, RNF17).
-- **Qué cubre.** La copia nocturna, las actualizaciones y la renovación de certificados.
+- **Qué cubre.** La copia nocturna, las actualizaciones, la renovación de certificados y
+  la regeneración del mapa de la zona (ADR 0012).
   La vigilancia de los servicios del día (CU-06.04), la reducción de los recorridos
   (CU-06.05) y la carga de las cotizaciones (CU-07.04) tienen caso propio. El cierre
   automático de los turnos corre en la tablet (CU-01.16).
@@ -248,19 +249,20 @@ falla.
 - **Confirmación a las tablets.** Cuando la copia termina bien, el servidor la confirma
   a las tablets con la sincronización. Cada tablet descarta los hechos y las posiciones
   enviados antes de esa copia (RF5.25, CU-05.13, paso 9).
-- **Conservación de las copias.** La cantidad de copias que se conservan la fija un ADR,
-  dentro de los plazos de R7 y RNF11.
+- **Conservación de las copias.** La cantidad de copias que se conservan la fija el
+  ADR 0013, dentro de los plazos de R7 y RNF11.
 - **Restauración.** Se prueba antes de la puesta en marcha y después de cada cambio en
   las copias (RNF8). La hace el administrador, fuera de este caso. Los secretos para
   restaurar se guardan donde fija R23.
 - **Actualizaciones.** Las de seguridad del servidor se aplican dentro de la semana, en
-  forma automática donde se pueda (RNF10). Qué se actualiza solo lo fija un ADR. Las de
-  la tablet siguen RNF14 y no forman parte de este caso.
+  forma automática donde se pueda (RNF10). Qué se actualiza solo lo fija el ADR 0017.
+  Las de la tablet siguen RNF14 y no forman parte de este caso.
 - **Certificados.** El certificado HTTPS de la aplicación web se renueva solo antes de
   vencer (R25).
 - **Falla.** Si una tarea falla, el sistema da un aviso al administrador con la tarea, la
-  hora y el error (CU-10.01, RF10.7). Una tarea que no corrió a su hora cuenta como
-  falla.
+  hora y el error (CU-10.01, RF10.7). El aviso llega por el canal del ADR 0019. Una tarea
+  que no corrió a su hora cuenta como falla. Si el servidor deja de dar señales, el aviso
+  lo da el control externo de ese ADR.
 - **Copia que falla.** La copia corre de nuevo la noche siguiente. Mientras tanto, las
   tablets conservan lo enviado hasta una copia confirmada (RF5.25).
 - **Configuración.** La configuración de las tareas se versiona en el repositorio, sin

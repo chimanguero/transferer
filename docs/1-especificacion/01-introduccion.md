@@ -108,8 +108,9 @@ Transferer es una sola aplicación web, escrita una vez, que se usa de dos forma
 
 La aplicación de la tablet no se distribuye por tiendas. La parte web, que concentra casi
 todos los cambios, se actualiza sola desde el servidor propio. El envoltorio nativo, que
-cambia pocas veces por año, se actualiza con una aplicación libre (Obtainium) a partir de
-las versiones publicadas en el repositorio. Ver el ADR correspondiente en `docs/adr/`.
+cambia pocas veces por año, se actualiza con una aplicación libre (Obtainium) instalada
+en cada tablet, que lee las versiones publicadas en GitHub. El administrador confirma la
+instalación con un toque (ADR 0008).
 
 ## Integración con otros sistemas
 
@@ -125,7 +126,10 @@ las versiones publicadas en el repositorio. Ver el ADR correspondiente en `docs/
 - **Planillas.** Exportación de la hoja de ruta y de reportes a PDF y Excel.
 - **Cotizaciones del Banco Central (BCRA).** El sistema guarda cada mañana, de la API
   pública de Estadísticas Cambiarias del BCRA, la cotización oficial de las monedas que
-  usa la operación. Sirve para saber cuánto cubre un cobro hecho en otra moneda.
+  usa la operación (dólar y peso chileno, en pesos argentinos). Sirve para saber cuánto
+  cubre un cobro hecho en otra moneda. Los fines de semana y feriados sigue vigente la
+  última publicada. Las cotizaciones entre monedas sin pesos argentinos las carga la
+  manager (ADR 0018).
 - **Notificaciones push (Web Push).** Los avisos le llegan a la manager también como
   notificación en su celular, a través de la aplicación web instalada, sin aplicaciones
   extra. Se usa el estándar Web Push. El mensaje viaja cifrado de punta a punta por el

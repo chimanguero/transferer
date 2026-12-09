@@ -8,3 +8,21 @@ NNNN".
 | Número | Título | Estado | Fecha |
 |---|---|---|---|
 | [0001](0001-cliente-oauth-propio-para-copias.md) | Cliente OAuth propio de Google para las copias en Drive | aceptado | 2026-11-30 |
+| [0002](0002-stack-tecnologico.md) | Stack tecnológico | aceptado | 2026-12-08 |
+| [0003](0003-modulos-en-el-codigo.md) | Módulos en el código: una app de Django por módulo | aceptado | 2026-12-08 |
+| [0004](0004-interfaz-de-la-tablet.md) | Interfaz de la tablet: pantallas estáticas empaquetadas con Capacitor | aceptado | 2026-12-08 |
+| [0005](0005-datos-en-la-tablet.md) | Datos en la tablet: SQLite con un plugin de Capacitor | aceptado | 2026-12-08 |
+| [0006](0006-posicion-en-segundo-plano.md) | Posición en segundo plano: plugin libre con servicio en primer plano | aceptado | 2026-12-08 |
+| [0007](0007-sincronizacion-sin-conexion.md) | Sincronización sin conexión por HTTP, idempotente | aceptado | 2026-12-08 |
+| [0008](0008-actualizacion-de-la-app-de-la-tablet.md) | Actualización de la app de la tablet sin tienda | aceptado | 2026-12-08 |
+| [0009](0009-postgis.md) | PostGIS para posiciones, paradas y distancias | aceptado | 2026-12-08 |
+| [0010](0010-acceso-en-dos-niveles.md) | Acceso en dos niveles con WireGuard nativo | aceptado | 2026-12-08 |
+| [0011](0011-web-push.md) | Web Push para las notificaciones a la manager | aceptado | 2026-12-08 |
+| [0012](0012-mapas-sin-conexion.md) | Mapas sin conexión: MapLibre y teselas vectoriales propias | aceptado | 2026-12-08 |
+| [0013](0013-retencion-de-recorridos-y-copias.md) | Retención de recorridos y de copias | aceptado | 2026-12-08 |
+| [0014](0014-solo-agregado-en-la-base.md) | Solo agregado en la base de datos | aceptado | 2026-12-08 |
+| [0015](0015-tareas-programadas.md) | Tareas programadas con cron y comandos de Django | aceptado | 2026-12-08 |
+| [0016](0016-actualizacion-del-despacho.md) | Actualización del despacho y del mapa de la manager | aceptado | 2026-12-08 |
+| [0017](0017-actualizaciones-automaticas.md) | Actualizaciones automáticas: sistema operativo, imágenes y dependencias | aceptado | 2026-12-08 |
+| [0018](0018-cotizaciones-del-bcra.md) | Cotizaciones del BCRA: API de Estadísticas Cambiarias | aceptado | 2026-12-08 |
+| [0019](0019-canal-de-los-avisos-al-administrador.md) | Canal de los avisos al administrador: correo y control de latidos | aceptado | 2026-12-08 |

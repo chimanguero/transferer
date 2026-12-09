@@ -124,14 +124,16 @@ cambio mismo, que baja a la tablet. La mensajería queda planteada como expansi�
 
 **R19. Un solo desarrollador.** El sistema lo desarrolla, despliega y mantiene una
 persona. Por eso el stack usa pocas tecnologías, interfaz generada en el servidor, un solo
-servidor y nada que requiera un equipo de operaciones (ver `docs/adr/`). El administrador
-no tiene tareas rutinarias. Copias, actualizaciones, certificados y tareas programadas
-corren solas, y el sistema le avisa cuando alguna falla.
+servidor y nada que requiera un equipo de operaciones (ver `docs/adr/`). La excepción son
+las pantallas del chofer en la tablet, que van empaquetadas en la aplicación (ADR 0004).
+El administrador no tiene tareas rutinarias. Copias, actualizaciones, certificados y
+tareas programadas corren solas, y el sistema le avisa cuando alguna falla.
 
 **R20. Infraestructura acotada.** Un servidor virtual propio con Docker Compose,
-PostgreSQL con PostGIS, la aplicación Django y Caddy con HTTPS automático. Copia diaria de
-la base de datos fuera del servidor, con prueba de restauración antes de la puesta en
-marcha. La copia va al Drive de la empresa con un cliente de Google propio (ADR 0001).
+PostgreSQL con PostGIS, la aplicación Django y Caddy con HTTPS automático (ADR 0002 y
+0009). Copia diaria de la base de datos fuera del servidor, con prueba de restauración
+antes de la puesta en marcha. La copia va al Drive de la empresa con un cliente de Google
+propio (ADR 0001).
 
 **R21. Escala.** El diseño apunta a 6 vehículos, 6 choferes, una manager y hasta 60
 reservas por día, con margen para crecer al doble sin cambios de arquitectura. No se
