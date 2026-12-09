@@ -15,6 +15,10 @@ entrega.
   tablet (paso 3.1) y la marcha en paralelo (paso 5.4) no llevan puntos.
 - **Margen.** 30 % sobre lo estimado. Lo que corre en la tablet (la fase 3 y las
   entregas 2 y 3) lleva 40 %, por Capacitor, el GPS y el trabajo sin señal.
+- **Pantallas del administrador.** Lo que hace solo el administrador (tablets y su
+  vehículo, segundo paso, usuarios) usa el panel de administración de Django, dentro de
+  la VPN (R25). Lo de la manager usa vistas genéricas con una plantilla compartida. Las
+  estimaciones de esos casos se ajustan al cerrar la parte 1a.
 - **Velocidad.** No hay horas semanales fijas. Al cerrar la primera parte de la entrega
   1 se mide cuántos puntos por semana salieron, y con eso se fechan las siguientes.
 

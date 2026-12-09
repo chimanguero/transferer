@@ -26,7 +26,10 @@ Los elementos centrales son:
   tiene un margen sobre el mínimo necesario y un orden de recorte, que se definen en la
   planificación (paso 1.6) para decidir qué se posterga si falta tiempo.
 - **Vertical slicing:** cada tarea atraviesa modelo, lógica, interfaz y pruebas, y deja
-  una funcionalidad completa y usable.
+  una funcionalidad completa y usable. Cada tajada sigue el mismo ciclo: primero las
+  pruebas, escritas desde el caso de uso; después el código, hasta que pasen; la
+  integración continua en verde; una sola revisión por tema al final, la que corresponde
+  al caso; y la revisión del diff antes de integrar.
 - **Estimación y orden de trabajo:** las tareas se estiman en puntos (1 punto equivale a 3
   horas) y se ordenan en las siete fases del plan: cimientos, análisis y diseño, base
   técnica común, prueba de riesgo de la tablet, desarrollo por entregas, puesta en marcha
@@ -52,10 +55,19 @@ Los elementos centrales son:
   recorrido.
 - **Verificación en capas:** análisis de estilo y pruebas de lo modificado en cada commit;
   la suite completa en GitHub Actions (Ruff, djLint, pre-commit, pytest con PostGIS y
-  cobertura, y el control de dependencias entre módulos); revisiones por tema (dominio,
-  seguridad, privacidad, funcionamiento sin conexión, uso en el vehículo); una prueba
+  cobertura, y el control de dependencias entre módulos); una revisión por tema al final
+  de cada tajada (dominio, seguridad, privacidad, funcionamiento sin conexión o uso en el
+  vehículo, según el caso); una prueba
   manual del recorrido con cuentas de demostración que se cargan con un único comando
   reproducible; y, para la app del chofer, la prueba en tablet real.
+- **Documentación mínima durante el desarrollo:** desde la fase 2, la documentación de
+  análisis y diseño queda congelada. Solo cambia cuando el código descubre que estaba
+  mal, con un cambio chico en el mismo pull request. Lo que falte documentar se escribe
+  mínimo y se amplía al cerrar la entrega. Los casos límite nuevos siguen el criterio de
+  alcance: lo raro se registra y lo corrige la manager.
+- **Trabajo en paralelo:** hasta tres tareas a la vez, cada una en su propia rama y su
+  propio worktree de git, elegidas para no pisarse según las capas de los módulos
+  (ADR 0003).
 - **Ajuste continuo:** al cerrar cada entrega se contrastan el código y la documentación.
   Las diferencias se resuelven con una decisión explícita, las decisiones técnicas quedan
   registradas como ADR y el avance se anota en `docs/4-planificacion/iteraciones.md`.
@@ -110,9 +122,9 @@ de otras formas:
 
 - **Controles automáticos obligatorios:** desde el paso 2.2, la integración continua y la
   protección de la rama principal impiden integrar algo que no pasa las pruebas.
-- **Revisiones por tema con listas de control:** antes de integrar, cada cambio se revisa
-  contra las restricciones que le aplican (dominio, seguridad, privacidad, funcionamiento
-  sin conexión, uso en el vehículo).
+- **Revisiones por tema con listas de control:** al final de cada tajada, el cambio se
+  revisa contra las restricciones del tema que le corresponde (dominio, seguridad,
+  privacidad, funcionamiento sin conexión o uso en el vehículo).
 - **Memoria escrita:** como no hay con quién recordar por qué se decidió algo, cada
   decisión técnica queda en un ADR y cada cambio del servidor en la bitácora.
 
