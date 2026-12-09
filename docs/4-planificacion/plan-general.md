@@ -45,7 +45,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   cotizaciones del BCRA; canal de los avisos al administrador.
 - **1.5 Validación.** Casos de uso revisados con el comitente y la manager.
 - **1.6 Planificación.** Estimación en puntos (1 punto = 3 h), entregas con margen y orden
-  de recorte, cronograma tentativo.
+  de recorte, cronograma tentativo
+  ([planificacion.md](planificacion.md)).
 
 ## Fase 2 - Base técnica común
 
@@ -69,7 +70,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 
 ## Fase 3 - Prueba de riesgo: tablet y GPS
 
-Arranca al terminar la Fase 0 y corre en paralelo con la Fase 1.
+Arranca al terminar la Fase 0. Puede correr en paralelo con la Entrega 1 y termina antes
+de la Entrega 2.
 
 - **3.1 Comprar una tablet** con chip, soporte y cargador de 12 V; VPN siempre activa.
 - **3.2 Prototipo mínimo.** GPS cada 30 s, guardado local y subida al servidor; probado
@@ -89,17 +91,21 @@ Arranca al terminar la Fase 0 y corre en paralelo con la Fase 1.
 Cada caso de uso atraviesa modelo, lógica, interfaz y pruebas. Al cerrar cada entrega se
 contrasta con la documentación y se registra en `docs/4-planificacion/iteraciones.md`.
 
-- **4.1 Entrega 1 - Oficina.** Cuentas y roles con verificación en dos pasos; seguridad
-  básica; auditoría y parámetros; catálogos y reservas; despacho y publicación;
-  exportación de la planilla.
-- **4.2 Entrega 2 - App del chofer.** Turno con PIN y conformidad de rastreo; hoja de
-  ruta, hechos (incluidos los cobros, con la equivalencia calculada en el servidor) y
-  sincronización sin conexión; horas reales por chofer.
-- **4.3 Entrega 3 - Seguimiento.** Posiciones, detección de llegadas, mapa en vivo,
-  recorridos y kilómetros; mapa del servicio iniciado en la tablet; avisos y Web Push;
-  reducción nocturna de recorridos de más de 12 meses.
+- **4.1 Entrega 1 - Oficina.** En dos partes. La 1a, el camino principal de la gestión
+  diaria: ingreso con verificación en dos pasos, usuarios y choferes, catálogos,
+  reservas, calendario, armado, asignación y publicación de servicios, y exportación de
+  la hoja de ruta y las agendas. La 1b, las extensiones de la 1a y el resto: seguridad
+  básica, auditoría y parámetros, avisos y Web Push, reservas recurrentes, reparto y
+  tercerización, cancelaciones, cobros desde la oficina y cotizaciones.
+- **4.2 Entrega 2 - Seguimiento.** App del chofer mínima: tablets, PIN, turno con
+  conformidad de rastreo, posición y sincronización sin conexión. Mapa en vivo y
+  recorrido de cada vehículo.
+- **4.3 Entrega 3 - App del chofer.** Bajada de las versiones publicadas y su
+  recepción; hoja de ruta, detección de llegadas, hechos (incluidos los cobros, con la
+  equivalencia calculada en el servidor); mapa del servicio iniciado en la tablet y
+  kilómetros de cada servicio; vigilancia de los servicios del día.
 - **4.4 Entrega 4 - Control.** Horas y kilómetros por chofer; estadísticas y vistas de
-  control para Dirección.
+  control para Dirección; reducción nocturna de recorridos de más de 12 meses.
 
 ## Fase 5 - Puesta en marcha
 

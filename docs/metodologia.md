@@ -1,12 +1,13 @@
 # Metodología de desarrollo
 
-Transferer se desarrolla de forma incremental e iterativa, con prácticas ágiles adaptadas
-a una sola persona que diseña, programa, despliega y mantiene el sistema.
+Transferer se desarrolla de forma iterativa e incremental, en espiral, con prácticas
+ágiles adaptadas a una sola persona que diseña, programa, despliega y mantiene el sistema.
 
 ## Resumen de la metodología elegida
 
-Se adopta un desarrollo incremental e iterativo con prácticas ágiles, cercano a un Kanban
-liviano: trabajo dividido en tareas pequeñas, entregas parciales que funcionan,
+Se adopta un desarrollo iterativo e incremental en espiral, cercano a un RUP ágil con un
+tablero Kanban liviano: cada vuelta suma módulos y funciones, desde lo básico hacia lo
+específico. Trabajo dividido en tareas pequeñas, entregas parciales que funcionan,
 integración continua y revisión sistemática antes de integrar cada cambio.
 
 Los casos de uso se elaboran, revisan y corrigen de forma iterativa, contrastando su
@@ -21,7 +22,7 @@ según corresponda.
 Los elementos centrales son:
 
 - **Alcance por entregas:** el sistema se construye en cuatro entregas que funcionan de
-  punta a punta (oficina, app del chofer, seguimiento de la flota y control). Cada entrega
+  punta a punta (oficina, seguimiento de la flota, app del chofer y control). Cada entrega
   tiene un margen sobre el mínimo necesario y un orden de recorte, que se definen en la
   planificación (paso 1.6) para decidir qué se posterga si falta tiempo.
 - **Vertical slicing:** cada tarea atraviesa modelo, lógica, interfaz y pruebas, y deja
