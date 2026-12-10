@@ -12,11 +12,12 @@ aplicación en una tablet fija en cada vehículo para el chofer, y un mapa con l
 de la flota en tiempo real.
 
 El sistema está pensado para una escala concreta: 6 choferes, 6 vehículos (2 buses, 2
-minibuses y 2 vans), una manager y entre 30 y 60 reservas por día en temporada alta. Con
-ese volumen los datos son pocos. Lo que define el diseño son tres condiciones del lugar y
-del negocio: la conectividad intermitente en las rutas de Tierra del Fuego, los cambios de
-último momento propios del turismo (vuelos demorados, cruceros, pasajeros que no se
-presentan) y que una sola persona desarrolla y mantiene el sistema.
+minibuses, una van y una camioneta), una manager y entre 30 y 60 reservas por día en
+temporada alta. Con ese volumen los datos son pocos. Lo que define el diseño son tres
+condiciones del lugar y del negocio: la conectividad intermitente en las rutas de Tierra
+del Fuego, los cambios de último momento propios del turismo (vuelos demorados,
+cruceros, pasajeros que no se presentan) y que una sola persona desarrolla y mantiene el
+sistema.
 
 El desarrollo es independiente y el código es libre. El autor instala el sistema para la
 empresa, lo pone en marcha y lo mantiene actualizado.
@@ -36,9 +37,8 @@ tiene cuatro limitaciones:
   última hora o un chofer enfermo obligan a avisar uno por uno por teléfono o mensajería.
   No hay forma de saber si cada chofer recibió el cambio, ni cuál es la versión vigente de
   su día.
-- **No se sabe qué pasó hasta que el chofer vuelve.** Si el pasajero subió, si no se
-  presentó, si se cobró y cuánto, todo se reconstruye después, de memoria o con papeles.
-  Los errores de cobro se descubren tarde.
+- **No se sabe qué pasó hasta que el chofer vuelve.** Si el pasajero subió o si no se
+  presentó, todo se reconstruye después, de memoria o con papeles.
 - **Decidir si se acepta un pedido es cálculo mental.** Para saber si hay un vehículo y un
   chofer libres en una franja horaria hay que recorrer la planilla y la cabeza de la
   manager. Lo mismo para decidir cuándo conviene tercerizar un servicio a otra empresa.
@@ -46,7 +46,7 @@ tiene cuatro limitaciones:
   falta?" o "¿quién está más cerca?", la única herramienta es llamar al chofer mientras
   maneja.
 
-Además, la información queda dispersa. Lo que se cobró, los kilómetros de cada vehículo y
+Además, la información queda dispersa. Los kilómetros de cada vehículo y
 las horas de cada chofer no se acumulan en ningún lado de forma confiable.
 
 ## Para qué sirve el sistema
@@ -64,7 +64,7 @@ la versión anterior, y la manager ve qué tablet ya recibió la última versió
 posteriores se publican uno por uno y le llegan al chofer de cada servicio afectado.
 
 **Registra lo que pasa en la calle.** El chofer marca en la tablet los hechos del viaje
-(subieron los pasajeros, no se presentaron, entregó, cobró)
+(subieron los pasajeros, no se presentaron, entregó)
 con un toque, aunque no haya señal. Lo registrado se sube solo cuando vuelve la conexión,
 y el estado de cada servicio se deriva de esos hechos.
 
@@ -74,11 +74,9 @@ y los kilómetros, y recibe avisos simples (un vehículo que no llegó a una par
 horario, un vehículo detenido más de lo esperado). La tablet detecta sola la llegada a
 cada parada.
 
-**Ordena la plata y la información.** Lleva los cobros, incluidos los pagos parciales y en
-distintas monedas, lo pendiente de cada reserva y las estadísticas de la operación.
-Mantiene además la exportación de la hoja de ruta a planilla (PDF y Excel) y las agendas
-de los choferes. La agenda del chofer es el respaldo cuando falla una tablet en la ruta
-(R12, CU-09.03).
+**Ordena la información.** Lleva las estadísticas de la operación y mantiene además la
+exportación de la hoja de ruta a planilla (PDF y Excel) y las agendas de los choferes.
+La agenda del chofer es el respaldo cuando falla una tablet en la ruta (R12, CU-09.03).
 
 ## A quiénes está dirigido
 
@@ -124,12 +122,8 @@ instalación con un toque (ADR 0008).
   guarda desde el inicio los datos fiscales de los clientes (documento y condición frente
   al IVA) para no tener que migrar datos el día que se agregue.
 - **Planillas.** Exportación de la hoja de ruta y de reportes a PDF y Excel.
-- **Cotizaciones del Banco Central (BCRA).** El sistema guarda cada mañana, de la API
-  pública de Estadísticas Cambiarias del BCRA, la cotización oficial de las monedas que
-  usa la operación (dólar y peso chileno, en pesos argentinos). Sirve para saber cuánto
-  cubre un cobro hecho en otra moneda. Los fines de semana y feriados sigue vigente la
-  última publicada. Las cotizaciones entre monedas sin pesos argentinos las carga la
-  manager (ADR 0018).
+- **Cotizaciones del Banco Central (BCRA).** Fuera del alcance de la primera versión.
+  Quedan para la expansión de finanzas, junto con los cobros (ADR 0018).
 - **Notificaciones push (Web Push).** Los avisos le llegan a la manager también como
   notificación en su celular, a través de la aplicación web instalada, sin aplicaciones
   extra. Se usa el estándar Web Push. El mensaje viaja cifrado de punta a punta por el

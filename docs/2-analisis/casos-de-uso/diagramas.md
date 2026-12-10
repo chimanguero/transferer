@@ -20,7 +20,7 @@ flowchart LR
   M4(["Módulo 4. Despacho"])
   M5(["Módulo 5. Ejecución del servicio"])
   M6(["Módulo 6. Seguimiento de la flota"])
-  M7(["Módulo 7. Cobros"])
+  M7(["Módulo 7. Cobros (expansión de finanzas)"])
   M8(["Módulo 8. Flota y personal"])
   M9(["Módulo 9. Reportes y estadísticas"])
   M10(["Módulo 10. Transversales y configuración"])
@@ -175,6 +175,9 @@ flowchart LR
 
 ## Módulo 3. Reservas
 
+Los casos CU-07.x y CU-05.08 son de la expansión de finanzas y no entran en la primera
+versión.
+
 ```mermaid
 flowchart LR
   A0["Manager"]:::actor
@@ -267,6 +270,9 @@ flowchart LR
 ```
 
 ## Módulo 4. Despacho
+
+Los casos CU-07.x y CU-05.08 son de la expansión de finanzas y no entran en la primera
+versión.
 
 ```mermaid
 flowchart LR
@@ -430,6 +436,9 @@ flowchart LR
 
 ## Módulo 5. Ejecución del servicio
 
+Los casos CU-07.x y CU-05.08 son de la expansión de finanzas y no entran en la primera
+versión.
+
 ```mermaid
 flowchart LR
   A2["Chofer"]:::actor
@@ -532,6 +541,9 @@ flowchart LR
 ```
 
 ## Módulo 7. Cobros
+
+Queda para la expansión de finanzas y no entra en la primera versión. Lo mismo CU-05.08
+y los casos de otros módulos que lo usan.
 
 ```mermaid
 flowchart LR

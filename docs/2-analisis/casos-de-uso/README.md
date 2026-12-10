@@ -99,7 +99,7 @@ uno.
 | CU-05.05 | Registrar la llegada a una parada | Chofer | Completo | RF5.9 |
 | CU-05.06 | Registrar la búsqueda de los pasajeros | Chofer | Completo | RF5.11, RF5.12 |
 | CU-05.07 | Registrar la entrega de los pasajeros | Chofer | Completo | RF5.13 |
-| CU-05.08 | Registrar un cobro | Chofer | Completo | RF5.14, RF5.15 |
+| CU-05.08 | Registrar un cobro (expansión de finanzas) | Chofer | Completo | RF5.14, RF5.15 |
 | CU-05.09 | Registrar una incidencia | Chofer | Completo | RF5.16 |
 | CU-05.10 | Anular un hecho | Chofer | Completo | RF5.17 |
 | CU-05.11 | Abrir la navegación a la próxima parada | Chofer | Completo | RF5.18 |
@@ -118,6 +118,9 @@ uno.
 | CU-06.05 | Reducir los recorridos antiguos | Sistema (servidor) | Breve | RF6.8, RF10.7 |
 
 ## Módulo 7. Cobros
+
+Queda para la expansión de finanzas y no entra en la primera versión. Lo mismo CU-05.08.
+Los casos se conservan en `07-cobros.md` y `05-ejecucion.md`.
 
 | Código | Nombre | Actor | Nivel | Requisitos |
 |---|---|---|---|---|
@@ -146,7 +149,7 @@ uno.
 | CU-09.03 | Exportar la agenda de un chofer | Manager | Breve | RF9.3 |
 | CU-09.04 | Exportar los servicios tercerizados a un proveedor | Manager | Breve | RF9.4 |
 | CU-09.05 | Exportar la lista de pasajeros para la frontera | Manager | Breve | RF9.5 |
-| CU-09.06 | Consultar las estadísticas de un período | Manager, Dirección | Breve | RF9.6, RF9.7, RF9.8, RF9.9 |
+| CU-09.06 | Consultar las estadísticas de un período | Manager, Dirección | Breve | RF9.6, RF9.7, RF9.8 |
 | CU-09.07 | Exportar un listado o una estadística | Manager, Dirección | Breve | RF9.10 |
 
 ## Módulo 10. Transversales y configuración
@@ -182,12 +185,12 @@ uno.
   terminado se guarda directo, en cualquier estado del servicio. No queda pendiente, no se
   publica, no baja a la tablet y no se le notifica al chofer (CU-03.02, 5H; CU-04.08,
   2C). Los hechos ya registrados se conservan y cuentan con su hora. Los hechos que
-  registra la oficina (CU-04.13) y las correcciones de cobros (CU-07.06) de un día
-  terminado tampoco bajan a la tablet. Las extensiones y las postcondiciones que hablan
-  de un servicio publicado, de cambios pendientes, de la marca de revisión o de lo que
-  baja enseguida a la tablet valen para un día que no terminó. En un día terminado vale
-  CU-03.02, 5H, en cualquier caso. Los cambios que seguían pendientes cuando el día
-  terminó quedan guardados como están, sin publicarse ni bajar (CU-04.10, \*A).
+  registra la oficina (CU-04.13) de un día terminado tampoco bajan a la tablet. Las
+  extensiones y las postcondiciones que hablan de un servicio publicado, de cambios
+  pendientes, de la marca de revisión o de lo que baja enseguida a la tablet valen para
+  un día que no terminó. En un día terminado vale CU-03.02, 5H, en cualquier caso. Los
+  cambios que seguían pendientes cuando el día terminó quedan guardados como están, sin
+  publicarse ni bajar (CU-04.10, \*A).
 - **Servicio que no puede seguir en su vehículo.** La asignación no cambia sola. Si el
   chofer asignado sigue en otro vehículo, toma turno en la tablet de ese vehículo
   (CU-01.14) y registra los hechos que faltan. La manager cambia el vehículo, el chofer o
@@ -198,17 +201,24 @@ uno.
   Sale el aviso de RF1.20 (CU-01.14) y la manager le cambia el chofer al servicio
   (CU-04.06, 2A) o registra los hechos que faltan con CU-04.13. Los hechos que registre
   esa tablet cuentan con su hora.
-- **Servicios en conflicto.** Un cambio que incumple RF4.10 se guarda, con una
-  advertencia que dice qué choca, y deja el servicio en conflicto. Los datos inválidos
-  siguen sin guardarse. CU-02.05, CU-02.06, CU-03.02, CU-03.03 (3D), CU-03.04, CU-03.06,
-  CU-04.03 (3B), CU-04.04, CU-04.05 (7C), CU-04.06 (5A) y CU-04.10 (3F y 4E) marcan
-  servicios en conflicto (RF4.19). La manager los resuelve con CU-04.04, CU-04.05,
+- **Servicios en conflicto.** Un cambio de la manager en un servicio, en su asignación o
+  en una de sus reservas que incumple RF4.10 no se guarda, incluida una reserva que
+  quedaría bajando antes de subir. El mensaje dice qué choca y, en un cambio de reserva,
+  qué servicio choca. La manager primero mueve la reserva. Un cambio de molde que haría
+  chocar algún servicio no guarda ningún cambio (CU-03.06, 7C). Bajar los pasajeros de una
+  reserva por debajo de lo repartido no se guarda (CU-03.02, 6B). En un servicio en
+  conflicto se controla solo lo que el cambio cambia. Los datos inválidos tampoco se
+  guardan. Marcar un vehículo como no disponible (CU-02.06) se
+  guarda siempre y deja sus servicios en conflicto, para reasignar (RF4.19). También
+  quedan en conflicto, sin impedir el cambio, los servicios de CU-02.05 (capacidad que
+  baja), CU-03.02, CU-03.04, CU-03.06, CU-04.04, CU-04.05 y CU-04.10 (3F y
+  4E) en los casos que fija RF4.19. La manager los resuelve con CU-04.04, CU-04.05,
   CU-04.06, CU-04.07 o CU-04.08.
-- **Avisos.** CU-01.14, CU-01.17, CU-06.04, CU-06.05, CU-07.04 y CU-10.05 dan sus avisos
-  con CU-10.01.
+- **Avisos.** CU-01.14, CU-01.17, CU-06.04, CU-06.05 y CU-10.05 dan sus avisos con
+  CU-10.01.
 - **Tareas automáticas.** Corren en el servidor. CU-10.05 cubre la copia nocturna, las
-  actualizaciones y la renovación de certificados. CU-06.04, CU-06.05 y CU-07.04 tienen
-  caso propio. La falla de cualquiera, incluida la detención de la vigilancia de
+  actualizaciones y la renovación de certificados. CU-06.04 y CU-06.05 tienen caso
+  propio. La falla de cualquiera, incluida la detención de la vigilancia de
   CU-06.04, da un aviso al administrador (RF10.7). El aviso de fin de jornada (CU-01.17)
   corre dentro de esa vigilancia.
 - **Vehículo habitual.** Cada chofer tiene un vehículo habitual, que es un dato del chofer
@@ -227,6 +237,6 @@ uno.
 - **RF8.1.** Cálculo del sistema a partir de los turnos. Sus reglas están en CU-08.01. Lo
   usan CU-06.05 y CU-08.01.
 - **RF10.3.** Se cumple en cada caso que cambia reservas, servicios, catálogos, usuarios,
-  tablets, cotizaciones, parámetros o lecturas del odómetro.
+  tablets, parámetros o lecturas del odómetro.
 
 Los requisitos no funcionales no se cubren con casos de uso.

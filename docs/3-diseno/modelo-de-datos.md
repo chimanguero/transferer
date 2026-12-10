@@ -7,6 +7,9 @@ exactos y los índices se fijan al programar cada entrega.
 
 ## Criterios
 
+- **Expansión de finanzas.** Cobro y Cotizacion no entran en la primera versión. La
+  reserva conserva su monto, su moneda y quién cobra. Los criterios, las relaciones y las
+  reglas que nombran cobros o cotizaciones valen con la expansión.
 - **Estados derivados.** Ninguna entidad guarda el estado de una reserva, de un servicio,
   de su avance ni de su cobro, ni las marcas de conflicto o de cambios pendientes. Se
   calculan del plan y de los hechos vigentes (`estados.md`). Hay dos excepciones. Desde
@@ -28,7 +31,7 @@ exactos y los índices se fijan al programar cada entrega.
   servicios. Contra la última se calculan los cambios pendientes y se revierten. La
   comparación entre versiones, que define la notificación, la confirmación y los cambios
   pendientes, cuenta solo los servicios publicados de un día que no terminó. El servidor
-  filtra lo que ve cada tablet (R13).
+  entrega a cada tablet el detalle de todos los servicios (R13).
 - **Montos con moneda.** Todo monto va con su moneda: ARS, CLP o USD (R10).
 - **Desactivar.** Un registro de un catálogo o un usuario que se usa se desactiva y no se
   borra (RF2.9). Uno que nadie usa se puede borrar (CU-02). Los elementos de las listas
@@ -37,8 +40,8 @@ exactos y los índices se fijan al programar cada entrega.
   Lo que la manager saca de un servicio se borra de forma explícita. Una parada que sale
   del itinerario queda retirada, porque los hechos la siguen referenciando.
 - **Registro de cambios.** Las altas y los cambios de reservas, servicios, catálogos,
-  usuarios, tablets, cotizaciones, parámetros y lecturas del odómetro quedan en el
-  registro de cambios, con quién y cuándo (RF10.3).
+  usuarios, tablets, parámetros y lecturas del odómetro quedan en el registro de cambios,
+  con quién y cuándo (RF10.3).
 - **Escala.** Seis vehículos con una posición cada 30 segundos durante 14 horas dan unos
   10.000 puntos por día y unos 3,7 millones por año. PostgreSQL con PostGIS los maneja
   sin particiones ni tablas especiales.
@@ -56,7 +59,7 @@ o de uno inferior.
 | 4 | Reservas | Catálogos, cuentas |
 | 5 | Despacho | Reservas, catálogos, cuentas |
 | 6 | Ejecución del servicio | Despacho, reservas, cuentas, configuración |
-| 7 | Cobros | Ejecución, reservas, cuentas, configuración |
+| 7 | Cobros (expansión de finanzas) | Ejecución, reservas, cuentas, configuración |
 | 7 | Seguimiento de la flota | Despacho, cuentas, catálogos |
 | 7 | Flota y personal | Catálogos, cuentas |
 | 8 | Avisos, registro de cambios y tareas (módulo 10) | Cualquiera |
@@ -416,7 +419,7 @@ erDiagram
 
 | Entidad | Reglas en la base | Notas |
 |---|---|---|
-| **Servicio** | CHECK: `fin_estimado` posterior a `inicio_estimado`. CHECK: con proveedor, sin vehículo ni chofer. CHECK: `cancelado_por` presente si está cancelado. | Tiene vehículo y chofer, o proveedor. Sin ninguno de los dos está en borrador. Los conflictos con otros servicios (superposición, capacidad) se calculan en la aplicación y se guardan igual (RF4.10). `en_revision_desde` se fija cuando un servicio publicado de un día que no terminó entra en conflicto. Se borra cuando el servicio queda sin conflicto y sin cambios pendientes, o cuando se inicia (RF5.26). La revisión por una cancelación pendiente en un servicio iniciado se deriva. |
+| **Servicio** | CHECK: `fin_estimado` posterior a `inicio_estimado`. CHECK: con proveedor, sin vehículo ni chofer. CHECK: `cancelado_por` presente si está cancelado. | Tiene vehículo y chofer, o proveedor. Sin ninguno de los dos está en borrador. Los choques con otros servicios (superposición, capacidad) se calculan en la aplicación y un cambio de la manager que los produce no se guarda (RF4.10). `en_revision_desde` se fija cuando un servicio publicado de un día que no terminó entra en conflicto. Se borra cuando el servicio queda sin conflicto y sin cambios pendientes, o cuando se inicia (RF5.26). La revisión por una cancelación pendiente en un servicio iniciado se deriva. |
 | **Parada** | Única por servicio y `orden` entre las no retiradas. | Su hora se deriva. La de una subida es la de sus reservas, y la de la última parada, el fin estimado del servicio (CU-06.04). Una parada que sale del itinerario queda retirada y conserva sus hechos. |
 | **ReservaEnServicio** | Única por servicio y parte. CHECK: `cantidad_pasajeros` mayor que cero. CHECK: `monto_a_cobrar` con `moneda_a_cobrar`. | Lo que lleva un servicio de una parte de la reserva. Una reserva repartida tiene una por servicio, con su cantidad de pasajeros y, si cobra el chofer, lo que cobra en ese servicio (RF4.6). En un servicio tercerizado, lo que cobraba el chofer lo cobra la oficina (CU-04.07, 3B). Quién cobra esa parte se deriva. Si la reserva cambia de moneda, el reparto deja de corresponder (RF4.19). |
 | **PasajeroEnServicio** | Única por reserva en servicio y pasajero. | Qué pasajeros van en cada servicio, cuando el reparto lo indica, y la parada de los que tienen lugar propio. |
@@ -431,14 +434,14 @@ erDiagram
     Turno |o--o{ Hecho : "en el turno"
     Usuario |o--o{ Hecho : "registrado por la manager"
     Parada |o--o{ Hecho : "llegada"
-    ParteReserva |o--o{ Hecho : "a bordo, entrega, cobro"
+    ParteReserva |o--o{ Hecho : "a bordo, entrega"
     Hecho |o--o{ Hecho : anula
     ElementoLista |o--o{ Hecho : "motivo o tipo"
 
     Hecho {
         uuid id PK "nace en la tablet o en la web"
         uuid servicio_id FK
-        texto tipo "llegada, a bordo, no se presentó, entrega, cobro, cobro no realizado, incidencia o anulación"
+        texto tipo "llegada, a bordo, no se presentó, entrega, incidencia o anulación"
         texto origen "automático, chofer o manager"
         uuid turno_id FK
         uuid registrado_por FK "la manager"
@@ -456,7 +459,7 @@ erDiagram
 
 | Entidad | Reglas en la base | Notas |
 |---|---|---|
-| **Hecho** | Solo agregado, garantizado por la base (sin UPDATE ni DELETE). CHECK: `tipo` y `origen` en sus listas. CHECK: con turno si el origen es automático o chofer, y con `registrado_por` si es la manager. CHECK: `parada_id` en la llegada, `parte_reserva_id` en los hechos de una reserva y `anula_id` en la anulación. | Nunca se modifica ni se borra (R9). Una anulación apunta al anulado. Un hecho puede tener más de una anulación. El chofer de un hecho de la tablet es el de su turno. El hecho apunta a la parte de la reserva y a la parada, que se conservan aunque la reserva salga del servicio. El hecho de cobro crea un cobro (módulo 7), que se anula solo con el hecho de anulación (CU-07.06, 1A). |
+| **Hecho** | Solo agregado, garantizado por la base (sin UPDATE ni DELETE). CHECK: `tipo` y `origen` en sus listas. CHECK: con turno si el origen es automático o chofer, y con `registrado_por` si es la manager. CHECK: `parada_id` en la llegada, `parte_reserva_id` en los hechos de una reserva y `anula_id` en la anulación. | Nunca se modifica ni se borra (R9). Una anulación apunta al anulado. Un hecho puede tener más de una anulación. El chofer de un hecho de la tablet es el de su turno. El hecho apunta a la parte de la reserva y a la parada, que se conservan aunque la reserva salga del servicio. Con la expansión de finanzas suma los tipos cobro y cobro no realizado. El hecho de cobro crea un cobro (módulo 7), que se anula solo con el hecho de anulación (CU-07.06, 1A). |
 
 ## Módulo 6. Seguimiento de la flota
 
@@ -490,6 +493,9 @@ erDiagram
 | **MedicionServicio** | CHECK: `kilometros` y `horas_uso` mayores o iguales que cero. | Un cálculo guardado, con la marca de recorrido incompleto, que se rehace cuando llegan posiciones o cambia el servicio (RF6.5). Se calcula antes de reducir las posiciones y la reducción no lo rehace (CU-06.05). Los totales por vehículo y por chofer suman los de sus servicios. |
 
 ## Módulo 7. Cobros
+
+Queda para la expansión de finanzas y no entra en la primera versión. Cobro y Cotizacion
+se conservan como diseño de esa expansión.
 
 ```mermaid
 erDiagram
@@ -605,7 +611,7 @@ erDiagram
     }
     ElementoLista {
         uuid id PK
-        texto lista "medio de pago, motivo de cobro no realizado, tipo de incidencia, categoría de vehículo o tipo de lugar"
+        texto lista "tipo de incidencia, categoría de vehículo, tipo de lugar o, con la expansión de finanzas, medio de pago o motivo de cobro no realizado"
         texto nombre
         entero orden
         bool activo

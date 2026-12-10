@@ -9,7 +9,7 @@ tablet. No llevan extensiones sin señal (R1) ni de tablet apagada (R3). Donde f
 manager, también actúa el administrador. Dirección solo consulta, y exporta la hoja de
 ruta, las estadísticas y los listados que ve.
 
-Ningún caso cambia reservas, servicios, hechos ni cobros. El sistema genera el archivo y
+Ningún caso cambia reservas, servicios ni hechos. El sistema genera el archivo y
 el usuario lo descarga. Lo comparte por fuera del sistema, que no envía nada a choferes,
 proveedores ni terceros (R14, R18). El sistema no registra quién exporta ni cuándo. Los
 archivos se generan en PDF y en Excel. Los horarios van en la hora de la operación (R5).
@@ -81,19 +81,18 @@ demostraciones usan datos inventados (R24).
 | Requisitos | RF9.2 |
 | Restricciones | R5, R12, R13, R18, R24 |
 
-**Objetivo.** Generar el archivo con el resumen de todos los servicios de un día, para que
-la manager lo comparta con los choferes.
+**Objetivo.** Generar el archivo con todos los servicios de un día, para que la manager lo
+comparta con los choferes.
 
 **Reglas.**
 
 - **Qué lleva.** Los servicios del día de la última versión publicada, en orden de hora y
-  con el número de la versión. De cada servicio, el resumen que la tablet muestra de los
-  servicios ajenos: horario, lugares, vehículo, chofer asignado, cantidad de pasajeros y
-  modalidad (CU-05.01).
+  con el número de la versión. De cada servicio, lo que lleva la agenda de un chofer
+  (CU-09.03) y el chofer asignado.
 - **Formatos.** PDF y Excel. En Excel, una sola hoja compacta, lista para copiar y pegar
   como imagen en un mensaje.
-- **Sin montos ni datos de pasajeros.** No lleva montos, nombres de referencia ni datos de
-  pasajeros y contactos (R13).
+- **Todos los datos.** Lleva montos, nombres de referencia, datos de pasajeros y
+  contactos y documentos, como la tablet (R10, R13).
 - **Día sin publicar, cambios pendientes, servicios afuera y servicios iniciados o
   finalizados con cambios.** Como en la hoja de ruta (CU-09.01).
 - **Servicio tercerizado.** Figura como tercerizado, con el proveedor en lugar del
@@ -108,7 +107,7 @@ la manager lo comparta con los choferes.
 - **Desde dónde.** Desde un día publicado en el calendario (CU-04.01) o al publicar el
   día (CU-04.09, 5A).
 - **Datos visibles.** Lo genera la manager. Lleva lo mismo que cualquier chofer ve en la
-  tablet de los servicios ajenos (R13).
+  tablet (R13).
 
 ## CU-09.03. Exportar la agenda de un chofer
 
@@ -130,21 +129,20 @@ para que la manager se lo comparta.
   chofer, en orden de hora, con el número de la versión. De cada servicio, el horario,
   las paradas en orden, el vehículo y, de cada reserva, el nombre de referencia, el tipo
   de traslado con sus datos propios, la modalidad, la cantidad de pasajeros, el contacto
-  con su teléfono, las observaciones y los nombres de los pasajeros.
+  con su teléfono, las observaciones y los pasajeros.
 - **Formatos.** PDF y Excel, con el mismo contenido.
-- **Datos de pasajeros.** Los nombres, con el lugar y el vuelo propios de quien los tiene
-  (CU-03.03, 3D) y la observación de cada pasajero. Sin documentos ni teléfonos de
-  pasajeros, también en las reservas que cruzan a Chile (R13).
-- **Montos.** El monto de cada reserva que cobra el chofer, con su moneda (R10, R13). En
-  una reserva repartida, solo lo que cobra en ese servicio. Las reservas que cobra la
-  oficina, las sin cargo y las que tienen monto cero en ese servicio no llevan monto.
+- **Datos de pasajeros.** El nombre, el teléfono, el documento y la observación de cada
+  pasajero, con el lugar y el vuelo propios de quien los tiene (CU-03.03, 3D) (R13).
+- **Montos.** El monto de cada reserva, con su moneda (R10, R13). En una reserva
+  repartida, lo que corresponde a ese servicio. Las sin cargo y las que tienen monto cero
+  en ese servicio no llevan monto.
 - **Reserva repartida.** Lleva la cantidad de pasajeros de ese servicio y los nombres de
   toda la reserva, con los de ese servicio resaltados si el reparto los indica (CU-05.01,
-  4D).
+  4C).
 - **Pedido de borrado.** El archivo lleva una línea que pide borrarlo al terminar el día.
   El sistema no lo controla.
-- **Servicios ajenos.** No figuran. El resumen de toda la empresa está en la agenda del
-  día (CU-09.02).
+- **Servicios ajenos.** No figuran. Los de toda la empresa están en la agenda del día
+  (CU-09.02).
 - **Servicio tercerizado.** No figura en la agenda de ningún chofer.
 - **Día sin publicar, cambios pendientes, servicios afuera y servicios iniciados o
   finalizados con cambios.** Como en la hoja de ruta (CU-09.01).
@@ -163,7 +161,7 @@ para que la manager se lo comparta.
 - **Desde dónde.** Desde un día publicado en el calendario (CU-04.01) o al publicar el
   día (CU-04.09, 5A). La manager elige el chofer.
 - **Datos visibles.** La genera la manager para un chofer. Lleva lo que ese chofer ve de
-  sus servicios en la tablet, sin documentos ni teléfonos de pasajeros (R13).
+  sus servicios en la tablet (R13).
 
 ## CU-09.04. Exportar los servicios tercerizados a un proveedor
 
@@ -259,17 +257,16 @@ Chile, para el cruce de la frontera.
 | Nombre | Consultar las estadísticas de un período |
 | Actor | Manager, Dirección |
 | Nivel | Breve |
-| Requisitos | RF9.6, RF9.7, RF9.8, RF9.9 |
+| Requisitos | RF9.6, RF9.7, RF9.8 |
 | Restricciones | R5, R7, R9, R10, R13 |
 
-**Objetivo.** Ver las reservas y los pasajeros, la ocupación de la flota, los servicios
-tercerizados y los cobros registrados y pendientes de un período.
+**Objetivo.** Ver las reservas y los pasajeros, la ocupación de la flota y los servicios
+tercerizados de un período.
 
 **Reglas.**
 
 - **Período.** El usuario elige la fecha de inicio y la de fin, en la hora de la
-  operación (R5). Una reserva cuenta en su fecha, un servicio en su día y un cobro en la
-  hora en que pasó (RNF3).
+  operación (R5). Una reserva cuenta en su fecha y un servicio en su día.
 - **Reservas y pasajeros (RF9.6).** La cantidad de reservas y de pasajeros del período,
   por tipo de traslado y por cliente. Los pasajeros de cada reserva son su cantidad.
 - **Ida y vuelta.** Una reserva de ida y vuelta cuenta una vez, en la fecha de la
@@ -299,28 +296,15 @@ tercerizados y los cobros registrados y pendientes de un período.
   tercerizados del período, de sus reservas y de sus pasajeros. Los cancelados no
   figuran. De una reserva repartida cuenta lo que lleva cada servicio. No se calcula el
   saldo con el proveedor, que queda para la expansión de finanzas.
-- **Cobros registrados (RF9.9).** Los cobros del período, con lo recibido y su moneda,
-  por moneda. Cada cobro cuenta con los valores de su última corrección (CU-07.06). Los
-  anulados no suman (R9). Los registrados sin señal cuentan cuando la tablet sincroniza
-  (CU-05.13).
-- **Cobros de una reserva cancelada.** Figuran en los cobros registrados, con la reserva
-  marcada como cancelada (CU-07.01).
-- **Cobros pendientes (RF9.9).** Las reservas del período con cobro pendiente, con lo que
-  falta cobrar en la moneda de cada una, por moneda (CU-07.01). Las reservas sin monto
-  figuran aparte, con su advertencia (RF3.18). Las sin cargo y las canceladas nunca
-  figuran como pendientes.
-- **Cobros señalados.** Suman en los cobros registrados, por moneda original, con su
-  advertencia. Quedan afuera solo del estado de cobro de su reserva, y por eso de los
-  cobros pendientes, hasta que la manager los corrige (CU-07.06, 2C).
-- **Cobros de una reserva sin cargo.** Figuran en los cobros registrados y suman como
-  cualquier cobro. No cuentan en el estado de cobro de la reserva (CU-07.01).
+- **Cobros (expansión de finanzas).** Los cobros registrados y pendientes de un período
+  (RF9.9) quedan para la expansión de finanzas.
 - **Totales.** Por moneda. Los montos de monedas distintas no se suman. La
   consolidación en pesos argentinos queda para la expansión de finanzas (R10).
 - **Registros desactivados.** Los clientes, los vehículos y los proveedores desactivados
   figuran si tuvieron actividad en el período (RF2.9).
 - **Desde dónde.** Desde cada estadística, el usuario abre su detalle: las reservas
-  (CU-03.08), el uso de los vehículos (CU-08.02), el estado de cobro (CU-07.01) o los
-  cobros del período (CU-07.07). La estadística se exporta con CU-09.07.
+  (CU-03.08) o el uso de los vehículos (CU-08.02). La estadística se exporta con
+  CU-09.07.
 - **Datos visibles.** En la web, la manager y Dirección ven los montos. Las estadísticas
   no llevan datos de pasajeros y contactos ni bajan a la tablet (R13).
 
@@ -341,14 +325,13 @@ tercerizados y los cobros registrados y pendientes de un período.
 
 - **Qué exporta.** El listado o la estadística que el usuario tiene en pantalla, con la
   búsqueda, los filtros y el período que eligió. Entre ellos, los catálogos (CU-02.07),
-  las reservas (CU-03.08), el estado de cobro (CU-07.01), los cobros de un período
-  (CU-07.07), el trabajo de los choferes (CU-08.01), el uso de los vehículos (CU-08.02),
-  las estadísticas (CU-09.06) y el registro de cambios (CU-10.03).
+  las reservas (CU-03.08), el trabajo de los choferes (CU-08.01), el uso de los
+  vehículos (CU-08.02), las estadísticas (CU-09.06) y el registro de cambios (CU-10.03).
 - **Formatos.** PDF y Excel, con el mismo contenido.
 - **Encabezado.** El nombre del listado, la búsqueda, los filtros y el período, y la
   fecha y la hora en que se generó, en la hora de la operación (R5).
 - **Mismos datos.** El archivo lleva los mismos datos que el usuario ve, con sus marcas:
-  anulado, señalado, en conflicto, con cobros pendientes y recorrido incompleto.
+  anulado, en conflicto y recorrido incompleto.
 - **Montos.** Cada monto con su moneda. Los totales, por moneda. Los montos de monedas
   distintas no se suman (R10).
 - **Listado vacío.** El sistema lo informa y no genera el archivo.

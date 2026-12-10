@@ -70,8 +70,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 
 ## Fase 3 - Prueba de riesgo: tablet y GPS
 
-Arranca al terminar la Fase 0. Puede correr en paralelo con la Entrega 1 y termina antes
-de la Entrega 2.
+Arranca al terminar la Fase 0 y corre en paralelo con la Entrega 1, desde la parte 1a.
+Termina antes de la Entrega 2.
 
 - **3.1 Comprar una tablet** con chip, soporte y cargador de 12 V; VPN siempre activa.
 - **3.2 Prototipo mínimo.** GPS cada 30 s, guardado local y subida al servidor; probado
@@ -84,7 +84,7 @@ de la Entrega 2.
   va empaquetada (ADR 0004): APK en la integración continua, clave de firma resguardada y
   actualizaciones (parte web desde el servidor; APK con Obtainium en cada tablet, que lee
   las versiones publicadas en GitHub, y el administrador confirma con un toque, ADR 0008).
-  Comprar las 6 restantes.
+  Comprar las que falten.
 
 ## Fase 4 - Desarrollo por entregas (vertical slices)
 
@@ -96,14 +96,13 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
   reservas, calendario, armado, asignación y publicación de servicios, y exportación de
   la hoja de ruta y las agendas. La 1b, las extensiones de la 1a y el resto: seguridad
   básica, auditoría y parámetros, avisos y Web Push, reservas recurrentes, reparto y
-  tercerización, cancelaciones, cobros desde la oficina y cotizaciones.
+  tercerización y cancelaciones.
 - **4.2 Entrega 2 - Seguimiento.** App del chofer mínima: tablets, PIN, turno con
   conformidad de rastreo, posición y sincronización sin conexión. Mapa en vivo y
   recorrido de cada vehículo.
 - **4.3 Entrega 3 - App del chofer.** Bajada de las versiones publicadas y su
-  recepción; hoja de ruta, detección de llegadas, hechos (incluidos los cobros, con la
-  equivalencia calculada en el servidor); mapa del servicio iniciado en la tablet y
-  kilómetros de cada servicio; vigilancia de los servicios del día.
+  recepción; hoja de ruta, detección de llegadas, hechos; mapa del servicio iniciado en
+  la tablet y kilómetros de cada servicio; vigilancia de los servicios del día.
 - **4.4 Entrega 4 - Control.** Horas y kilómetros por chofer; estadísticas y vistas de
   control para Dirección; reducción nocturna de recorridos de más de 12 meses.
 
@@ -112,9 +111,10 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
 - **5.1 Instalar las tablets** en los 6 vehículos, más la de repuesto.
 - **5.2 Cargar los datos reales.**
 - **5.3 Capacitar y dar de alta los equipos.** Webapp y llave de acceso de manager y
-  dueño; notificaciones en el celular de la manager (en iPhone, con la webapp instalada en
-  la pantalla de inicio); capacitación y explicación del GPS a los choferes; procedimiento
-  para un cambio de teléfono.
+  dueño; notificaciones en el celular de la manager (en iPhone, con la webapp instalada
+  en la pantalla de inicio); capacitación y explicación del GPS a los choferes; pedir a
+  los choferes que borren la agenda del celular después de usarla; procedimiento para un
+  cambio de teléfono.
 - **5.4 Marcha en paralelo** con la planilla.
 - **5.5 Salida a producción**, con una nueva prueba de restauración antes.
 

@@ -147,7 +147,7 @@ usados por cada chofer en un período.
   sistema indica el dato y no guarda.
 - **Historial.** Las lecturas del vehículo se conservan, con la última destacada.
 - **Corrección.** Una lectura mal cargada se corrige o se borra. El registro de cambios
-  guarda quién cambió qué y cuándo (RF10.3). R9 rige solo para hechos y cobros.
+  guarda quién cambió qué y cuándo (RF10.3). R9 rige solo para hechos.
 - **Odómetro y servicios.** La lectura no cambia los kilómetros ni las horas de uso de los
   servicios (RF6.5) ni los recorridos.
 - **Vehículo desactivado.** Conserva sus lecturas (RF2.9).

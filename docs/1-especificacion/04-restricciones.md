@@ -56,45 +56,34 @@ conservan junto con los kilómetros y las horas calculados.
 **R8. De la posición solo sale la llegada.** La tablet registra sola la llegada del
 vehículo a una parada cuando queda detenido cerca de ella. Es un hecho automático, con su
 hora y su posición, que puede cambiar el estado del servicio y que el chofer o la manager
-pueden anular. Los pasajeros, las ausencias, las entregas y los cobros los registra
+pueden anular. Los pasajeros, las ausencias, y las entregas los registra
 siempre una persona. Ni la posición ni los avisos cambian una reserva o una asignación.
 
-**R9. Lo registrado no se borra.** Los hechos de los servicios y los cobros nunca se
-modifican ni se eliminan; los errores se corrigen con un registro nuevo. La base de datos
-lo garantiza. Es lo que hace confiable la auditoría de cobros.
+**R9. Lo registrado no se borra.** Los hechos de los servicios nunca se modifican ni se
+eliminan; los errores se corrigen con un registro nuevo. La base de datos lo garantiza.
+Con la expansión de finanzas, lo mismo vale para los cobros.
 
 **R10. Todo monto lleva su moneda.** La operación cobra en ARS, CLP y USD. Ningún importe
-existe sin moneda, y el monto original nunca se reemplaza por su conversión. Un cobro en
-otra moneda guarda, además, cuánto cubre en la moneda de la reserva y la cotización con
-que se calculó, también si la reserva es sin cargo. Un cobro sin cuánto cubre en la
-moneda actual de la reserva, por falta de cotización o porque la reserva cambió de
-moneda, queda señalado y no suma en el estado de cobro hasta corregirse. La reserva sin
-cargo muestra sus cobros y no los cuenta en su estado de cobro. La consolidación en pesos
-argentinos queda para la expansión de finanzas.
+existe sin moneda, y el monto original nunca se reemplaza por su conversión. Los cobros,
+con su cotización y su consolidación en pesos argentinos, quedan para la expansión de
+finanzas.
 
-**R11. El sistema registra cobros, no los procesa.** No cobra con tarjeta, no genera links
-de pago ni se conecta con bancos o billeteras. Registra lo que el chofer o la oficina
-cobraron y por qué medio.
+**R11. El sistema no procesa pagos.** No cobra con tarjeta, no genera links de pago ni se
+conecta con bancos o billeteras. Con la expansión de finanzas, registra lo que el chofer
+o la oficina cobraron y por qué medio.
 
 **R12. La planilla se mantiene.** La exportación de la hoja de ruta a PDF y Excel no se
 elimina en ninguna versión. Es la vía de adopción. El respaldo cuando falla una tablet en
 la ruta es la agenda del chofer.
 
-**R13. Montos y datos visibles solo a quien corresponde.** En la tablet, el chofer ve el
-monto de una reserva únicamente cuando le toca cobrarla. La tablet es compartida entre
-choferes, así que al cerrar el turno no queda información del chofer anterior en pantalla.
-De las reservas de los servicios que tiene asignados ve el nombre de referencia y el
-nombre, el teléfono, la observación y el lugar y el vuelo propios de los pasajeros, y el
-documento solo en las reservas que cruzan a Chile. El resumen de los demás servicios no
-muestra montos, nombres de referencia, datos de pasajeros ni contactos. La tablet guarda
-los servicios del día en curso y, una vez publicado, del siguiente, y borra los nombres
-de referencia y los datos de pasajeros y contactos de los días terminados, una vez
-enviados sus hechos (Ley 25.326).
-Las agendas que la manager comparte con los choferes siguen la misma regla. La del día de
-toda la empresa no lleva montos, nombres de referencia ni datos de pasajeros y contactos.
-La de un chofer lleva el monto de las reservas que le toca cobrar, el nombre de
-referencia, los nombres de los pasajeros con su lugar y su vuelo propios y su
-observación, y el teléfono del contacto, sin documentos ni teléfonos de pasajeros.
+**R13. Datos de los pasajeros en la tablet.** Todos los choferes ven todos los datos de
+todos los servicios del día: nombres de referencia, nombres de los pasajeros, lugar y
+vuelo propios, observaciones, teléfonos, montos y documentos. La tablet guarda los
+servicios del día en curso y, una vez publicado, del siguiente, y borra los nombres de
+referencia y los datos de pasajeros y contactos de los días terminados, una vez enviados
+sus hechos (Ley 25.326).
+Las agendas que la manager comparte con los choferes, la del día y la de un chofer,
+llevan todos esos datos.
 
 ## Del alcance
 

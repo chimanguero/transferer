@@ -6,10 +6,10 @@ Fecha: 2026-12-08
 ## Contexto
 
 Varias tareas corren solas en el servidor, sin tareas rutinarias del administrador (R19,
-RNF17): la vigilancia de los servicios del día, la carga de las cotizaciones, la
-reducción de los recorridos y la regeneración del mapa (CU-06.04, CU-07.04, CU-06.05,
-ADR 0012). Si una falla, o no corre a su hora, el sistema avisa al administrador
-(RF10.7, CU-10.05). El canal del aviso es el del ADR 0019.
+RNF17): la vigilancia de los servicios del día, la reducción de los recorridos y la
+regeneración del mapa (CU-06.04, CU-06.05, ADR 0012). La carga de las cotizaciones se
+suma con la expansión de finanzas (CU-07.04). Si una falla, o no corre a su hora, el
+sistema avisa al administrador (RF10.7, CU-10.05). El canal del aviso es el del ADR 0019.
 
 La escala es chica (R21) y un solo servidor aloja todo (R20).
 

@@ -27,7 +27,7 @@ Otras palabras que aparecen en el documento:
 
 - **Parada.** Un punto del recorrido de un servicio donde suben o bajan pasajeros.
 - **Hecho.** Algo que pasó en el viaje: llegó a la parada, subieron, no se presentaron,
-  entregó, cobró, no cobró o hubo una incidencia. Lo registra el chofer en la tablet, la
+  entregó o hubo una incidencia. Lo registra el chofer en la tablet, la
   manager en su lugar o, en la llegada a la parada, la tablet sola.
 - **Hoja de ruta.** Los servicios de un día de toda la empresa. La manager la publica y
   baja a las tablets.
@@ -120,6 +120,7 @@ Otras palabras que aparecen en el documento:
   reserva ante el chofer.
 - **Modalidad.** Grupal, cuando el cliente contrató el vehículo entero, o individual (lo
   que en la empresa llaman "regular"), cuando contrató asientos en un vehículo compartido.
+  Es un dato informativo.
 - **Sentido.** Ida, vuelta o ida y vuelta. Siempre es una sola reserva.
 - **Hora.** La hora de la reserva es la que asigna la manager. La del vuelo o la del barco
   es un dato aparte.
@@ -138,9 +139,9 @@ Otras palabras que aparecen en el documento:
 - **Reservas recurrentes.** Un molde con un rango de fechas y días de la semana genera una
   reserva por día, que se edita por separado. Un cambio del molde rige desde una fecha que
   no puede ser pasada y pisa solo los datos que cambian.
-- **Copiar.** Copia todo, con la lista de pasajeros, salvo la fecha y los cobros.
+- **Copiar.** Copia todo, con la lista de pasajeros, salvo la fecha.
 - **Cancelar.** Con motivo obligatorio. Se puede cancelar solo la ida o solo la vuelta.
-  Una reserva cancelada no se reactiva. Si fue un error, se copia. Conserva sus cobros.
+  Una reserva cancelada no se reactiva. Si fue un error, se copia.
 - **Cambios en cualquier momento.** La manager cambia cualquier dato, también con el viaje
   en marcha o finalizado. Cómo llega el cambio al chofer está en el despacho.
 
@@ -176,10 +177,19 @@ Otras palabras que aparecen en el documento:
   si cobra el chofer, cuánto cobra cada uno.
 - **Asignar o tercerizar.** La manager elige el chofer y el sistema propone su vehículo
   habitual. O le pasa el servicio a un proveedor.
-- **Servicio en conflicto.** Si un cambio supera la capacidad del vehículo en algún tramo,
-  superpone servicios del mismo vehículo o chofer, usa un vehículo no disponible, junta
-  una reserva grupal con otras o deja una reserva afuera, el sistema guarda igual, lo
-  advierte y destaca el servicio. Ese servicio no se publica hasta resolverse.
+- **Cambios que chocan.** Si un cambio en un servicio supera la capacidad del vehículo en
+  algún tramo, superpone servicios del mismo vehículo o chofer, usa un vehículo no
+  disponible, deja una reserva afuera o la deja bajando antes de subir, el sistema no lo
+  guarda y dice qué choca. Lo mismo un cambio en una reserva que haría chocar su servicio:
+  dice qué servicio choca y la manager primero mueve la reserva. Bajar los pasajeros de
+  una reserva por debajo de lo repartido tampoco se guarda: la manager primero ajusta el
+  reparto. Un cambio de molde de una reserva recurrente que haría chocar algún servicio no
+  guarda ningún cambio y dice qué servicio choca. En un servicio ya en conflicto se
+  controla solo lo que el cambio cambia.
+- **Servicio en conflicto.** Si la manager marca un vehículo como no disponible o baja la
+  capacidad de un vehículo, sus servicios quedan destacados, para reasignar. Un servicio
+  que queda sin reservas queda destacado, para cancelarlo o sumarle otra. No se publican
+  hasta resolverse.
 - **Publicar el día.** La manager revisa un resumen con los servicios que salen, los que
   quedan afuera y las advertencias, y publica. Queda la versión 1 de la hoja de ruta.
 - **Cambios después de publicar.** Quedan pendientes. La manager publica o revierte cada
@@ -201,25 +211,22 @@ Otras palabras que aparecen en el documento:
 ### Para confirmar
 
 1. ¿Los días se publican la noche anterior y después solo se publican los cambios?
-2. ¿Está bien que un cambio que choca se guarde con una advertencia y deje el servicio sin
-   publicar hasta resolverlo, en lugar de impedirse?
-3. ¿Una reserva grupal nunca comparte el vehículo con otras reservas?
-4. Los cambios en un día ya terminado se guardan directo, sin publicar ni mandarlos a la
+2. Los cambios en un día ya terminado se guardan directo, sin publicar ni mandarlos a la
    tablet. ¿Sirve así?
-5. ¿Está bien cancelar un servicio o una reserva con el viaje en marcha o finalizado
+3. ¿Está bien cancelar un servicio o una reserva con el viaje en marcha o finalizado
    directamente, sin pasar por publicar?
-6. Si otro chofer sigue un viaje ya iniciado, el sistema avisa y la manager le cambia el
+4. Si otro chofer sigue un viaje ya iniciado, el sistema avisa y la manager le cambia el
    chofer al servicio o registra los hechos que faltan. No hay viajes con dos choferes
    que se turnan. ¿Pasa menos de una vez por mes?
-7. Si la manager cancela un servicio publicado y el viaje empieza antes de publicar la
+5. Si la manager cancela un servicio publicado y el viaje empieza antes de publicar la
    cancelación, el servicio queda en conflicto hasta que ella la publica o la revierte.
    ¿Pasa menos de una vez por mes?
-8. Si la manager y la tablet registran el mismo hecho, quedan los dos y la manager anula
+6. Si la manager y la tablet registran el mismo hecho, quedan los dos y la manager anula
    uno a mano. ¿Pasa menos de una vez por mes?
-9. ¿Está bien que un servicio tercerizado publicado y sin hechos quede finalizado solo al
+7. ¿Está bien que un servicio tercerizado publicado y sin hechos quede finalizado solo al
    final de la jornada?
-10. Si un día termina sin publicarse, sus servicios quedan como están y la manager los
-    corrige. ¿Pasa menos de una vez por mes?
+8. Si un día termina sin publicarse, sus servicios quedan como están y la manager los
+   corrige. ¿Pasa menos de una vez por mes?
 
 ## 5. Ejecución del servicio (tablet del chofer)
 
@@ -229,11 +236,9 @@ Otras palabras que aparecen en el documento:
   Cada hecho se marca con un toque, con el vehículo detenido. La tablet no bloquea nada
   por el movimiento.
 - **Hoja de ruta.** El chofer ve los servicios de toda la empresa del día y, una vez
-  publicado, del siguiente. De los suyos ve el detalle: paradas, nombre de referencia,
-  pasajeros con nombre, teléfono, observación y lugar y vuelo propios, y el contacto con
-  su teléfono. El documento, solo en las reservas que cruzan a Chile. De los demás ve un
-  resumen con horario, lugares, vehículo, chofer, cantidad de pasajeros y modalidad. Ve un
-  monto solo cuando le toca cobrar a él.
+  publicado, del siguiente, todos con su detalle: paradas, nombre de referencia,
+  pasajeros con nombre, teléfono, observación y lugar y vuelo propios, contacto con su
+  teléfono, documento y monto.
 - **Versiones.** Cuando llega una versión que cambia sus servicios, la tablet le muestra
   los cambios destacados y él confirma con un toque que los vio.
 - **Viaje en marcha.** Media pantalla con el servicio y lo que falta registrar, y media
@@ -241,10 +246,9 @@ Otras palabras que aparecen en el documento:
 - **Llegada automática.** Cuando el vehículo queda detenido cerca de una parada un tiempo,
   la tablet registra la llegada sola. Si no la detectó, el chofer la marca. Si está mal,
   la anula.
-- **Hechos.** A bordo (o cuántos subieron, si son menos), no se presentó, entregados,
-  cobro con lo recibido, la moneda y el medio de pago, no cobró con un motivo de una
-  lista, e incidencia con un tipo de una lista y un texto optativo. Un error se corrige
-  anulando el hecho y registrándolo de nuevo. Nada se borra.
+- **Hechos.** A bordo (o cuántos subieron, si son menos), no se presentó, entregados e
+  incidencia con un tipo de una lista y un texto optativo. Un error se corrige anulando
+  el hecho y registrándolo de nuevo. Nada se borra.
 - **Orden de las paradas.** El chofer puede recorrerlas en otro orden, sin advertencias.
 - **Navegación y llamadas.** Un toque abre la aplicación de mapas hacia la parada. Otro
   llama al contacto de la reserva, con altavoz.
@@ -258,19 +262,13 @@ Otras palabras que aparecen en el documento:
 
 ### Para confirmar
 
-1. ¿Está bien que cada chofer vea el resumen de los servicios de toda la empresa, sin
-   montos ni datos de pasajeros?
-2. ¿El documento de los pasajeros hace falta en la tablet solo en las reservas que cruzan
-   a Chile?
-3. ¿Está bien que la tablet registre sola la llegada a la parada y que el chofer la anule
+1. ¿Está bien que la tablet registre sola la llegada a la parada y que el chofer la anule
    si está mal?
-4. Si suben menos pasajeros, el chofer registra cuántos subieron y la reserva no cambia.
+2. Si suben menos pasajeros, el chofer registra cuántos subieron y la reserva no cambia.
    ¿Sirve así?
-5. ¿El aviso de "servicio modificado" que llega con el viaje en marcha se cierra con un
+3. ¿El aviso de "servicio modificado" que llega con el viaje en marcha se cierra con un
    toque, sin confirmar?
-6. Si un pasajero paga una reserva que no cobra el chofer, ¿el chofer puede registrar el
-   cobro aunque no vea el monto?
-7. Si la tablet falla en la ruta, ¿alcanza con la agenda del chofer y con que la manager
+4. Si la tablet falla en la ruta, ¿alcanza con la agenda del chofer y con que la manager
    cargue los hechos?
 
 ## 6. Seguimiento de la flota
@@ -306,6 +304,10 @@ Otras palabras que aparecen en el documento:
 6. ¿Alcanza con guardar el recorrido completo 12 meses?
 
 ## 7. Cobros
+
+Queda para más adelante, con la expansión de finanzas, y no entra en la primera versión.
+La reserva conserva su monto, su moneda y quién cobra. El chofer ve el monto de todas las
+reservas (R13) y no registra el cobro. Lo que sigue describe lo que haría la expansión.
 
 ### Qué hace el sistema
 
@@ -383,34 +385,28 @@ Otras palabras que aparecen en el documento:
   cliente o barco, nombres de pasajeros, cantidad, lugar, vuelo y observaciones. Sin
   montos, teléfonos ni documentos. Marca los servicios agregados o cambiados desde la
   primera versión y los cancelados.
-- **Agenda del día.** El resumen de todos los servicios, para compartir con los choferes.
-  Sin montos, nombres de referencia ni datos de pasajeros. En Excel, una sola hoja
-  compacta, lista para pegar como imagen en un mensaje.
-- **Agenda de un chofer.** El detalle de sus servicios, con los montos que cobra, los
-  nombres de los pasajeros con su lugar y su vuelo, y el teléfono del contacto. Sin
-  documentos ni teléfonos de pasajeros. Lleva una línea que pide borrarla al terminar el
-  día.
+- **Agenda del día.** Todos los servicios con todos sus datos, para compartir con los
+  choferes. En Excel, una sola hoja compacta, lista para pegar como imagen en un mensaje.
+- **Agenda de un chofer.** Sus servicios con todos sus datos. Lleva una línea que pide
+  borrarla al terminar el día.
 - **Para un proveedor.** Sus servicios tercerizados, sin el valor de las reservas.
 - **Lista para la frontera.** Nombre, apellido, nacionalidad y documento de los pasajeros
   que cruzan, con la patente del vehículo y el nombre del chofer.
 - **Estadísticas.** Reservas y pasajeros por tipo de traslado y por cliente, ocupación de
-  la flota por tiempo y por asientos, tercerizados por proveedor, y cobros registrados y
-  pendientes por moneda. Todo listado se exporta.
+  la flota por tiempo y por asientos y tercerizados por proveedor. Todo listado se
+  exporta.
 - **Envío.** El sistema genera el archivo y no envía nada. La manager lo comparte por
   WhatsApp o como prefiera.
 
 ### Para confirmar
 
-1. Hoy la foto que se manda al grupo lleva nombres, hoteles y vuelos de todos. La agenda
-   del día va sin datos de pasajeros, y cada chofer recibe la suya con el detalle. ¿Sirve
-   así?
-2. ¿La hoja de ruta exportada tiene todo lo que hoy se usa de la planilla?
-3. ¿Alcanza con marcar los servicios agregados o cambiados y los cancelados, como los
+1. ¿La hoja de ruta exportada tiene todo lo que hoy se usa de la planilla?
+2. ¿Alcanza con marcar los servicios agregados o cambiados y los cancelados, como los
    colores de la planilla de hoy?
-4. ¿Para la frontera alcanza con la patente y el nombre del chofer?
-5. ¿Los viajes en marcha o finalizados que la manager cambió pueden salir en las
+3. ¿Para la frontera alcanza con la patente y el nombre del chofer?
+4. ¿Los viajes en marcha o finalizados que la manager cambió pueden salir en las
    exportaciones con sus datos actuales, marcados como cambiados?
-6. ¿Sirve medir la ocupación por tiempo contra una cantidad fija de horas de operación
+5. ¿Sirve medir la ocupación por tiempo contra una cantidad fija de horas de operación
    por día?
 
 ## 10. Transversales y configuración
@@ -424,13 +420,12 @@ Otras palabras que aparecen en el documento:
   ven la manager y el dueño.
 - **Parámetros.** Los valores que ajustan el sistema, como la frecuencia del GPS, los
   tiempos de la llegada automática, los márgenes de los avisos y la hora del cierre de los
-  turnos, y las listas de medios de pago, motivos de no cobro y tipos de incidencia. Los
-  cambia el administrador, a pedido.
+  turnos, y la lista de tipos de incidencia. Los cambia el administrador, a pedido.
 - **Copias.** Una copia cifrada de la base cada noche, en el Drive de la empresa. Si se
   perdiera el servidor, se pierde como máximo lo cargado ese día en la oficina. Lo de las
   tablets se vuelve a enviar solo.
-- **Tareas automáticas.** Copias, actualizaciones, certificados, cotizaciones y reducción
-  de los recorridos corren solas. Si una falla, el administrador recibe un aviso.
+- **Tareas automáticas.** Copias, actualizaciones, certificados y reducción de los
+  recorridos corren solas. Si una falla, el administrador recibe un aviso.
 
 ### Para confirmar
 
@@ -439,5 +434,4 @@ Otras palabras que aparecen en el documento:
    cargó ese día?
 3. ¿Está bien que los parámetros y las listas los cambie el administrador, a pedido de la
    manager?
-4. ¿La manager puede pasar la lista inicial de medios de pago, motivos de no cobro y tipos
-   de incidencia?
+4. ¿La manager puede pasar la lista inicial de tipos de incidencia?

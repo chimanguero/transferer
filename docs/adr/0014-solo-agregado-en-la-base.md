@@ -23,7 +23,9 @@ trigger.
 
 La base impide UPDATE y DELETE en hechos, cobros, versiones, recepciones y confirmaciones
 de versión, conformidades con los términos, posiciones, cotizaciones y registro de
-cambios. Lo hace con dos mecanismos a la vez.
+cambios. Los cobros y las cotizaciones existen con la expansión de finanzas.
+
+La base lo impide con dos mecanismos a la vez.
 
 - **Tres roles de la base.**
   - **Dueño.** Aplica las migraciones.

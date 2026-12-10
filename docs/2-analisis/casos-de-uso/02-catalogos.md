@@ -14,8 +14,8 @@ Reglas comunes a CU-02.01 a CU-02.05:
   datos, lo desactiva y lo vuelve a activar.
 - **Registro desactivado.** Se conserva (RF2.9). No se ofrece al elegir un registro en
   una reserva, un molde o un servicio nuevos, ni al cambiarlo. Las reservas, los moldes,
-  los servicios, los cobros y los demás registros que ya lo usan lo conservan, y lo
-  muestran marcado como desactivado.
+  los servicios y los demás registros que ya lo usan lo conservan, y lo muestran marcado
+  como desactivado.
 - **Borrado.** Un registro que no figura en ningún otro registro del sistema se puede
   borrar. Uno que figura en alguno no se borra. Se desactiva (RF2.9). Lo que la manager
   borra queda en el registro de cambios con los valores que tenía (CU-10.03).
@@ -98,8 +98,8 @@ reservas.
   la lista de pasajeros (CU-03.01, 5B; CU-03.02, 3A; CU-03.03, 3D; CU-03.05, 3B;
   CU-03.06, 5C).
 - **Datos en la tablet.** El nombre y la ubicación de los lugares de las paradas bajan con
-  la hoja de ruta publicada. El chofer los ve en el detalle de sus servicios y los
-  lugares en el resumen de los ajenos (CU-05.01). Los lugares del catálogo no se borran de
+  la hoja de ruta publicada. El chofer los ve en el detalle de los servicios (CU-05.01).
+  Los lugares del catálogo no se borran de
   los días terminados. El lugar propio de cada pasajero se borra con sus datos (CU-05.14).
 
 ## CU-02.03. Gestionar proveedores
@@ -127,8 +127,8 @@ independientes a los que se tercerizan servicios.
   tercerizar (CU-04.07).
 - **Desde dónde.** Desde el catálogo (CU-02.07), o sin salir del servicio (CU-04.07, 2A).
 - **Datos en la tablet.** El nombre del proveedor baja con la hoja de ruta publicada. El
-  chofer lo ve en el resumen de los servicios ajenos tercerizados, en lugar del vehículo y
-  el chofer (CU-05.01, 5A). Sus datos de contacto no bajan a la tablet (R13).
+  chofer lo ve en los servicios tercerizados, en lugar del vehículo y el chofer
+  (CU-05.01, 5A). Sus datos de contacto no bajan a la tablet (R13).
 
 ## CU-02.04. Gestionar contactos
 
@@ -157,9 +157,9 @@ empresas contratantes para coordinar la búsqueda de los pasajeros.
 - **Desde dónde.** Desde el catálogo (CU-02.07), o sin salir de la reserva o del molde
   (CU-03.01, 7A; CU-03.02, 3A; CU-03.05, 3B; CU-03.06, 5C).
 - **Datos en la tablet.** El nombre y el teléfono del contacto bajan con la hoja de ruta
-  publicada. Los ve solo el chofer asignado, en el detalle de la reserva, y los usa
-  para llamar (CU-05.12). El resumen de los servicios ajenos no los muestra. La tablet los
-  borra de los días terminados, una vez enviados sus hechos (CU-05.14, RF5.23, R13).
+  publicada. Los ven todos los choferes, en el detalle de la reserva, y los usan para
+  llamar (CU-05.12). La tablet los borra de los días terminados, una vez enviados sus
+  hechos (CU-05.14, RF5.23, R13).
 
 ## CU-02.05. Gestionar vehículos
 
@@ -203,8 +203,8 @@ empresas contratantes para coordinar la búsqueda de los pasajeros.
 - **Desde dónde.** Desde el catálogo (CU-02.07). Desde el vehículo, la manager lo marca
   como no disponible (CU-02.06) y registra el odómetro (CU-08.03).
 - **Datos en la tablet.** La patente y la categoría bajan con la hoja de ruta publicada.
-  Cualquier chofer las ve en el detalle de sus servicios y en el resumen de los ajenos
-  (CU-05.01). No son datos de pasajeros y no se borran de los días terminados.
+  Cualquier chofer las ve en el detalle de los servicios (CU-05.01). No son datos de
+  pasajeros y no se borran de los días terminados.
 
 ## CU-02.06. Marcar un vehículo como no disponible
 
@@ -227,15 +227,15 @@ sistema marque en conflicto los servicios que lo usan en ese período.
 - **Motivo.** Texto libre, optativo.
 - **Varios períodos.** Un vehículo puede tener varios períodos no disponibles.
 - **Efecto.** Mientras dura el período, el vehículo no figura libre (CU-04.02). Asignarlo
-  a un servicio cuyo horario se superpone con el período deja el servicio en conflicto
-  (RF4.10, CU-04.06, 5A).
-- **Servicios en conflicto (RF4.19).** Al guardar el período, el sistema advierte y lista
-  los servicios del vehículo que no se iniciaron ni están cancelados y cuyo horario se
-  superpone con el período. Guarda el período y esos servicios quedan en conflicto, con
-  el motivo y el período. Conservan su vehículo, su chofer y sus reservas, se destacan en
-  el despacho y no se pueden publicar hasta que la manager los resuelva. Los resuelve
-  cambiando su horario (CU-04.04) o su vehículo (CU-04.06), tercerizándolos (CU-04.07) o
-  cancelándolos (CU-04.08).
+  a un servicio cuyo horario se superpone con el período no se guarda (RF4.10,
+  CU-04.06, 5A).
+- **Servicios en conflicto (RF4.19).** El período se guarda siempre. Al guardarlo, el
+  sistema lista los servicios del vehículo que no se iniciaron ni están cancelados y cuyo
+  horario se superpone con el período. Esos servicios quedan en conflicto, marcados para
+  reasignar, con el motivo y el período. Conservan su vehículo, su chofer y sus reservas,
+  se destacan en el despacho y no se pueden publicar hasta que la manager les asigna otro
+  vehículo (CU-04.06), los terceriza (CU-04.07), los cancela (CU-04.08) o les cambia el
+  horario (CU-04.04).
 - **Servicio publicado.** El chofer sigue viendo la última versión publicada, con la
   marca de servicio en revisión por la oficina (RF5.26). El arreglo se publica con
   CU-04.10.

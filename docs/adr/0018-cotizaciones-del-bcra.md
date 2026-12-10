@@ -56,6 +56,8 @@ Reglas operativas:
 
 ## Consecuencias
 
+- **Expansión de finanzas.** Las cotizaciones salen de la primera versión junto con los
+  cobros. La decisión se aplica cuando se construya esa expansión.
 - **Tarea programada.** La carga corre como una tarea del ADR 0015 y deja su ejecución en
   `EjecucionTarea`.
 - **Pruebas.** Las pruebas usan respuestas de ejemplo, con datos inventados, para el día

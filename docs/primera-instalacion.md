@@ -5,7 +5,7 @@ turísticos de Ushuaia.
 
 | Parámetro | Valor |
 |---|---|
-| Categorías de vehículo | Bus, minibús y van |
+| Categorías de vehículo | Bus, minibús, van y camioneta |
 | Cierre automático de un turno abierto | 4:00 |
 | Frecuencia del GPS | 30 segundos |
 | Sincronización de la tablet fuera del turno | A definir (5 a 10 minutos) |

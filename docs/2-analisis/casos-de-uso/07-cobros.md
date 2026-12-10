@@ -4,6 +4,12 @@ Casos de uso del estado de cobro de las reservas, los cobros que registra la ofi
 equivalencia de un cobro en otra moneda, las cotizaciones y la consulta de los cobros de
 un período. Las convenciones están en `README.md`.
 
+**Este módulo queda para la expansión de finanzas y no entra en la primera versión.** Sus
+casos se conservan como están. La reserva conserva su monto, su moneda y quién cobra. El
+chofer ve el monto de todas las reservas (R13) y no registra el cobro. Los casos
+de otros módulos que mencionan cobros, estado de cobro o cotizaciones valen solo con la
+expansión.
+
 CU-07.01, CU-07.02 y CU-07.05 a CU-07.07 corren en la aplicación web. CU-07.03 y CU-07.04
 corren en el servidor. Ningún caso de este módulo corre en la tablet. No llevan
 extensiones sin señal (R1) ni de tablet apagada (R3).
@@ -81,9 +87,9 @@ realizados.
   (CU-05.13).
 - **Servicio con cobros pendientes.** Un servicio finalizado con alguna reserva que cobra
   su chofer en estado pendiente lleva la marca de servicio con cobros pendientes, en el
-  calendario y en su detalle (CU-04.01, 2G). Las reservas que cobra la oficina no cuentan
-  para la marca. La marca se va cuando ninguna queda pendiente. El estado del servicio no
-  cambia.
+  calendario y en su detalle (CU-04.01, con la expansión de finanzas). Las reservas que
+  cobra la oficina no cuentan para la marca. La marca se va cuando ninguna queda
+  pendiente. El estado del servicio no cambia.
 - **Desde la consulta.** La manager registra un cobro de la oficina (CU-07.02), o corrige
   o anula un cobro (CU-07.06). El listado se exporta con CU-09.07.
 - **Datos visibles.** En la web, la manager y Dirección ven los montos, los cobros y lo
@@ -482,8 +488,8 @@ correcciones y anulaciones, vinculadas, con quién registró cada una y cuándo 
 CU-07.01, CU-07.07).
 
 **Datos en la tablet.** La corrección y la anulación de un cobro del chofer bajan a la
-tablet. Lo recibido lo ve solo el chofer asignado (R13). Las cotizaciones y cuánto cubre
-no bajan. Lo que queda de un día terminado no se muestra a ningún chofer (CU-05.14). Las
+tablet. Todos los choferes ven lo recibido (R13). Las cotizaciones y cuánto cubre no
+bajan. Lo que queda de un día terminado no se muestra a ningún chofer (CU-05.14). Las
 correcciones de los cobros de la oficina no bajan.
 
 **Relaciones.**

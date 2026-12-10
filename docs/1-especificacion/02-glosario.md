@@ -27,7 +27,8 @@ sí:
 - **Tipo de traslado:** transfer-in, transfer-out, embarque, desembarque, centro
   turístico o interurbano (ver abajo).
 - **Modalidad:** *grupal* (contrató el vehículo entero) o *individual* (contrató un
-  asiento en un vehículo que puede compartirse con otras reservas).
+  asiento en un vehículo que puede compartirse con otras reservas). Es un dato
+  informativo.
 - **Sentido:** ida, vuelta, o ida y vuelta. Sigue siendo una sola reserva en los tres
   casos.
 
@@ -58,10 +59,11 @@ de los pasajeros. Es externo, no usa el sistema y se guarda en un catálogo.
 flota propia no alcanza. La relación puede ser simétrica. Un proveedor también puede
 pedirle a la empresa que le cubra una reserva, y en ese caso actúa como cliente.
 
-**Cobro.** Un pago recibido por una reserva, no necesariamente el total. Es de una sola
-reserva. Lo registra el chofer o la oficina, y se atribuye a quien lo cobró: el chofer o
-la oficina. Lo que cobra un proveedor lo registra la manager como cobro de la oficina.
-Una reserva puede cobrarse en varios cobros, con distintos medios de pago y monedas. Cada
+**Cobro (expansión de finanzas).** Un pago recibido por una reserva, no necesariamente
+el total. Es de una sola reserva. Lo registra el chofer o la oficina, y se atribuye a
+quien lo cobró: el chofer o la oficina. Lo que cobra un proveedor lo registra la manager
+como cobro de la oficina. Una reserva puede cobrarse en varios cobros, con distintos
+medios de pago y monedas. Cada
 cobro guarda su moneda y su monto originales y cuánto cubre en la moneda de la reserva,
 con una sola cotización, la del par de monedas del cobro y de la reserva. En un cobro del
 chofer es la vigente a la hora del cobro. En uno de la oficina, la carga la manager. La
@@ -74,32 +76,31 @@ corrige con un registro nuevo vinculado al original, y un cobro mal registrado s
 Una corrección no pasa un cobro a otra reserva ni a otro chofer.
 Los estados del cobro se definen en los diagramas de estados.
 
-**Estado de cobro.** Lo que una reserva tiene cobrado frente a su monto, en la moneda de
-la reserva: cobrada, pendiente, sin monto, sin cargo o cancelada. Queda cobrada cuando la
-suma de lo que cubren sus cobros llega al monto o lo pasa, y pendiente mientras no llega.
-Una reserva que cobra la oficina y no tiene monto figura como "sin monto", nunca como
-cobrada ni como pendiente, y puede recibir cobros. Una reserva sin cargo figura como "sin
-cargo". Una reserva cancelada figura como "cancelada", conserva sus cobros y nunca figura
-como pendiente. Lo calcula el servidor.
+**Estado de cobro (expansión de finanzas).** Lo que una reserva tiene cobrado frente a
+su monto, en la moneda de la reserva: cobrada, pendiente, sin monto, sin cargo o
+cancelada. Queda cobrada cuando la suma de lo que cubren sus cobros llega al monto o lo
+pasa, y pendiente mientras no llega. Una reserva que cobra la oficina y no tiene monto
+figura como "sin monto", nunca como cobrada ni como pendiente, y puede recibir cobros.
+Una reserva sin cargo figura como "sin cargo". Una reserva cancelada figura como
+"cancelada", conserva sus cobros y nunca figura como pendiente. Lo calcula el servidor.
 
-**Cotización.** El valor oficial de una moneda en otra, para un par de monedas de la
-operación. El sistema guarda cada mañana la última que publicó el BCRA de cada par con
-ARS, que queda vigente desde ese momento. Un par sin ARS no tiene cotización vigente. La
-manager la carga en cada cobro de la oficina y al corregir un cobro del chofer. En los
-pares con ARS, la manager puede fijar la del día. En cualquier par, puede corregir la de
-un cobro.
+**Cotización (expansión de finanzas).** El valor oficial de una moneda en otra, para un
+par de monedas de la operación. El sistema guarda cada mañana la última que publicó el
+BCRA de cada par con ARS, que queda vigente desde ese momento. Un par sin ARS no tiene
+cotización vigente. La manager la carga en cada cobro de la oficina y al corregir un
+cobro del chofer. En los pares con ARS, la manager puede fijar la del día. En cualquier
+par, puede corregir la de un cobro.
 
 **Agenda.** Un archivo que genera el sistema para que la manager lo comparta con los
-choferes por fuera del sistema. La agenda del día tiene el resumen de todos los servicios.
-La agenda de un chofer tiene el detalle de sus servicios. Lo que lleva cada una lo fija
-R13.
+choferes por fuera del sistema. La agenda del día tiene todos los servicios. La agenda de
+un chofer tiene sus servicios. Las dos llevan todos los datos (R13).
 
 ### Lo operativo
 
 **Servicio.** El movimiento físico de un vehículo, con su chofer (o un proveedor), una
 ventana horaria y un itinerario de paradas. Agrupa una o varias reservas. Es lo que se
-asigna, lo que se terceriza y lo que ve el chofer. Es propio del chofer asignado y ajeno
-para los demás choferes.
+asigna, lo que se terceriza y lo que ve el chofer. El chofer asignado registra sus
+hechos. Los demás choferes lo ven sin registrar nada.
 
 **Servicio iniciado.** Un servicio en estado iniciado. Se inicia con su primer hecho,
 incluida la llegada automática, y sigue iniciado hasta que queda finalizado. Si subieron
@@ -117,8 +118,7 @@ llegada automática.
 
 **Reparto de una reserva.** Cuando un grupo no entra en un solo vehículo, una misma
 reserva se reparte entre varios servicios, indicando cuántos pasajeros van en cada uno,
-opcionalmente cuáles y, si cobra el chofer, cuánto cobra el de cada servicio. Una reserva
-grupal no comparte servicio con otras.
+opcionalmente cuáles y, si cobra el chofer, cuánto cobra el de cada servicio.
 
 **Parada.** Un punto ordenado del itinerario de un servicio, donde suben o bajan pasajeros
 de una o más reservas. Cada pasajero sube o baja en la parada del lugar de su reserva o,
@@ -131,34 +131,37 @@ ciudad) con su país y su ubicación en el mapa. Se guarda en un catálogo. Una 
 origen o destino en un lugar de Chile cruza la frontera.
 
 **Hecho del servicio (evento).** El registro de algo que pasó (llegó a una parada,
-subieron los pasajeros, no se presentaron, entregó, cobró, no cobró, hubo una incidencia,
-se anuló un hecho anterior). Lo registra el chofer, la manager en su lugar o, en la
+subieron los pasajeros, no se presentaron, entregó, hubo una incidencia, se anuló un
+hecho anterior). Lo registra el chofer, la manager en su lugar o, en la
 llegada a una parada, la tablet sola. Nunca se modifica ni se borra. Un error se corrige
 registrando un hecho nuevo.
 
 **Lo que falta registrar.** En un servicio, las llegadas a las paradas, los pasajeros a
-bordo o las ausencias, las entregas y los cobros o cobros no realizados de las reservas
-que cobra el chofer que todavía no tienen un hecho vigente.
+bordo o las ausencias y las entregas de las reservas que todavía no tienen un hecho
+vigente.
 
 **Estado del servicio.** Borrador, planificado, publicado, iniciado, finalizado o
 cancelado. No se escribe a mano. Se deriva de las acciones de la manager (armar, asignar,
 tercerizar, publicar, revertir, cancelar) y de los hechos vigentes del servicio. Las
 reglas se definen en los diagramas de estados.
 
-**Servicio en conflicto.** Un servicio que supera la capacidad del vehículo entre algún
-par de paradas, se superpone con otro del mismo vehículo o chofer, usa un vehículo no
-disponible, junta una reserva grupal con otras, deja de cubrir una reserva, queda sin
-reservas, deja una reserva bajando antes de subir o tiene un reparto del monto que dejó
-de corresponder, o se inició con su cancelación o la de una de sus reservas pendiente de
-publicar. Un cambio que incumple RF4.10 se guarda, con una advertencia, y deja el
-servicio en conflicto. Es una marca que se suma al estado del servicio. El servicio
-conserva su vehículo, su chofer y sus reservas, se destaca en el despacho y no se publica
-hasta que se resuelve.
+**Servicio en conflicto.** Un servicio que usa un vehículo no disponible, supera la
+capacidad porque bajó la del vehículo, queda sin reservas, tiene un reparto del monto
+que dejó de corresponder, rompe RF4.10 por una reversión, o se inició con su
+cancelación o la de una de sus reservas pendiente de publicar. Un cambio de la manager
+en un servicio, en su asignación o en una de sus reservas que incumple RF4.10 no se
+guarda. Un servicio que queda sin reservas se guarda y queda en conflicto, para que la
+manager lo cancele o le sume otra. Bajar la capacidad de un vehículo con servicios que
+la superan se guarda y los deja en conflicto, para reasignar. En un servicio en
+conflicto se controla solo lo que el cambio cambia. Marcar un vehículo como no
+disponible se guarda siempre y deja en conflicto sus servicios, para reasignar. Es una
+marca que se suma al estado del servicio. El servicio conserva su vehículo, su chofer y
+sus reservas, se destaca en el despacho y no se publica hasta que se resuelve.
 
-**Servicio con cobros pendientes.** Un servicio finalizado con alguna reserva que cobra
-su chofer con estado de cobro pendiente. Es un indicador que se deriva del estado de
-cobro de esas reservas y se va solo cuando ninguna queda pendiente. Se ve en el
-calendario y en el detalle del servicio. El estado del servicio no cambia.
+**Servicio con cobros pendientes (expansión de finanzas).** Un servicio finalizado con
+alguna reserva que cobra su chofer con estado de cobro pendiente. Es un indicador que se
+deriva del estado de cobro de esas reservas y se va solo cuando ninguna queda pendiente.
+Se ve en el calendario y en el detalle del servicio. El estado del servicio no cambia.
 
 **Publicación.** El acto de la manager de cerrar el día. Genera una versión numerada de la
 hoja de ruta que baja a las tablets. Después, los cambios se publican o se revierten por
@@ -182,9 +185,8 @@ que termina quedan guardados como están, sin publicarse ni bajar a la tablet.
 
 **Hoja de ruta.** Los servicios de toda la empresa para un día, en orden, con paradas,
 pasajeros y contactos. Es lo que se publica y lo que se exporta. En la tablet, el chofer
-ve el detalle de los servicios propios y, solo cuando debe cobrar él, el monto a cobrar.
-De los ajenos ve un resumen con horario, lugares, vehículo, chofer, cantidad de pasajeros
-y modalidad. Ve el día en curso y, una vez publicado, el siguiente.
+ve el detalle de todos los servicios, con montos y datos de pasajeros y contactos. Ve el
+día en curso y, una vez publicado, el siguiente.
 
 **Jornada.** El día de trabajo de la operación. Termina a la hora estimada de fin del
 último servicio no cancelado del día, más un margen configurable.
@@ -212,13 +214,11 @@ frecuencia configurable durante el turno. Las posiciones forman el *recorrido*.
 **Aviso.** Una señal del sistema a la manager o al administrador, calculada a partir de
 horarios, posiciones, hechos de la operación o fallas del sistema (no llegó a una parada a
 horario, detenido fuera de una parada, un chofer tomó turno en otro vehículo o en uno con
-servicios de otro chofer, un servicio publicado o iniciado al terminar la jornada, no se
-pudo obtener la cotización, falló una tarea automática). Nunca cambia reservas,
-asignaciones, servicios ni sus estados.
+servicios de otro chofer, un servicio publicado o iniciado al terminar la jornada, falló
+una tarea automática). Nunca cambia reservas, asignaciones, servicios ni sus estados.
 
-**Tarea automática.** Un proceso que el servidor corre solo: copias, cotizaciones,
-vigilancia de los servicios del día, reducción de recorridos, actualizaciones y
-renovación de certificados.
+**Tarea automática.** Un proceso que el servidor corre solo: copias, vigilancia de los
+servicios del día, reducción de recorridos, actualizaciones y renovación de certificados.
 
 **Ocupación de la flota.** La parte del tiempo y de los asientos de cada vehículo usada en
 servicios en un período.
@@ -272,8 +272,8 @@ llamar "regular" a la modalidad individual.
 
 **Sincronización sin conexión.** La tablet trabaja siempre contra su almacenamiento local.
 Cuando hay señal, baja la última versión publicada, la marca de servicio en revisión, los
-cambios de los servicios iniciados o finalizados, los hechos que registró la oficina y
-las correcciones de los cobros del chofer. Baja también los parámetros y las listas que
+cambios de los servicios iniciados o finalizados y los hechos que registró la oficina.
+Baja también los parámetros y las listas que
 usa la tablet, los choferes activos con su PIN como resumen, los PIN restablecidos, los
 choferes desactivados y el vehículo asociado a la tablet. Al tomar turno, baja también
 los hechos y las confirmaciones del día de los servicios del chofer, y lo mismo cuando un

@@ -8,7 +8,8 @@ Fecha: 2026-12-08
 La aplicación del chofer funciona completa sin conexión (R1) y guarda todo en la tablet
 al momento de registrarlo (R3). Corre en tablets Android de la empresa, sin tienda de
 aplicaciones (R2). Los datos de la tablet cambian sin conexión: hechos que registra el
-chofer, cobros, llegadas automáticas y cierres de turno.
+chofer, cobros (con la expansión de finanzas), llegadas automáticas y cierres de
+turno.
 
 R19 pide interfaz generada en el servidor. Eso vale para la oficina, pero la tablet
 necesita pantallas que lean datos locales.

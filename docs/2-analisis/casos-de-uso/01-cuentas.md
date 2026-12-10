@@ -255,7 +255,7 @@ Administrador, y asignarles su rol.
   conformidad no la dan de nuevo. Cada uno conserva la versión que aceptó.
 - **Desactivar.** El chofer no figura en la lista de las tablets desde su próxima
   sincronización, no toma turno y no se asigna (CU-04.02). Un turno abierto sigue hasta
-  que se cierra (CU-01.15, CU-01.16). Conserva sus turnos, hechos y cobros, y figura en
+  que se cierra (CU-01.15, CU-01.16). Conserva sus turnos y hechos, y figura en
   las consultas del período en que tuvo actividad (CU-08.01).
 - **Chofer con servicios.** El sistema no desactiva a un chofer asignado a servicios que
   no están finalizados ni cancelados. Lista esos servicios para que la manager los
@@ -263,8 +263,7 @@ Administrador, y asignarles su rol.
 - **Volver a activar.** El chofer toma turno con el PIN que tenía.
 - **Sin borrado.** Un chofer no se borra. Se desactiva.
 - **En la tablet.** Bajan el nombre de cada chofer activo y su PIN como resumen. El
-  teléfono no baja. Los demás choferes ven su nombre en el resumen de los servicios
-  ajenos (R13).
+  teléfono no baja. Los demás choferes ven su nombre en los servicios ajenos.
 - **Registro de cambios.** Guarda quién cambió qué chofer, qué y cuándo (RF10.3,
   CU-10.03).
 
@@ -541,8 +540,7 @@ activo (CU-01.07).
 **Postcondición.** Queda un turno abierto del chofer, con el vehículo de la tablet y la
 hora de la tablet, guardado en la tablet. Los hechos y las posiciones se atribuyen al
 chofer del turno. Si la tablet tenía un turno abierto de otro chofer, ese turno queda
-cerrado por otro chofer (RF1.18) y la pantalla no muestra nada del chofer anterior
-(RF1.19). Las reservas y las asignaciones no cambian (R6).
+cerrado por otro chofer (RF1.18). Las reservas y las asignaciones no cambian (R6).
 
 **Escenario principal.**
 
@@ -601,14 +599,12 @@ cerrado por otro chofer (RF1.18) y la pantalla no muestra nada del chofer anteri
 - **5A. La tablet tenía un turno abierto de otro chofer (1A).**
   1. La tablet cierra ese turno con cierre por otro chofer, a la hora del turno nuevo
      (RF1.18).
-  2. La pantalla no muestra nada del chofer anterior (RF1.19). Desde el cierre, los hechos
-     y las posiciones se atribuyen al chofer nuevo.
+  2. Desde el cierre, los hechos y las posiciones se atribuyen al chofer nuevo.
   3. El cierre sube con la sincronización, junto con el turno nuevo.
 - **5B. El chofer anterior es el asignado de un servicio iniciado.**
   1. Sigue en 5A. La asignación no cambia sola (R6).
-  2. El servicio sigue siendo del chofer asignado. El chofer nuevo lo ve como ajeno, sin
-     montos ni datos de pasajeros y contactos (R13), y no registra sus hechos (CU-05.01,
-     3D).
+  2. El servicio sigue siendo del chofer asignado. El chofer nuevo lo ve como ajeno y no
+     registra sus hechos (CU-05.01, 3D).
   3. Los kilómetros y las horas de uso del servicio salen del vehículo asignado
      (CU-06.03).
   4. Al recibir el turno, el servidor da el aviso de 9B. La manager le cambia el chofer al
@@ -642,10 +638,8 @@ cerrado por otro chofer (RF1.18) y la pantalla no muestra nada del chofer anteri
   1. El servidor da los dos avisos.
 
 **Datos en la tablet.** La tablet guarda el nombre de cada chofer activo y su PIN como
-resumen, sin el teléfono. Desde que se abre el turno, la pantalla muestra solo lo que le
-corresponde al chofer del turno: los montos de las reservas que cobra él y los datos de
-pasajeros y contactos de sus servicios (R13, CU-05.01). Al cerrarse el turno anterior, no
-queda nada del chofer anterior en pantalla (RF1.19). Las posiciones se registran solo
+resumen, sin el teléfono. Desde que se abre el turno, la pantalla muestra todos los
+servicios del día con todos sus datos (R13, CU-05.01). Las posiciones se registran solo
 durante el turno (R7). Los nombres de referencia y los datos de pasajeros y contactos se
 borran de los días terminados (CU-05.14). Los avisos no bajan a la tablet.
 
@@ -668,8 +662,8 @@ borran de los días terminados (CU-05.14). Los avisos no bajan a la tablet.
 **Precondición.** El chofer tomó turno en la tablet (CU-01.14).
 
 **Postcondición.** El turno queda cerrado por el chofer, con la hora de la tablet,
-guardado en la tablet. La tablet deja de registrar posiciones (R7). La pantalla no muestra
-nada del chofer (RF1.19). Los servicios, las reservas y las asignaciones no cambian (R6).
+guardado en la tablet. La tablet deja de registrar posiciones (R7). La tablet vuelve a la
+toma de turno (RF1.19). Los servicios, las reservas y las asignaciones no cambian (R6).
 El día no termina con este cierre (CU-05.14, 1B).
 
 **Escenario principal.**
@@ -680,8 +674,7 @@ El día no termina con este cierre (CU-05.14, 1B).
 4. La tablet guarda el cierre al momento, con un identificador único, el chofer y la hora
    de la tablet.
 5. La tablet deja de registrar posiciones y de detectar llegadas.
-6. La tablet saca de la pantalla todo lo del chofer (RF1.19) y vuelve a la toma de turno
-   (CU-01.14).
+6. La tablet vuelve a la toma de turno (RF1.19, CU-01.14).
 7. El cierre sube con la sincronización, que sigue sin chofer en turno (CU-05.13). El
    vehículo sale del mapa de la flota cuando el cierre llega al servidor (CU-06.02).
 
@@ -707,10 +700,9 @@ El día no termina con este cierre (CU-05.14, 1B).
 - **3A. El chofer desiste.**
   1. Nada cambia. El turno sigue abierto.
 
-**Datos en la tablet.** Al cerrar el turno, la pantalla no muestra montos, nombres de
-referencia ni datos de pasajeros y contactos (R13). La tablet los conserva y, cuando otro
-chofer toma turno, le muestra lo que le corresponde. Se borran cuando el día queda
-terminado (CU-05.14).
+**Datos en la tablet.** Al cerrar el turno, la tablet conserva los servicios del día y
+los muestra cuando otro chofer toma turno. Los nombres de referencia y los datos de
+pasajeros y contactos se borran cuando el día queda terminado (R13, CU-05.14).
 
 **Relaciones.**
 
@@ -734,7 +726,7 @@ automático, un parámetro en la hora de la operación (CU-10.04, R5).
 con cierre automático, a la hora del cierre, y cuenta hasta lo que ocurra más tarde entre
 el último hecho y el último movimiento del vehículo (CU-08.01). La tablet deja de
 registrar posiciones (R7).
-La pantalla no muestra nada del chofer (RF1.19). El día anterior queda terminado en la
+La tablet vuelve a la toma de turno (RF1.19). El día anterior queda terminado en la
 tablet (CU-05.14). Los servicios, las reservas y las asignaciones no cambian (R6).
 
 **Escenario principal.**
@@ -743,8 +735,7 @@ tablet (CU-05.14). Los servicios, las reservas y las asignaciones no cambian (R6
 2. La tablet cierra el turno abierto con cierre automático, a la hora del cierre, y lo
    guarda con un identificador único.
 3. La tablet deja de registrar posiciones y de detectar llegadas.
-4. La tablet saca de la pantalla todo lo del chofer (RF1.19) y vuelve a la toma de turno
-   (CU-01.14).
+4. La tablet vuelve a la toma de turno (RF1.19, CU-01.14).
 5. El día anterior queda terminado en la tablet (CU-05.14).
 6. El cierre sube con la sincronización (CU-05.13).
 
@@ -767,8 +758,8 @@ tablet (CU-05.14). Los servicios, las reservas y las asignaciones no cambian (R6
 - **2C. El turno no tuvo hechos ni movimiento del vehículo.**
   1. El servidor lo cuenta con cero horas (CU-08.01).
 
-**Datos en la tablet.** Al cerrarse el turno, la pantalla no muestra montos, nombres de
-referencia ni datos de pasajeros y contactos (R13).
+**Datos en la tablet.** Los nombres de referencia y los datos de pasajeros y contactos
+del día anterior se borran al terminar (R13, CU-05.14).
 
 **Relaciones.**
 

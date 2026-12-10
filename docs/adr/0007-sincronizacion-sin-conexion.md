@@ -23,9 +23,9 @@ las tablets se vuelve a enviar (RNF8, RF5.25).
 
 La sincronización es por HTTP, iniciada por la tablet.
 
-- **Envío.** La tablet envía lo pendiente apenas hay señal. Cada hecho, cobro,
-  confirmación, posición y turno lleva un UUID creado en la tablet. El servidor ignora el
-  que ya recibió.
+- **Envío.** La tablet envía lo pendiente apenas hay señal. Cada hecho, cobro (con la
+  expansión de finanzas), confirmación, posición y turno lleva un UUID creado en la
+  tablet. El servidor ignora el que ya recibió.
 - **Consulta.** Con un chofer en turno, la tablet consulta cada 30 segundos si hay
   versiones nuevas. Fuera del turno, con un intervalo más largo, del orden de 5 a 10
   minutos, para consumir menos datos móviles (RNF4).

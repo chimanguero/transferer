@@ -102,11 +102,9 @@ recorridos de los choferes, montos). Esto condiciona la metodología de cinco ma
   la base de datos, como en el caso de lo registrado (R9).
 - **Privacidad desde el diseño:** el rastreo funciona solo durante el turno. Después de
   doce meses, cada recorrido se reduce a la posición inicial y final de cada turno y de
-  cada servicio, más una cada 5 minutos, y los kilómetros se conservan. La tablet muestra
-  montos solo a quien tiene que cobrar y, al cerrar el turno, no deja en pantalla
-  información del chofer anterior. La tablet borra los nombres de referencia y los datos
-  de pasajeros y contactos de los días terminados. Esas reglas se verifican con pruebas
-  automáticas.
+  cada servicio, más una cada 5 minutos, y los kilómetros se conservan. La tablet borra
+  los nombres de referencia y los datos de pasajeros y contactos de los días terminados.
+  Esas reglas se verifican con pruebas automáticas.
 - **Servidor chico y expuesto:** la aplicación web de la manager y el dueño queda en
   internet con verificación en dos pasos. Las tablets, la administración, la base de datos
   y el acceso SSH viven dentro de una red privada. Las copias se cifran antes de salir del

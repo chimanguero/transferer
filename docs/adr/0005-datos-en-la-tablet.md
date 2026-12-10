@@ -29,8 +29,9 @@ Reglas operativas:
 
 - **Se guarda al registrar.** Cada hecho queda en la base de la tablet al momento de
   registrarlo (R3).
-- **Los identificadores nacen en la tablet.** Cada hecho, cobro, confirmación, posición y
-  turno lleva un UUID creado en la tablet, para que reenviarlo no lo duplique (ADR 0007).
+- **Los identificadores nacen en la tablet.** Cada hecho, cobro (con la expansión de
+  finanzas), confirmación, posición y turno lleva un UUID creado en la tablet, para que
+  reenviarlo no lo duplique (ADR 0007).
 - **Borrado de datos de pasajeros.** La tablet borra los nombres de referencia y los datos
   de pasajeros y contactos de los días terminados, una vez enviados sus hechos (R13).
 

@@ -22,6 +22,11 @@ entrega.
 - **Velocidad.** No hay horas semanales fijas. Al cerrar la primera parte de la entrega
   1 se mide cuántos puntos por semana salieron, y con eso se fechan las siguientes.
 
+## Fuera de la primera versión
+
+Los cobros, las cotizaciones y el registro de cobros en la tablet (CU-07 y CU-05.08)
+pasan a la expansión de finanzas. No se estiman acá.
+
 ## Orden de trabajo
 
 El desarrollo es iterativo, en espiral: cada entrega suma módulos que funcionan de punta
@@ -35,12 +40,14 @@ a punta, desde lo básico hacia lo específico.
      ruta y las agendas. La planilla sigue en paralelo para lo que todavía no cubre
      (R12).
    - **1b.** Las extensiones de los casos de 1a y el resto de los casos de la entrega.
-3. **Prueba de riesgo de la tablet (fase 3).** Antes de la entrega 2.
+3. **Prueba de riesgo de la tablet (fase 3).** En paralelo con la entrega 1a, en su
+   propio worktree, apenas hay una tablet. Es el riesgo más grande: si falla, cambian
+   los ADR 0004 a 0006 y la entrega 2. Termina antes de la entrega 2.
 4. **Entrega 2, seguimiento de la flota.** Mapa en vivo y recorrido de cada vehículo.
    Lleva una app del chofer mínima: tablets, PIN, tomar y cerrar el turno, posición y
    la subida de la sincronización. La posición solo se registra con un chofer en turno
    (R7).
-5. **Entrega 3, app del chofer.** Hoja de ruta, hechos, cobros en la tablet, bajada de
+5. **Entrega 3, app del chofer.** Hoja de ruta, hechos, bajada de
    las versiones publicadas y vigilancia de los servicios.
 6. **Entrega 4, control.** Trabajo de los choferes, uso de los vehículos, estadísticas y
    reducción de los recorridos antiguos.
@@ -49,8 +56,7 @@ a punta, desde lo básico hacia lo específico.
 Algunos casos se reparten entre entregas. Sus puntos quedan en la entrega donde figuran:
 
 - **Lo publicado, iniciado o finalizado.** Las extensiones de los casos de la entrega 1
-  sobre servicios iniciados o finalizados, hechos y cobros del chofer se hacen con la
-  entrega 3.
+  sobre servicios iniciados o finalizados y hechos se hacen con la entrega 3.
 - **Sincronización y turno (CU-05.13, CU-01.14).** La entrega 2 sube turnos y
   posiciones y baja los catálogos y los choferes. La bajada de versiones y hechos y el
   aviso de vehículo distinto (RF1.20) van con la entrega 3.
@@ -117,13 +123,6 @@ cada caso.
 | CU-04.08 Cancelar un servicio | alta | 6 |
 | CU-04.09 Publicar el día (1a) | alta | 7 |
 | CU-04.10 Publicar o revertir los cambios | alta | 12 |
-| CU-07.01 Consultar el estado de cobro de las reservas | alta | 5 |
-| CU-07.02 Registrar un cobro desde la oficina | alta | 7 |
-| CU-07.03 Calcular la equivalencia de un cobro | alta | 5 |
-| CU-07.04 Obtener la cotización del día | alta | 4 |
-| CU-07.05 Fijar la cotización del día | alta | 4 |
-| CU-07.06 Corregir un cobro | alta | 7 |
-| CU-07.07 Consultar los cobros de un período | alta | 3 |
 | CU-09.01 Exportar la hoja de ruta (1a) | alta | 3 |
 | CU-09.02 Exportar la agenda del día (1a) | alta | 3 |
 | CU-09.03 Exportar la agenda de un chofer (1a) | alta | 4 |
@@ -134,7 +133,7 @@ cada caso.
 | CU-10.03 Ver el registro de cambios | media | 3 |
 | CU-10.04 Configurar los parámetros | alta | 4 |
 | CU-10.05 Ejecutar las tareas automáticas | alta | 3 |
-| **Total** | | **225** |
+| **Total** | | **190** |
 
 La parte 1a suma 87 puntos con todas sus extensiones. Su camino principal se estima en
 un 40 %, unos 35 puntos. Con la base técnica, la parte 1a lleva unos 56 puntos (168
@@ -173,14 +172,13 @@ horas), y con el margen, unas 220 horas.
 | CU-05.05 Registrar la llegada a una parada | alta | 6 |
 | CU-05.06 Registrar la búsqueda de los pasajeros | alta | 8 |
 | CU-05.07 Registrar la entrega de los pasajeros | alta | 6 |
-| CU-05.08 Registrar un cobro | alta | 10 |
 | CU-05.09 Registrar una incidencia | media | 4 |
 | CU-05.10 Anular un hecho | alta | 8 |
 | CU-05.11 Abrir la navegación a la próxima parada | media | 4 |
 | CU-05.12 Llamar al contacto de una reserva | media | 4 |
 | CU-05.14 Borrar los datos de los días terminados | alta | 6 |
 | CU-06.04 Vigilar los servicios del día | alta | 7 |
-| **Total** | | **116** |
+| **Total** | | **106** |
 
 ## Entrega 4, control
 
@@ -199,13 +197,13 @@ horas), y con el margen, unas 220 horas.
 | Bloque | Puntos | Horas | Con margen |
 |---|---|---|---|
 | Fase 2, base técnica | 21 | 63 | 82 |
-| Entrega 1, oficina | 225 | 675 | 878 |
+| Entrega 1, oficina | 190 | 570 | 741 |
 | Fase 3, prueba de la tablet | 17 | 51 | 71 |
 | Entrega 2, seguimiento | 70 | 210 | 294 |
-| Entrega 3, app del chofer | 116 | 348 | 487 |
+| Entrega 3, app del chofer | 106 | 318 | 445 |
 | Entrega 4, control | 18 | 54 | 70 |
 | Fase 5, puesta en marcha | 9 | 27 | 35 |
-| **Total** | **476** | **1.428** | **1.917** |
+| **Total** | **431** | **1.293** | **1.738** |
 
 Las fases 2 y 5 y las entregas 1 y 4 llevan 30 % de margen. La fase 3 y las entregas 2 y
 3 llevan 40 %, porque corren en la tablet.
@@ -234,8 +232,8 @@ alta usan sus reglas. La entrega 2 no tiene casos de prioridad baja ni media.
 
 - La fase 2 necesita la fase 0 terminada (servidor, dominio y VPN).
 - La entrega 1 no necesita tablets.
-- La fase 3 necesita una tablet comprada (paso 3.1). Puede correr en paralelo con la
-  entrega 1b.
+- La fase 3 necesita una tablet comprada (paso 3.1). Corre en paralelo con la entrega
+  1a, sin tocar el servidor.
 - La entrega 2 necesita la fase 3: la prueba de campo confirma el GPS y Capacitor antes
   de construir encima.
 - La entrega 3 necesita la entrega 2 (turno, sincronización y posición en la tablet).
@@ -250,3 +248,9 @@ alta usan sus reglas. La entrega 2 no tiene casos de prioridad baja ni media.
 | Fase 3, entregas 2 a 4 y fase 5 | Ídem |
 
 La parte 1a pide unas 31 horas por semana para llegar a fines de enero de 2027.
+
+Los puntos están estimados en horas de trabajo a mano. Con agentes que escriben código y
+pruebas, el ritmo real puede ser más alto, sobre todo en altas, bajas y modificaciones,
+exportaciones y consultas. La revisión y la prueba en la calle no se aceleran igual. La
+velocidad real se mide al cerrar la 1a. Hasta entonces no se compromete ninguna fecha
+más allá de la 1a.
