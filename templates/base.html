@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-AR">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block titulo %}Transferer{% endblock titulo %}</title>
+        <meta name="theme-color" content="#0f172a">
+        <link rel="manifest" href="{% url 'manifiesto' %}">
+        <link rel="icon"
+              href="{% static 'iconos/icono.svg' %}"
+              type="image/svg+xml">
+        <link rel="apple-touch-icon" href="{% static 'iconos/icono-192.png' %}">
+        <link rel="stylesheet" href="{% static 'css/app.css' %}">
+        <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
+        <script src="{% static 'vendor/alpine/alpine.min.js' %}" defer></script>
+        <script src="{% static 'js/app.js' %}" defer></script>
+        {% block cabecera %}
+        {% endblock cabecera %}
+    </head>
+    <body class="min-h-screen bg-white text-slate-900"
+          hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+        {% block contenido %}
+        {% endblock contenido %}
+    </body>
+</html>

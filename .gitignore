@@ -19,3 +19,4 @@ staticfiles/
 .coverage
 .pytest_cache/
 .ruff_cache/
+static/css/app.css
