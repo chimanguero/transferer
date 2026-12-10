@@ -13,6 +13,11 @@ extend-exclude = ["*/migrations/*"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "DJ"]
 
+[tool.djlint]
+profile = "django"
+indent = 4
+max_line_length = 100
+
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.dev"
 testpaths = ["tests", "transferer"]

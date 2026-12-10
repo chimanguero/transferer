@@ -6,3 +6,10 @@ repos:
     hooks:
       - id: ruff-check
       - id: ruff-format
+  - repo: https://github.com/djlint/djLint
+    rev: v1.54.8
+    hooks:
+      - id: djlint-reformat-django
+        files: ^templates/
+      - id: djlint-django
+        files: ^templates/

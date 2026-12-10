@@ -11,6 +11,7 @@ services:
       retries: 10
 
   web:
+    image: transferer-dev
     build:
       context: .
       args:
@@ -26,6 +27,17 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # Regenera static/css/app.css cada vez que cambia una plantilla
+  tailwind:
+    image: transferer-dev
+    build:
+      context: .
+      args:
+        REQUIREMENTS: requirements/dev.txt
+    command: tailwindcss -i static/css/entrada.css -o static/css/app.css --watch=always
+    volumes:
+      - .:/app
 
 volumes:
   datos:

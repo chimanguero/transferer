@@ -25,6 +25,12 @@ jobs:
       - name: Estilo y formato
         run: docker compose run --rm --no-deps --user root web sh -c "ruff check . && ruff format --check ."
 
+      - name: Plantillas
+        run: docker compose run --rm --no-deps --user root web sh -c "djlint templates --check && djlint templates --lint"
+
+      - name: Estilos de Tailwind
+        run: docker compose run --rm --no-deps --user root web tailwindcss -i static/css/entrada.css -o static/css/app.css
+
       - name: Capas de los módulos
         run: docker compose run --rm --no-deps --user root web lint-imports
 

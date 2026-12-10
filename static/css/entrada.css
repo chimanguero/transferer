@@ -1,0 +1,6 @@
+/* Entrada de Tailwind. La salida, app.css, se genera y no va al repositorio. */
+@import "tailwindcss" source(none);
+
+@source "../../templates";
+@source "../../transferer";
+@source "../js";
