@@ -35,7 +35,7 @@ import-linter: una app no importa de una app de nivel superior.
 | 4 | Reservas | Catálogos, cuentas |
 | 5 | Despacho | Reservas, catálogos, cuentas |
 | 6 | Ejecución del servicio | Despacho, reservas, cuentas, configuración |
-| 7 | Cobros | Ejecución, reservas, cuentas, configuración |
+| 7 | Cobros (expansión de finanzas) | Ejecución, reservas, cuentas, configuración |
 | 7 | Seguimiento de la flota | Despacho, cuentas, catálogos |
 | 7 | Flota y personal | Catálogos, cuentas |
 | 8 | Avisos, registro de cambios y tareas | Cualquiera |
@@ -46,9 +46,10 @@ módulos, y lee de todos.
 
 Reglas operativas:
 
-- **Un contrato por capa.** El contrato de import-linter replica la tabla. El módulo 10
-  figura en dos filas del modelo de datos (configuración y transversales), y cada fila es
-  una app.
+- **Un solo contrato de capas.** El contrato de import-linter replica los niveles de la
+  tabla. Una app puede importar de cualquier nivel inferior. La columna "Importa de"
+  describe lo que cada módulo necesita hoy, no una prohibición. El módulo 10 figura en
+  dos filas del modelo de datos (configuración y transversales), y cada fila es una app.
 - **Falla de la integración continua.** Un import que viola un contrato rompe las pruebas
   y no entra a la rama principal.
 - **Reacciones entre módulos.** Cuando un cambio en un módulo inferior tiene que
@@ -66,8 +67,8 @@ Reglas operativas:
 
 - **Esqueleto.** El paso 2.1 del plan crea las apps con sus capas y configura
   import-linter. El paso 2.2 lo corre en la integración continua.
-- **Agente.** El guardián de fronteras (fase 2) revisa que los contratos sigan la tabla
-  del modelo de datos.
+- **Agente.** El guardián de fronteras (fase 2) revisa que el contrato siga los niveles
+  de la tabla del modelo de datos.
 - **Cambios en las capas.** Mover un módulo de nivel exige cambiar antes el modelo de
   datos.
 

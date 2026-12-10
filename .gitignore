@@ -16,3 +16,6 @@ venv/
 .DS_Store
 *.swp
 staticfiles/
+.coverage
+.pytest_cache/
+.ruff_cache/

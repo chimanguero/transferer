@@ -181,8 +181,8 @@ código.
   vehículo (CU-02.05) y los tipos de lugar (CU-02.02). Con la expansión de finanzas,
   también los medios de pago, los motivos de cobro no realizado y los parámetros de las
   cotizaciones (CU-07.04).
-- **Valores.** Cada parámetro tiene un valor desde la instalación. Los de la primera
-  instalación están en `docs/primera-instalacion.md`.
+- **Valores.** Cada parámetro tiene un valor desde la instalación. Se anota en el
+  repositorio de cada instalación (`docs/instalacion.md`).
 - **Datos válidos.** Las frecuencias, los radios, los tiempos, los márgenes, los
   intervalos y las horas de operación por día son mayores que cero, con su unidad. La
   hora del cierre automático va en la hora de la operación (R5). Si no, el sistema indica
@@ -256,15 +256,16 @@ falla.
   lo da el control externo de ese ADR.
 - **Copia que falla.** La copia corre de nuevo la noche siguiente. Mientras tanto, las
   tablets conservan lo enviado hasta una copia confirmada (RF5.25).
-- **Configuración.** La configuración de las tareas se versiona en el repositorio, sin
-  secretos (R26, RNF18).
+- **Configuración.** Las tareas se versionan en el repositorio del producto (RNF18) y su
+  configuración en el servidor, en el de la instalación, sin secretos (R26).
 - **Datos.** Las copias llevan los datos de la empresa, con datos personales. Nunca van al
   repositorio (R24). No bajan a la tablet.
 
 ## Valores pendientes
 
-Se anotan en `docs/primera-instalacion.md`. Los de los radios, los tiempos, el margen
-del aviso de llegada y las horas de operación por día figuran en los módulos 6 y 9.
+Se anotan en el repositorio de cada instalación (`docs/instalacion.md`). Los de los
+radios, los tiempos, el margen del aviso de llegada y las horas de operación por día
+figuran en los módulos 6 y 9.
 
 - **Margen de la jornada (CU-10.04).**
 - **Tipos de incidencia (CU-10.04).**

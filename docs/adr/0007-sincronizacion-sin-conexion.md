@@ -47,8 +47,8 @@ La sincronización es por HTTP, iniciada por la tablet.
 - **Copias.** El servidor confirma a las tablets cada copia nocturna que termina bien
   (CU-10.05). El ADR 0013 fija la retención de las copias.
 - **Tablets en la VPN.** La sincronización viaja por la red privada (ADR 0010).
-- **Intervalo fuera del turno.** Es un valor de la instalación
-  (`docs/primera-instalacion.md`). La manager no lo configura.
+- **Intervalo fuera del turno.** Es un valor de la instalación, en su repositorio
+  (`docs/instalacion.md`). La manager no lo configura.
 
 ## Se reabre si
 

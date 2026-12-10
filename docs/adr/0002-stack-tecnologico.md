@@ -25,7 +25,7 @@ y 2.5).
 El stack es el siguiente.
 
 - **Aplicación.** Django, con configuración `base`, `dev` y `prod` y la zona horaria
-  `America/Argentina/Ushuaia` (R5).
+  de la instalación por configuración (R5, ADR 0020).
 - **Base de datos.** PostgreSQL con PostGIS (ADR 0009).
 - **Interfaz.** Plantillas de Django con HTMX y Alpine. Tailwind sin Node. HTMX, Alpine y
   MapLibre se incluyen en el repositorio.

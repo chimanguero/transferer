@@ -1,19 +1,26 @@
-# Primera instalación
+# Valores de cada instalación
 
-Valores configurables de la primera instalación de Transferer, una empresa de traslados
-turísticos de Ushuaia.
+Cada instalación de Transferer tiene su propio repositorio privado, con la configuración
+del servidor, su bitácora y los valores de esta lista (ADR 0020). Este repositorio no
+guarda los valores de ninguna instalación.
 
-| Parámetro | Valor |
+| Parámetro | Dónde se define |
 |---|---|
-| Categorías de vehículo | Bus, minibús, van y camioneta |
-| Cierre automático de un turno abierto | 4:00 |
-| Frecuencia del GPS | 30 segundos |
-| Sincronización de la tablet fuera del turno | A definir (5 a 10 minutos) |
-| Ventana del despliegue automático | A definir |
+| Zona horaria | R5 |
+| Categorías de vehículo | CU-02.05, CU-10.04 |
+| Tipos de lugar | CU-02.02, CU-10.04 |
+| Tipos de incidencia | CU-10.04 |
+| Cierre automático de un turno abierto | CU-01.16 |
+| Margen de la jornada | CU-01.17, CU-10.04 |
+| Frecuencia del GPS | CU-06.01, CU-10.04 |
+| Margen del aviso de llegada | CU-06, Valores pendientes |
+| Radio de parada | CU-06, Valores pendientes |
+| Radio de movimiento | CU-06, Valores pendientes |
+| Tiempo de la llegada automática | CU-06, Valores pendientes |
+| Tiempo del aviso de detención | CU-06, Valores pendientes |
+| Horas de operación por día | CU-09.06 |
+| Sincronización de la tablet fuera del turno | ADR 0007 |
+| Ventana del despliegue automático | ADR 0017 |
 
-Equipos de la oficina: hoy la manager y el dueño usan Android.
-
-Destinos habituales de cada tipo de traslado en la primera instalación:
-
-- **Centro turístico.** Centro de esquí, Parque Nacional y muelle turístico.
-- **Interurbano.** Tolhuin, Río Grande y Punta Arenas (Chile, con cruce de frontera).
+Con la expansión de finanzas se suman la hora de la carga de cotizaciones, el intervalo y
+la hora límite de los reintentos (CU-07.04).

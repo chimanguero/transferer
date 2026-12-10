@@ -285,7 +285,8 @@ posición se ve en el despacho. Los avisos no bajan a la tablet.
 
 ## Valores pendientes
 
-Se miden en la prueba de campo y se anotan en `docs/primera-instalacion.md`.
+Se miden en la prueba de campo y se anotan en el repositorio de cada instalación
+(`docs/instalacion.md`).
 
 - **Margen del aviso de llegada (CU-06.04).**
 - **Radio de parada (CU-05.04, CU-06.04).** Distancia a una parada dentro de la cual el

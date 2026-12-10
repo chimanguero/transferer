@@ -1,0 +1,32 @@
+name: Integración continua
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Variables de entorno
+        run: cp .env.example .env
+
+      - name: Construir la imagen
+        run: docker compose build web
+
+      # En la integración el contenedor corre como root: el código montado es de otro
+      # usuario y las pruebas escriben la cobertura.
+      - name: Estilo y formato
+        run: docker compose run --rm --no-deps --user root web sh -c "ruff check . && ruff format --check ."
+
+      - name: Capas de los módulos
+        run: docker compose run --rm --no-deps --user root web lint-imports
+
+      - name: Pruebas
+        run: docker compose run --rm --user root web pytest --cov=transferer --cov-report=term

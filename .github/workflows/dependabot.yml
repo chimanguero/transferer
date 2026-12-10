@@ -1,0 +1,27 @@
+# Integra solos los parches y las versiones menores de Dependabot cuando las pruebas
+# pasan (ADR 0017). Las versiones mayores, y las menores de Django, las revisa el
+# administrador. Las migraciones se controlan al desplegar (paso 2.5).
+name: Dependabot
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  integrar:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    steps:
+      - id: datos
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - if: >-
+          steps.datos.outputs.update-type == 'version-update:semver-patch' ||
+          (steps.datos.outputs.update-type == 'version-update:semver-minor' &&
+           !contains(steps.datos.outputs.dependency-names, 'Django'))
+        run: gh pr merge --auto --squash "$PR"
+        env:
+          PR: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

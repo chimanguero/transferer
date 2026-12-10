@@ -12,7 +12,8 @@ base y SSH) va en una red privada virtual. R26 pide que el acceso de administrac
 pierda nunca, con una consola de emergencia independiente de la red.
 
 Este ADR registra cómo quedó armado en la fase 0 (pasos 0.6 y 0.7). El detalle está en
-`infra/servidor/bitacora.md` y `infra/servidor/wireguard.md`.
+la bitácora y en la configuración de WireGuard del repositorio de la instalación
+(ADR 0020).
 
 ## Opciones consideradas
 
@@ -41,14 +42,14 @@ Reglas operativas:
   puertos 80 y 443 se abren con el despliegue (plan, paso 2.5).
 - **Sin reenvío de paquetes.** Los equipos hablan solo con el servidor, no entre ellos ni
   hacia internet a través de él.
-- **Plan de direcciones.** Está en `infra/servidor/`. La manager y el dueño no van en la
-  VPN.
+- **Plan de direcciones.** Está en el repositorio de la instalación. La manager y el dueño
+  no van en la VPN.
 - **Cambios de firewall o de VPN con reversión automática** (`at`), con una sesión de
   reserva abierta y nunca junto con cambios de SSH (R26).
 - **Baja de un equipo.** Se borra su clave de la VPN. Si es una tablet, se revoca además
   su credencial en el sistema (R25).
 - **Secretos.** Las claves privadas de WireGuard viven donde fija R23. En el repositorio
-  queda la configuración sin secretos (R26).
+  de la instalación queda la configuración sin secretos (R26, ADR 0020).
 
 ## Consecuencias
 
@@ -58,7 +59,8 @@ Reglas operativas:
 - **Despliegue.** El paso 2.5 abre 80 y 443 y agrega CrowdSec para el bloqueo de
   direcciones atacantes (RNF9).
 - **Más tablets que las previstas.** Hace falta ampliar el plan de direcciones.
-- **Documentos.** `wireguard.md` mantiene el plan de direcciones y el alta de equipos.
+- **Documentos.** El repositorio de la instalación mantiene el plan de direcciones y el
+  alta de equipos (ADR 0020).
 
 ## Se reabre si
 

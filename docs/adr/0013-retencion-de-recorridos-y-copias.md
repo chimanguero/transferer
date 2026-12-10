@@ -32,8 +32,8 @@ vieja conserva recorridos completos que la base ya redujo.
 
 ## Consecuencias
 
-- **Bitácora.** El pendiente del paso 2.5 en `infra/servidor/bitacora.md` ya dice 3
-  mensuales.
+- **Bitácora.** El pendiente del paso 2.5 en la bitácora del repositorio de la
+  instalación ya dice 3 mensuales.
 - **Plan.** El paso 2.5 configura la retención de restic con estas cantidades.
 - **Restauración.** No se puede volver a un estado de la base de hace más de unos 3
   meses.

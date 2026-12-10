@@ -21,7 +21,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   IPv4, centro de datos cercano; Debian.
 - **0.5 Dominio y DNS.** Dominio propio en Cloudflare, sin proxy.
 - **0.6 Endurecer el servidor.** Usuario propio, SSH solo con claves, parches automáticos,
-  firewall con reversión automática, consola de emergencia probada; `infra/` en el repo.
+  firewall con reversión automática, consola de emergencia probada; `infra/` en el
+  repositorio de la instalación.
 - **0.7 Red privada.** WireGuard nativo; SSH solo dentro de la VPN; desde internet, solo
   el túnel y el HTTPS de la webapp.
 - **0.8 Preparar las copias.** restic y rclone hacia el Drive de la empresa, con ensayo de
@@ -51,7 +52,7 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 ## Fase 2 - Base técnica común
 
 - **2.1 Esqueleto del proyecto.** Django con configuración `base`/`dev`/`prod`, zona
-  horaria `America/Argentina/Ushuaia`, apps con sus capas e `import-linter`, Docker
+  horaria por configuración (R5, ADR 0020), apps con sus capas e `import-linter`, Docker
   Compose con PostGIS y GDAL en la imagen.
 - **2.2 Calidad automática.** ruff, djLint, pre-commit, pytest e integración continua en
   GitHub Actions con PostGIS y cobertura. La rama `main` pasa a exigir las pruebas en

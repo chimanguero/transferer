@@ -34,8 +34,9 @@ Reglas operativas:
   (CU-10.04).
 - **Señal de vida.** Una tarea del propio cron envía la señal al control de latidos
   (ADR 0019). Si el contenedor de cron se detiene, la señal falta y llega el aviso.
-- **Configuración versionada.** El contenedor y su cron están en el repositorio, sin
-  secretos (R26, RNF18).
+- **Configuración versionada.** El contenedor y su cron están en el repositorio del
+  producto (RNF18). Su lugar en el Compose de producción está en el de la instalación,
+  sin secretos (R26, ADR 0020).
 
 ## Consecuencias
 

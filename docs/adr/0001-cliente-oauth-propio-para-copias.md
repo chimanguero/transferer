@@ -75,8 +75,8 @@ Reglas operativas:
   sobre cerrado) y volver a autorizar con la cuenta de la empresa. Sin ese mismo cliente
   el repositorio queda invisible, así que el cliente de Google Cloud no se borra.
 - **Documentos.** La política de privacidad queda en `docs/privacidad-copias.md` y en la
-  Fase 2 puede pasar a la webapp. El detalle operativo está en
-  `infra/servidor/bitacora.md`, entrada "2026-11-30 - Fase 0, paso 0.8: cliente propio de
+  Fase 2 puede pasar a la webapp. El detalle operativo está en la bitácora del repositorio
+  de la instalación (ADR 0020), entrada "2026-11-30 - Fase 0, paso 0.8: cliente propio de
   Google".
 - **Sobre cerrado.** Se reimprimió con el client_id y el secreto. La copia nocturna se
   activa en el paso 2.5.

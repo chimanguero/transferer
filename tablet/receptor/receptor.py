@@ -12,6 +12,7 @@ import json
 import statistics
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from itertools import pairwise
 from pathlib import Path
 from threading import Lock
 
@@ -49,22 +50,27 @@ def resumen():
         lista.sort(key=lambda p: p["hora_tablet"])
         horas = [datetime.fromisoformat(p["hora_tablet"]) for p in lista]
         huecos = [
-            {"desde": a.isoformat(), "hasta": b.isoformat(), "segundos": int((b - a).total_seconds())}
-            for a, b in zip(horas, horas[1:])
+            {
+                "desde": a.isoformat(),
+                "hasta": b.isoformat(),
+                "segundos": int((b - a).total_seconds()),
+            }
+            for a, b in pairwise(horas)
             if (b - a).total_seconds() > HUECO_S
         ]
         demoras = [
             (datetime.fromisoformat(p["hora_servidor"]) - h).total_seconds()
-            for p, h in zip(lista, horas)
+            for p, h in zip(lista, horas, strict=True)
         ]
         precisiones = [p["precision"] for p in lista if p.get("precision") is not None]
+        precision = round(statistics.median(precisiones)) if precisiones else None
         salida[tablet] = {
             "posiciones": len(lista),
             "primera": horas[0].isoformat(),
             "ultima": horas[-1].isoformat(),
             "huecos": huecos,
             "demora_mediana_s": round(statistics.median(demoras)),
-            "precision_mediana_m": round(statistics.median(precisiones)) if precisiones else None,
+            "precision_mediana_m": precision,
         }
     return salida
 

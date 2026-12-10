@@ -5,13 +5,20 @@ description = "Gestión operativa para empresas chicas de traslados de pasajeros
 license = "AGPL-3.0-only"
 requires-python = ">=3.14"
 
+[tool.ruff]
+target-version = "py314"
+# Las migraciones las genera Django
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.dev"
 testpaths = ["tests", "transferer"]
 
 # Capas de los módulos (ADR 0003, modelo de datos). Una app no importa de una app de
-# nivel superior. Los contratos "forbidden" completan lo que la tabla no permite
-# dentro de los niveles inferiores.
+# nivel superior.
 [tool.importlinter]
 root_package = "transferer"
 
@@ -29,40 +36,3 @@ layers = [
     "transferer.catalogos",
     "transferer.configuracion",
 ]
-
-[[tool.importlinter.contracts]]
-name = "Cuentas, reservas y despacho no importan de configuración"
-type = "forbidden"
-source_modules = ["transferer.cuentas", "transferer.reservas", "transferer.despacho"]
-forbidden_modules = ["transferer.configuracion"]
-allow_indirect_imports = true
-
-[[tool.importlinter.contracts]]
-name = "Ejecución no importa de catálogos"
-type = "forbidden"
-source_modules = ["transferer.ejecucion"]
-forbidden_modules = ["transferer.catalogos"]
-allow_indirect_imports = true
-
-[[tool.importlinter.contracts]]
-name = "Seguimiento importa solo de despacho, cuentas y catálogos"
-type = "forbidden"
-source_modules = ["transferer.seguimiento"]
-forbidden_modules = [
-    "transferer.ejecucion",
-    "transferer.reservas",
-    "transferer.configuracion",
-]
-allow_indirect_imports = true
-
-[[tool.importlinter.contracts]]
-name = "Flota y personal importa solo de catálogos y cuentas"
-type = "forbidden"
-source_modules = ["transferer.flota"]
-forbidden_modules = [
-    "transferer.ejecucion",
-    "transferer.despacho",
-    "transferer.reservas",
-    "transferer.configuracion",
-]
-allow_indirect_imports = true

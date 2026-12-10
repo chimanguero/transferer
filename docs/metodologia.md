@@ -76,8 +76,8 @@ Los elementos centrales son:
   Django con Gunicorn y Caddy). La intención es usar el mismo Compose que en desarrollo,
   más un archivo de producción con lo que cambia. La decisión queda en el ADR del stack
   (paso 1.4). Cada cambio integrado se publica con un procedimiento corto y repetible, y
-  todo cambio en el servidor se registra en `infra/servidor/bitacora.md`, sin secretos,
-  para poder reconstruirlo desde cero.
+  todo cambio en el servidor se registra en la bitácora del repositorio de la instalación,
+  sin secretos, para poder reconstruirlo desde cero.
 
 ## Adecuación de la metodología
 

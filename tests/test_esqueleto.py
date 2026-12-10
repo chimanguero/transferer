@@ -1,3 +1,4 @@
+import os
 import subprocess
 
 import pytest
@@ -19,8 +20,8 @@ MODULOS = [
 ]
 
 
-def test_zona_horaria_de_la_operacion():
-    assert settings.TIME_ZONE == "America/Argentina/Ushuaia"
+def test_zona_horaria_de_la_instalacion():
+    assert settings.TIME_ZONE == os.environ["ZONA_HORARIA"]
     assert settings.USE_TZ
 
 

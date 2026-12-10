@@ -147,11 +147,11 @@ viven solo en tres lugares:
   para recuperar el acceso o reconstruir el servidor.
 - **En el sobre cerrado del comitente,** solo los necesarios para restaurar las copias.
 
-Nunca van en el repositorio, que incluye un `.env.example` sin valores reales.
+Nunca van en los repositorios, que incluyen un `.env.example` sin valores reales.
 
 **R24. Código abierto, datos privados.** El código del sistema es libre. Los datos de la
-empresa (clientes, tarifas, choferes, recorridos) nunca forman parte del repositorio. Las
-demostraciones y pruebas usan datos inventados.
+empresa (clientes, tarifas, choferes, recorridos) nunca forman parte del repositorio del
+sistema. Las demostraciones y pruebas usan datos inventados.
 
 **R25. Acceso en dos niveles.** La aplicación web para la manager y el dueño se publica en
 internet, con dominio propio, certificado de Let's Encrypt y la verificación en dos pasos
@@ -167,5 +167,5 @@ por SSH dentro de la red privada, solo con claves (una principal y una de respal
 guardada aparte). Como camino de emergencia independiente de la red, se usa la consola web
 del proveedor del servidor, probada antes de cerrar cualquier acceso. Los cambios de
 firewall o de la red privada se aplican con reversión automática y nunca junto con cambios
-de SSH. La configuración del servidor se versiona en el repositorio, sin secretos, para
-poder reconstruirlo desde cero.
+de SSH. La configuración del servidor se versiona en el repositorio privado de la
+instalación, sin secretos, para poder reconstruirlo desde cero.

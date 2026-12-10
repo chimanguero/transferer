@@ -50,7 +50,8 @@ Reglas operativas:
 ## Consecuencias
 
 - **Pendiente.** Configurar msmtp y la cuenta de correo en el servidor, y dar de alta el
-  control de latidos. Cuando se haga, queda en `infra/servidor/bitacora.md`, sin secretos.
+  control de latidos. Cuando se haga, queda en la bitácora del repositorio de la
+  instalación, sin secretos.
 - **Tareas programadas.** El ADR 0015 manda el aviso de una tarea que falla o no corre a
   su hora por este canal. Una tarea que no corre porque el servidor está caído la avisa
   el control externo.

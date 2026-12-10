@@ -340,6 +340,6 @@ tercerizados de un período.
 
 ## Valores pendientes
 
-Se anotan en `docs/primera-instalacion.md`.
+Se anotan en el repositorio de cada instalación (`docs/instalacion.md`).
 
 - **Horas de operación por día (CU-09.06).**

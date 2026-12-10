@@ -540,7 +540,7 @@ correcciones de los cobros de la oficina no bajan.
 
 ## Valores pendientes
 
-Se anotan en `docs/primera-instalacion.md`.
+Se anotan en el repositorio de cada instalación (`docs/instalacion.md`).
 
 - **Hora de la carga automática (CU-07.04).**
 - **Intervalo de los reintentos (CU-07.04).**

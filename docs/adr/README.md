@@ -26,3 +26,4 @@ NNNN".
 | [0017](0017-actualizaciones-automaticas.md) | Actualizaciones automáticas: sistema operativo, imágenes y dependencias | aceptado | 2026-12-08 |
 | [0018](0018-cotizaciones-del-bcra.md) | Cotizaciones del BCRA: API de Estadísticas Cambiarias | aceptado, para la expansión de finanzas | 2026-12-08 |
 | [0019](0019-canal-de-los-avisos-al-administrador.md) | Canal de los avisos al administrador: correo y control de latidos | aceptado | 2026-12-08 |
+| [0020](0020-repositorio-de-cada-instalacion.md) | Repositorio privado de cada instalación | aceptado | 2026-12-10 |
