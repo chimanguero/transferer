@@ -1,0 +1,21 @@
+{
+  "name": "transferer-tablet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototipo de la app del chofer (plan, paso 3.2)",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "vendor": "cp node_modules/alpinejs/dist/cdn.min.js www/vendor/alpine.min.js",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/background-geolocation": "2.0.0",
+    "@capacitor-community/sqlite": "8.1.1",
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "alpinejs": "3.17.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1"
+  }
+}

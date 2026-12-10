@@ -1,0 +1,13 @@
+{
+  "appId": "org.transferer.chofer",
+  "appName": "Transferer",
+  "webDir": "www",
+  "android": {
+    "useLegacyBridge": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

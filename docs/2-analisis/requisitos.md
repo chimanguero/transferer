@@ -2,7 +2,8 @@
 
 Requisitos funcionales por módulo y requisitos no funcionales de Transferer.
 
-Estado: borrador. Módulos 1 a 10 y requisitos no funcionales.
+Estado: validado con la manager el 2026-12-09.
+Módulos 1 a 10 y requisitos no funcionales.
 
 ## Convenciones
 

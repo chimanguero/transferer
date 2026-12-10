@@ -56,7 +56,7 @@ conservan junto con los kilómetros y las horas calculados.
 **R8. De la posición solo sale la llegada.** La tablet registra sola la llegada del
 vehículo a una parada cuando queda detenido cerca de ella. Es un hecho automático, con su
 hora y su posición, que puede cambiar el estado del servicio y que el chofer o la manager
-pueden anular. Los pasajeros, las ausencias, y las entregas los registra
+pueden anular. Los pasajeros, las ausencias y las entregas los registra
 siempre una persona. Ni la posición ni los avisos cambian una reserva o una asignación.
 
 **R9. Lo registrado no se borra.** Los hechos de los servicios nunca se modifican ni se
