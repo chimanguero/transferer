@@ -2,7 +2,7 @@
 
 Requisitos funcionales por módulo y requisitos no funcionales de Transferer.
 
-Estado: validado con la manager el 2026-12-09.
+Estado: validado con la manager el 2026-12-09 y con el dueño el 2026-12-10.
 Módulos 1 a 10 y requisitos no funcionales.
 
 ## Convenciones
