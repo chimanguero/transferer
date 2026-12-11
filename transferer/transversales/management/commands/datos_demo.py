@@ -303,7 +303,6 @@ class Command(BaseCommand):
             if servicios.cubren(partes).exists():
                 continue
             servicio = Servicio(
-                dia=manana,
                 inicio_estimado=timezone.make_aware(
                     datetime.combine(manana, time.fromisoformat(inicio))
                 ),

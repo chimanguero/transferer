@@ -30,7 +30,7 @@ class Servicio(models.Model):
     """El movimiento de un vehículo con una o varias reservas (glosario)."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    dia = models.DateField("día")
+    dia = models.DateField("día", editable=False)
     inicio_estimado = models.DateTimeField("inicio estimado")
     fin_estimado = models.DateTimeField("fin estimado")
     vehiculo = models.ForeignKey(
@@ -92,6 +92,13 @@ class Servicio(models.Model):
         inicio = timezone.localtime(self.inicio_estimado)
         fin = timezone.localtime(self.fin_estimado)
         return f"Servicio del {inicio:%d/%m} de {inicio:%H:%M} a {fin:%H:%M}"
+
+    def save(self, *args, **kwargs):
+        # Sin viajes nocturnos: el día es siempre la fecha local del inicio
+        self.dia = timezone.localdate(self.inicio_estimado)
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = {*kwargs["update_fields"], "dia"}
+        super().save(*args, **kwargs)
 
     @property
     def estado(self):
