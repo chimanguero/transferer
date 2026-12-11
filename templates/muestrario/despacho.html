@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block titulo %}
+    Despacho - Muestrario - Transferer
+{% endblock titulo %}
+{% block contenido %}
+    <header class="bg-ruta text-chapa">
+        <div class="flex min-h-18 flex-wrap items-center gap-x-8 gap-y-2 px-6 py-3">
+            <a href="#"
+               class="placa px-4 pt-2 pb-1.5 text-xl font-extrabold tracking-tight no-underline">Transferer</a>
+            <nav aria-label="Principal" class="max-w-full overflow-x-auto">
+                <ul class="flex gap-6 pt-1 pb-3 text-base whitespace-nowrap">
+                    <li>
+                        <a href="#"
+                           aria-current="page"
+                           class="font-extrabold underline decoration-2 underline-offset-8">Despacho</a>
+                    </li>
+                    <li>
+                        <a href="#"
+                           class="text-ruta-filete no-underline hover:text-chapa">Reservas</a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-ruta-filete no-underline hover:text-chapa">Flota</a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-ruta-filete no-underline hover:text-chapa">Mapa</a>
+                    </li>
+                    <li>
+                        <a href="#"
+                           class="text-ruta-filete no-underline hover:text-chapa">Reportes</a>
+                    </li>
+                </ul>
+            </nav>
+            <p class="ml-auto text-sm text-ruta-filete">
+                Versión <span class="numeros font-bold text-chapa">3</span> publicada <span class="separador">·</span>
+                <strong class="text-chapa">2 servicios con cambios sin publicar</strong>
+            </p>
+            <button type="button"
+                    class="rounded-md bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-ruta hover:bg-ruta-claro">
+                Publicar cambios
+            </button>
+        </div>
+    </header>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-linea bg-chapa px-6 py-4">
+        <h1 class="text-2xl font-extrabold tracking-tight">Miércoles 16 de diciembre</h1>
+        <div role="group"
+             aria-label="Período"
+             class="flex rounded-md border border-linea p-0.5 text-sm">
+            <button type="button"
+                    aria-pressed="true"
+                    class="rounded bg-tinta px-3 pt-1.5 pb-1 font-bold text-chapa">Día</button>
+            <button type="button"
+                    aria-pressed="false"
+                    class="rounded px-3 pt-1.5 pb-1 hover:bg-banquina">Semana</button>
+            <button type="button"
+                    aria-pressed="false"
+                    class="rounded px-3 pt-1.5 pb-1 hover:bg-banquina">Mes</button>
+        </div>
+        <div class="ml-auto flex flex-wrap items-center gap-3">
+            <p class="rounded border-2 border-tinta px-2 pt-1 pb-0.5 text-xs font-bold">Muestrario con datos inventados</p>
+            <button type="button"
+                    class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold hover:bg-banquina">
+                Exportar hoja de ruta
+            </button>
+        </div>
+    </div>
+    <div class="grid gap-6 p-6 xl:grid-cols-[1fr_22rem]">
+        <section aria-labelledby="titulo-servicios" class="min-w-0">
+            <div class="mb-3 flex flex-wrap items-baseline gap-4">
+                <h2 id="titulo-servicios" class="sr-only">Servicios del día</h2>
+                <div role="tablist"
+                     aria-label="Filtro"
+                     class="flex max-w-full gap-1 overflow-x-auto text-sm whitespace-nowrap">
+                    <button type="button"
+                            role="tab"
+                            aria-selected="true"
+                            class="rounded-md border-2 border-tinta bg-chapa px-3 pt-1.5 pb-1 font-bold">
+                        Todos <span class="numeros">9</span>
+                    </button>
+                    <button type="button"
+                            role="tab"
+                            aria-selected="false"
+                            class="flex items-center rounded-md border-2 border-transparent px-3 pt-1.5 pb-1 hover:bg-chapa">
+                        <span class="rombo"
+                              aria-hidden="true"></span>Para mirar <span class="numeros ml-1">2</span>
+                    </button>
+                    <button type="button"
+                            role="tab"
+                            aria-selected="false"
+                            class="rounded-md border-2 border-transparent px-3 pt-1.5 pb-1 hover:bg-chapa">
+                        En curso <span class="numeros">1</span>
+                    </button>
+                    <button type="button"
+                            role="tab"
+                            aria-selected="false"
+                            class="rounded-md border-2 border-transparent px-3 pt-1.5 pb-1 hover:bg-chapa">
+                        Sin publicar <span class="numeros">2</span>
+                    </button>
+                </div>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-linea bg-chapa">
+                <table class="w-full lg:min-w-[56rem] border-collapse text-left text-[0.9375rem]">
+                    <thead class="bg-banquina/60 text-xs font-bold text-tinta-suave">
+                        <tr>
+                            <th scope="col" class="w-24 px-4 pt-2.5 pb-2">Hora</th>
+                            <th scope="col" class="px-4 pt-2.5 pb-2">Servicio y paradas</th>
+                            <th scope="col"
+                                class="hidden w-14 px-4 pt-2.5 pb-2 text-right lg:table-cell">Pax</th>
+                            <th scope="col"
+                                class="hidden w-32 px-4 pt-2.5 pb-2 lg:table-cell">Vehículo</th>
+                            <th scope="col"
+                                class="hidden w-40 px-4 pt-2.5 pb-2 lg:table-cell">Chofer</th>
+                            <th scope="col"
+                                class="hidden w-36 px-4 pt-2.5 pb-2 lg:table-cell">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-linea">
+                        <tr class="text-tinta-suave hover:bg-banquina/50">
+                            <td class="px-4 py-3">
+                                <span class="mojon text-base">06:10</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <a href="#"
+                                   class="font-bold whitespace-nowrap text-tinta">S-0411</a>
+                                <span class="block text-sm">Hostería Viento Sur <span class="separador">·</span> Aeropuerto</span>
+                                <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:hidden"><span>AE 482 TK <span class="separador">·</span> Rubén Acosta <span class="separador">·</span> <span class="numeros">5</span> pax</span><span class="inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">Finalizado</span></span>
+                            </td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3 text-right">5</td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3">AE 482 TK</td>
+                            <td class="hidden lg:table-cell px-4 py-3">Rubén Acosta</td>
+                            <td class="hidden lg:table-cell px-4 py-3">
+                                <span class="inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">Finalizado</span>
+                            </td>
+                        </tr>
+                        <tr class="bg-ruta-claro hover:bg-ruta-filete/60">
+                            <td class="px-4 py-3">
+                                <span class="mojon text-base !border-ruta !bg-ruta !text-chapa">07:30</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <a href="#"
+                                   class="font-bold whitespace-nowrap text-tinta">S-0412</a>
+                                <span class="block text-sm text-tinta-suave">Hotel Bahía Lenga <span class="separador">·</span> Hostal Los Ñires <span class="separador">·</span> Puerto</span>
+                                <span class="mt-1 block text-sm font-bold text-ruta-oscuro">Llegó a Hostal Los Ñires 07:52 <span class="separador">·</span> parada 2 de 3</span>
+                                <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:hidden"><span>AF 117 RD <span class="separador">·</span> Marta Ibáñez <span class="separador">·</span> <span class="numeros">11</span> pax</span><span class="inline-block rounded-sm bg-ruta px-2 pt-1 pb-0.5 text-xs font-bold text-chapa">Iniciado</span></span>
+                            </td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3 text-right">11</td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3">AF 117 RD</td>
+                            <td class="hidden lg:table-cell px-4 py-3">Marta Ibáñez</td>
+                            <td class="hidden lg:table-cell px-4 py-3">
+                                <span class="inline-block rounded-sm bg-ruta px-2 pt-1 pb-0.5 text-xs font-bold text-chapa">Iniciado</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" class="relative h-0 p-0">
+                                <span class="absolute inset-x-0 top-0 z-10 flex -translate-y-1/2 items-center gap-2 px-4">
+                                    <span class="numeros rounded-sm bg-ruta px-2 pt-0.5 text-xs font-bold text-chapa">Ahora 07:58</span>
+                                    <span class="h-0.5 flex-1 bg-ruta"></span>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-banquina/50">
+                            <td class="px-4 py-3">
+                                <span class="mojon text-base">08:30</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <a href="#"
+                                   class="font-bold whitespace-nowrap text-tinta">S-0413</a>
+                                <span class="block text-sm text-tinta-suave">Ushuaia <span class="separador">·</span> Tolhuin <span class="separador">·</span> Río Grande</span>
+                                <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:hidden"><span>AD 903 PL <span class="separador">·</span> Diego Ferraro <span class="separador">·</span> <span class="numeros">14</span> pax</span><span class="inline-block rounded-sm border-2 border-ruta px-2 pt-0.5 text-xs font-bold text-ruta">Publicado</span></span>
+                            </td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3 text-right">14</td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3">AD 903 PL</td>
+                            <td class="hidden lg:table-cell px-4 py-3">Diego Ferraro</td>
+                            <td class="hidden lg:table-cell px-4 py-3">
+                                <span class="inline-block rounded-sm border-2 border-ruta px-2 pt-0.5 text-xs font-bold text-ruta">Publicado</span>
+                            </td>
+                        </tr>
+                        <tr class="bg-rombo-claro hover:bg-rombo-claro/70">
+                            <td class="px-4 py-3">
+                                <span class="mojon text-base">09:00</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="flex items-center"><span class="rombo" aria-hidden="true"></span><a href="#" class="font-bold whitespace-nowrap text-tinta">S-0415</a></span>
+                                <span class="block text-sm text-tinta-suave">Hotel Punta Faro <span class="separador">·</span> Lago Escondido</span>
+                                <span class="mt-1 block text-sm font-bold">Diego Ferraro ya maneja <span class="whitespace-nowrap">S-0413</span> de 08:30 a 11:40. Su chofer lo ve en revisión.</span>
+                                <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:hidden"><span>AB 255 MN <span class="separador">·</span> Diego Ferraro <span class="separador">·</span> <span class="numeros">7</span> pax</span><span class="inline-block rounded-sm bg-rombo px-2 pt-1 pb-0.5 text-xs font-bold">En conflicto</span></span>
+                            </td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3 text-right">7</td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3">AB 255 MN</td>
+                            <td class="hidden lg:table-cell px-4 py-3">Diego Ferraro</td>
+                            <td class="hidden lg:table-cell px-4 py-3">
+                                <span class="inline-block rounded-sm bg-rombo px-2 pt-1 pb-0.5 text-xs font-bold">En conflicto</span>
+                            </td>
+                        </tr>
+                        <tr class="bg-rombo-claro hover:bg-rombo-claro/70">
+                            <td class="px-4 py-3">
+                                <span class="mojon text-base">10:15</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="flex items-center"><span class="rombo" aria-hidden="true"></span><a href="#" class="font-bold whitespace-nowrap text-tinta">S-0416</a></span>
+                                <span class="block text-sm text-tinta-suave">Aeropuerto <span class="separador">·</span> Hotel Mirador Austral</span>
+                                <span class="mt-1 block text-sm font-bold">Queda afuera de la publicación hasta tener vehículo y chofer.</span>
+                                <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:hidden"><span>Sin vehículo <span class="separador">·</span> Sin chofer <span class="separador">·</span> <span class="numeros">3</span> pax</span><span class="inline-block rounded-sm bg-rombo px-2 pt-1 pb-0.5 text-xs font-bold">Sin asignar</span></span>
+                            </td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3 text-right">3</td>
+                            <td class="hidden lg:table-cell px-4 py-3 font-bold">Sin vehículo</td>
+                            <td class="hidden lg:table-cell px-4 py-3 font-bold">Sin chofer</td>
+                            <td class="hidden lg:table-cell px-4 py-3">
+                                <span class="inline-block rounded-sm bg-rombo px-2 pt-1 pb-0.5 text-xs font-bold">Sin asignar</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-banquina/50">
+                            <td class="px-4 py-3">
+                                <span class="mojon text-base">11:00</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <a href="#"
+                                   class="font-bold whitespace-nowrap text-tinta">S-0417</a>
+                                <span class="block text-sm text-tinta-suave">Ushuaia <span class="separador">·</span> Paso San Sebastián <span class="separador">·</span> Punta Arenas</span>
+                                <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:hidden"><span>AG 610 KC <span class="separador">·</span> Sofía Quiroga <span class="separador">·</span> <span class="numeros">9</span> pax</span><span class="inline-block rounded-sm border-2 border-dashed border-tinta px-2 pt-0.5 text-xs font-bold">Sin publicar</span></span>
+                            </td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3 text-right">9</td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3">AG 610 KC</td>
+                            <td class="hidden lg:table-cell px-4 py-3">Sofía Quiroga</td>
+                            <td class="hidden lg:table-cell px-4 py-3">
+                                <span class="inline-block rounded-sm border-2 border-dashed border-tinta px-2 pt-0.5 text-xs font-bold">Sin publicar</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-banquina/50">
+                            <td class="px-4 py-3">
+                                <span class="mojon text-base">13:40</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <a href="#"
+                                   class="font-bold whitespace-nowrap text-tinta">S-0418</a>
+                                <span class="block text-sm text-tinta-suave">Puerto <span class="separador">·</span> Glaciar Martial</span>
+                                <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:hidden"><span>Tercerizado a Remises del Canal <span class="separador">·</span> <span class="numeros">6</span> pax</span><span class="inline-block rounded-sm border-2 border-ruta px-2 pt-0.5 text-xs font-bold text-ruta">Publicado</span></span>
+                            </td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3 text-right">6</td>
+                            <td colspan="2"
+                                class="hidden lg:table-cell px-4 py-3">Tercerizado a Remises del Canal</td>
+                            <td class="hidden lg:table-cell px-4 py-3">
+                                <span class="inline-block rounded-sm border-2 border-ruta px-2 pt-0.5 text-xs font-bold text-ruta">Publicado</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-banquina/50">
+                            <td class="px-4 py-3">
+                                <span class="mojon text-base">14:30</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <a href="#"
+                                   class="font-bold whitespace-nowrap text-tinta">S-0420</a>
+                                <span class="block text-sm text-tinta-suave">Aeropuerto <span class="separador">·</span> Hotel Bahía Lenga</span>
+                                <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:hidden"><span>AF 117 RD <span class="separador">·</span> Marta Ibáñez <span class="separador">·</span> <span class="numeros">2</span> pax</span><span class="inline-block rounded-sm border-2 border-dashed border-tinta px-2 pt-0.5 text-xs font-bold">Sin publicar</span></span>
+                            </td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3 text-right">2</td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3">AF 117 RD</td>
+                            <td class="hidden lg:table-cell px-4 py-3">Marta Ibáñez</td>
+                            <td class="hidden lg:table-cell px-4 py-3">
+                                <span class="inline-block rounded-sm border-2 border-dashed border-tinta px-2 pt-0.5 text-xs font-bold">Sin publicar</span>
+                            </td>
+                        </tr>
+                        <tr class="text-tinta-suave hover:bg-banquina/50">
+                            <td class="px-4 py-3">
+                                <span class="mojon text-base">15:20</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <a href="#"
+                                   class="font-bold whitespace-nowrap text-tinta-suave line-through">S-0419</a>
+                                <span class="block text-sm">Hotel Costa Canal <span class="separador">·</span> Aeropuerto</span>
+                                <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:hidden"><span>AE 482 TK <span class="separador">·</span> Rubén Acosta <span class="separador">·</span> <span class="numeros">4</span> pax</span><span class="inline-block px-2 pt-1 pb-0.5 text-xs font-bold line-through">Cancelado</span></span>
+                            </td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3 text-right">4</td>
+                            <td class="hidden lg:table-cell numeros px-4 py-3">AE 482 TK</td>
+                            <td class="hidden lg:table-cell px-4 py-3">Rubén Acosta</td>
+                            <td class="hidden lg:table-cell px-4 py-3">
+                                <span class="inline-block px-2 pt-1 pb-0.5 text-xs font-bold line-through">Cancelado</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <aside class="flex flex-col gap-6">
+            <section aria-labelledby="titulo-sin-cubrir"
+                     class="rounded-lg border border-linea bg-chapa">
+                <h2 id="titulo-sin-cubrir"
+                    class="flex items-center border-b border-linea px-4 pt-3 pb-2.5 text-base font-extrabold">
+                    <span class="rombo"
+                          aria-hidden="true"></span>Reservas sin cubrir <span class="numeros ml-auto">2</span>
+                </h2>
+                <ul class="divide-y divide-linea">
+                    <li class="px-4 py-3">
+                        <a href="#"
+                           class="font-bold whitespace-nowrap text-tinta">R-1187 <span class="separador">·</span> Familia Ortiz</a>
+                        <span class="block text-sm text-tinta-suave">Tolhuin, 10:00. Faltan ubicar 4 de 4.</span>
+                    </li>
+                    <li class="px-4 py-3">
+                        <a href="#"
+                           class="font-bold whitespace-nowrap text-tinta">R-1190 <span class="separador">·</span> Grupo Senderos</a>
+                        <span class="block text-sm text-tinta-suave">Puerto, 13:40. Faltan ubicar 3 de 15.</span>
+                    </li>
+                </ul>
+            </section>
+            <section aria-labelledby="titulo-avisos"
+                     class="rounded-lg border border-linea bg-chapa">
+                <h2 id="titulo-avisos"
+                    class="border-b border-linea px-4 pt-3 pb-2.5 text-base font-extrabold">Avisos</h2>
+                <ol class="divide-y divide-linea text-sm">
+                    <li class="flex gap-3 px-4 py-3">
+                        <span class="numeros text-tinta-suave">07:52</span><span>S-0412 llegó a Hostal Los Ñires.</span>
+                    </li>
+                    <li class="flex gap-3 px-4 py-3">
+                        <span class="numeros text-tinta-suave">07:40</span><span>La tablet de AD 903 PL confirmó la versión 3.</span>
+                    </li>
+                    <li class="flex gap-3 px-4 py-3 font-bold">
+                        <span class="numeros font-normal text-tinta-suave">07:31</span><span>AB 255 MN sin posición hace 12 minutos.</span>
+                    </li>
+                </ol>
+            </section>
+        </aside>
+    </div>
+{% endblock contenido %}
