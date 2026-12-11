@@ -1,0 +1,6 @@
+{% extends "reservas/formulario.html" %}
+{% block servicios %}
+    {% with aviso_servicios="Los cambios se aplican también a estos servicios. Si alguno deja de cumplir sus reglas, no se guarda." %}
+        {% include "despacho/_servicios_de_reserva.html" %}
+    {% endwith %}
+{% endblock servicios %}

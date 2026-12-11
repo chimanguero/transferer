@@ -9,7 +9,7 @@
         </p>
         <div class="mt-1 flex flex-wrap items-center gap-3">
             <h1 class="text-2xl font-extrabold tracking-tight">{{ reserva }}</h1>
-            <span class="inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">{% if reserva.cancelada %}Cancelada{% else %}No cubierta{% endif %}</span>
+            <span class="inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">{{ estado }}</span>
         </div>
         {% with cancelacion=reserva.cancelacion %}
             {% if reserva.cancelada %}
@@ -98,6 +98,8 @@
                 {{ reserva.observaciones|default:"-"|linebreaksbr }}
             </dd>
         </dl>
+        {% block servicios %}
+        {% endblock servicios %}
         {% if perms.reservas.change_reserva and not reserva.cancelada %}
             <div class="mt-5 flex flex-wrap gap-2">
                 <a href="{% url 'reservas:editar' reserva.pk %}"

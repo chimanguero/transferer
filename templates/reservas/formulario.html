@@ -20,6 +20,8 @@
             {% endif %}
         </h1>
         <p class="mt-1 text-sm text-tinta-suave">Fechas y horas en la hora de la operación.</p>
+        {% block servicios %}
+        {% endblock servicios %}
         {# Muestra solo los datos que corresponden; sin JavaScript se ven todos #}
         <form method="post"
               class="mt-5 flex flex-col gap-6"

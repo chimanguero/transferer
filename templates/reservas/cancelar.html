@@ -12,6 +12,8 @@
         <p class="mt-3">
             La reserva cancelada no se reactiva. Para repetirla, hay que cargarla de nuevo.
         </p>
+        {% block servicios %}
+        {% endblock servicios %}
         <form method="post" class="mt-5 flex flex-col gap-4" novalidate>
             {% csrf_token %}
             {% for campo in form %}

@@ -1,0 +1,90 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Despacho {{ dia|date:"d/m/Y" }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-linea bg-chapa px-6 py-4">
+        <h1 class="text-2xl font-extrabold tracking-tight first-letter:uppercase">{{ dia|date:"l j \d\e F" }}</h1>
+        <nav aria-label="Día" class="flex items-center gap-2 text-sm">
+            <a href="?dia={{ anterior|date:'Y-m-d' }}"
+               class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold text-tinta no-underline hover:bg-banquina">Anterior</a>
+            {% if dia != hoy %}
+                <a href="?dia={{ hoy|date:'Y-m-d' }}"
+                   class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold text-tinta no-underline hover:bg-banquina">Hoy</a>
+            {% endif %}
+            <a href="?dia={{ siguiente|date:'Y-m-d' }}"
+               class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold text-tinta no-underline hover:bg-banquina">Siguiente</a>
+            <form method="get" class="campo flex items-center gap-2">
+                <label for="dia" class="sr-only">Ir al día</label>
+                <input type="date" id="dia" name="dia" value="{{ dia|date:'Y-m-d' }}">
+                <button type="submit"
+                        class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold hover:bg-banquina">Ir</button>
+            </form>
+        </nav>
+        <div role="group"
+             aria-label="Vista"
+             class="flex rounded-md border border-linea p-0.5 text-sm">
+            {% for clave, nombre in vistas.items %}
+                <a href="?dia={{ dia|date:'Y-m-d' }}&amp;vista={{ clave }}"
+                   {% if vista == clave %}aria-current="true" class="rounded bg-tinta px-3 pt-1.5 pb-1 font-bold text-chapa no-underline"{% else %}class="rounded px-3 pt-1.5 pb-1 text-tinta no-underline hover:bg-banquina"{% endif %}>{{ nombre }}</a>
+            {% endfor %}
+        </div>
+        <div class="ml-auto flex flex-wrap gap-2">
+            <a href="{% url 'despacho:disponibilidad' %}?dia={{ dia|date:'Y-m-d' }}"
+               class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Disponibilidad</a>
+            {% if perms.despacho.add_servicio %}
+                <a href="{% url 'despacho:armar' %}?dia={{ dia|date:'Y-m-d' }}"
+                   class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Armar servicio</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="grid gap-6 p-6 xl:grid-cols-[1fr_22rem]">
+        <section aria-labelledby="titulo-servicios" class="min-w-0">
+            <h2 id="titulo-servicios" class="sr-only">Servicios del día</h2>
+            {% if not servicios %}
+                <p class="rounded-lg border border-linea bg-chapa p-6 text-tinta-suave">
+                    No hay servicios este día.
+                    {% if sin_cubrir and perms.despacho.add_servicio %}Se arman con el botón Armar servicio.{% endif %}
+                </p>
+            {% elif vista == "agenda" %}
+                {% include "despacho/_agenda.html" %}
+            {% else %}
+                {% include "despacho/_lista.html" %}
+            {% endif %}
+        </section>
+        <aside class="flex flex-col gap-6">
+            <section aria-labelledby="titulo-sin-cubrir"
+                     class="rounded-lg border border-linea bg-chapa">
+                <h2 id="titulo-sin-cubrir"
+                    class="flex items-center border-b border-linea px-4 pt-3 pb-2.5 text-base font-extrabold">
+                    {% if sin_cubrir %}<span class="rombo" aria-hidden="true"></span>{% endif %}
+                    Reservas sin cubrir <span class="numeros ml-auto">{{ sin_cubrir|length }}</span>
+                </h2>
+                {% if sin_cubrir %}
+                    <ul class="divide-y divide-linea">
+                        {% for parte in sin_cubrir %}
+                            <li class="px-4 py-3">
+                                <a href="{% url 'reservas:detalle' parte.reserva.pk %}"
+                                   class="font-bold text-tinta">{{ parte.reserva }}</a>
+                                {% if parte.reserva.sentido == "ida_y_vuelta" %}
+                                    <span class="text-sm text-tinta-suave">{{ parte.get_parte_display|lower }}</span>
+                                {% endif %}
+                                <span class="block text-sm text-tinta-suave">
+                                    {{ parte.subida }}, <span class="numeros">{{ parte.fecha_hora|time:"H:i" }}</span>.
+                                    Faltan ubicar <span class="numeros">{{ parte.faltan }}</span> de <span class="numeros">{{ parte.reserva.cantidad_pasajeros }}</span>.
+                                </span>
+                                {% for advertencia in parte.reserva.advertencias %}
+                                    <span class="mt-1 flex items-center text-sm"><span class="rombo" aria-hidden="true"></span>{{ advertencia }}</span>
+                                {% endfor %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% elif servicios %}
+                    <p class="px-4 py-3 text-sm text-tinta-suave">Todas las reservas del día están cubiertas.</p>
+                {% else %}
+                    <p class="px-4 py-3 text-sm text-tinta-suave">No hay reservas este día.</p>
+                {% endif %}
+            </section>
+        </aside>
+    </div>
+{% endblock pagina %}

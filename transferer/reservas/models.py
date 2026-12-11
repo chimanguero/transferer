@@ -239,3 +239,16 @@ class ParteReserva(models.Model):
 
     def __str__(self):
         return f"{self.reserva}, {self.get_parte_display().lower()}"
+
+    @property
+    def subida(self):
+        """En una ida y vuelta, la vuelta va del destino al origen."""
+        if self.parte == Parte.VUELTA and self.reserva.sentido == Sentido.IDA_Y_VUELTA:
+            return self.reserva.destino
+        return self.reserva.origen
+
+    @property
+    def bajada(self):
+        if self.parte == Parte.VUELTA and self.reserva.sentido == Sentido.IDA_Y_VUELTA:
+            return self.reserva.origen
+        return self.reserva.destino

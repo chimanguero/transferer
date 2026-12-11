@@ -7,6 +7,12 @@
             {% if ingreso_completo %}
                 <nav aria-label="Principal" class="max-w-full overflow-x-auto">
                     <ul class="flex gap-6 pt-1 pb-3 text-base whitespace-nowrap">
+                        {% if perms.despacho.view_servicio %}
+                            <li>
+                                <a href="{% url 'despacho:dia' %}"
+                                   {% if request.resolver_match.app_name == 'despacho' %}aria-current="page" class="font-extrabold underline decoration-2 underline-offset-8"{% else %}class="text-ruta-filete no-underline hover:text-chapa"{% endif %}>Despacho</a>
+                            </li>
+                        {% endif %}
                         {% if perms.reservas.view_reserva %}
                             <li>
                                 <a href="{% url 'reservas:lista' %}"

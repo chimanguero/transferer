@@ -19,6 +19,8 @@ from transferer.catalogos.models import (
 )
 from transferer.configuracion.models import ElementoLista
 from transferer.cuentas.models import Chofer
+from transferer.despacho import servicios
+from transferer.despacho.models import Servicio
 from transferer.reservas.models import ParteReserva, Reserva
 
 Lista = ElementoLista.Lista
@@ -163,6 +165,15 @@ RESERVAS = [
 ]
 
 
+# Servicios de mañana: reservas que cubre (nombre y parte), inicio, fin, chofer y
+# vehículo. Uno queda sin asignar y la vuelta de Pareja Méndez, sin cubrir.
+SERVICIOS = [
+    ([("Grupo Andes", "ida")], "06:00", "07:15", "Acosta", "AE 501 TR"),
+    ([("Pareja Méndez", "ida")], "08:45", "09:45", "Ibáñez", "AA 101 TR"),
+    ([("Familia Ríos", "ida")], "10:15", "11:15", None, None),
+]
+
+
 class Command(BaseCommand):
     help = "Carga datos de demostración inventados. No borra nada y no duplica."
 
@@ -231,6 +242,7 @@ class Command(BaseCommand):
             else:
                 Chofer.objects.crear(nombre, apellido, telefono, habitual)
         self.reservas()
+        self.servicios()
         self.stdout.write(self.style.SUCCESS("Datos de demostración cargados."))
 
     def reservas(self):
@@ -280,3 +292,25 @@ class Command(BaseCommand):
                         else None,
                     },
                 )
+
+    def servicios(self):
+        manana = timezone.localdate() + timedelta(days=1)
+        for cubre, inicio, fin, chofer, patente in SERVICIOS:
+            partes = [
+                ParteReserva.objects.get(reserva__nombre_referencia=nombre, parte=parte)
+                for nombre, parte in cubre
+            ]
+            if servicios.cubren(partes).exists():
+                continue
+            servicio = Servicio(
+                dia=manana,
+                inicio_estimado=timezone.make_aware(
+                    datetime.combine(manana, time.fromisoformat(inicio))
+                ),
+                fin_estimado=timezone.make_aware(
+                    datetime.combine(manana, time.fromisoformat(fin))
+                ),
+                chofer=Chofer.objects.get(usuario__apellido=chofer) if chofer else None,
+                vehiculo=Vehiculo.objects.get(patente=patente) if patente else None,
+            )
+            servicios.guardar_itinerario(servicio, servicios.proponer(partes))

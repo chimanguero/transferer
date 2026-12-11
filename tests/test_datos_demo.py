@@ -5,11 +5,24 @@ from django.core.management import CommandError, call_command
 
 from transferer.catalogos.models import Cliente, Contacto, Lugar, Proveedor, Vehiculo
 from transferer.cuentas.models import Chofer, Usuario
+from transferer.despacho.models import Parada, ReservaEnServicio, Servicio
 from transferer.reservas.models import ParteReserva, Reserva
 
 pytestmark = pytest.mark.django_db
 
-MODELOS = [Cliente, Contacto, Proveedor, Lugar, Vehiculo, Chofer, Reserva, ParteReserva]
+MODELOS = [
+    Cliente,
+    Contacto,
+    Proveedor,
+    Lugar,
+    Vehiculo,
+    Chofer,
+    Reserva,
+    ParteReserva,
+    Servicio,
+    Parada,
+    ReservaEnServicio,
+]
 
 
 @pytest.fixture(autouse=True)

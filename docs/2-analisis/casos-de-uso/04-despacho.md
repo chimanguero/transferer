@@ -27,9 +27,12 @@ señal (R1) ni de tablet apagada (R3). Lo que baja a la tablet se indica en
 **Escenario principal.**
 
 1. El usuario abre el despacho.
-2. El sistema muestra el día en curso en la hora de la operación (R5). Los servicios van
-   en orden de hora, cada uno con su horario estimado, sus paradas, la cantidad de
-   pasajeros, el vehículo y el chofer o el proveedor, y su estado (RF4.15).
+2. El sistema muestra el día en curso en la hora de la operación (R5), en la vista por
+   chofer o en la lista, la última que usó el usuario. En la vista por chofer, cada
+   chofer es una fila, con una fila más para los servicios sin chofer, y cada servicio
+   es un bloque de su horario. En la lista, los servicios van en orden de hora. Cada
+   servicio muestra su horario estimado, sus paradas, la cantidad de pasajeros, el
+   vehículo y el chofer o el proveedor, y su estado (RF4.15).
 3. El sistema muestra aparte las reservas del día que ningún servicio cubre o que están
    cubiertas en parte, con los pasajeros que faltan ubicar (RF4.2).
 4. El usuario elige la vista por día, semana o mes, y el período.
