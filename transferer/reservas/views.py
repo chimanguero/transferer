@@ -19,7 +19,11 @@ from django.views.generic import (
 from transferer.catalogos.models import Cliente, Lugar
 
 from .forms import CancelarForm, ReservaForm, contactos_para
-from .models import Estado, ParteReserva, Reserva
+from .models import ParteReserva, Reserva
+
+# Sin despacho, la reserva vigente no está cubierta. El estado completo lo calcula
+# despacho con sus servicios (ADR 0003); reservas solo sabe si está cancelada.
+ESTADOS = [("no_cubierta", "No cubierta"), ("cancelada", "Cancelada")]
 
 
 def con_parte(**filtro):
@@ -71,9 +75,9 @@ class Lista(ReservaMixin, ListView):
                 reservas = reservas.filter(**{campo: valor})
         estado = pedido.get("estado")
         vigente = con_parte(cancelada__isnull=True)
-        if estado == Estado.CANCELADA:
+        if estado == "cancelada":
             reservas = reservas.filter(~vigente)
-        elif estado == Estado.NO_CUBIERTA:
+        elif estado == "no_cubierta":
             reservas = reservas.filter(vigente)
         return reservas
 
@@ -83,7 +87,7 @@ class Lista(ReservaMixin, ListView):
         filtros = [
             ("cliente", "Cliente", [(c.pk, c.nombre) for c in Cliente.objects.all()]),
             ("tipo_traslado", "Tipo de traslado", Reserva.TipoTraslado.choices),
-            ("estado", "Estado", Estado.choices),
+            ("estado", "Estado", ESTADOS),
             ("origen", "Origen", lugares),
             ("destino", "Destino", lugares),
         ]

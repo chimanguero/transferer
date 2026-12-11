@@ -3,8 +3,9 @@
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.gis.geos import Point
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -167,6 +168,9 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        # Mezclar datos inventados con los reales de una instalación no tiene arreglo
+        if not settings.DEBUG:
+            raise CommandError("Solo corre en desarrollo (DEBUG activado).")
         for nombre, tipo, telefono, documento in CLIENTES:
             Cliente.objects.update_or_create(
                 nombre=nombre,
