@@ -1,6 +1,7 @@
 """Datos de demostración inventados (plan, paso 2.4). Se puede correr varias veces."""
 
-from datetime import timedelta
+from datetime import datetime, time, timedelta
+from decimal import Decimal
 
 from django.contrib.gis.geos import Point
 from django.core.management.base import BaseCommand
@@ -17,6 +18,7 @@ from transferer.catalogos.models import (
 )
 from transferer.configuracion.models import ElementoLista
 from transferer.cuentas.models import Chofer
+from transferer.reservas.models import ParteReserva, Reserva
 
 Lista = ElementoLista.Lista
 
@@ -72,6 +74,91 @@ CHOFERES = [
     ("Sofía", "Quiroga", "0000 15 700300", "AB 201 TR"),
     ("Rubén", "Acosta", "0000 15 700400", "AE 501 TR"),
     ("Lorena", "Vidal", "0000 15 700500", None),
+]
+
+
+# Nombre de referencia, cliente, tipo de traslado, modalidad, origen, destino,
+# pasajeros, quién cobra, moneda, monto y partes. Cada parte: parte, días desde hoy,
+# hora, vuelo y hora del vuelo.
+RESERVAS = [
+    (
+        "Familia Ríos",
+        "Agencia Faro Austral",
+        "transfer_in",
+        "individual",
+        "Aeropuerto de Ushuaia",
+        "Hotel Bahía Lenga",
+        4,
+        "chofer",
+        "ARS",
+        "85000",
+        [("ida", 1, "10:30", "XX 1001", "10:05")],
+    ),
+    (
+        "Grupo Andes",
+        "Viajes Canal Sur",
+        "transfer_out",
+        "grupal",
+        "Hostería Viento Sur",
+        "Aeropuerto de Ushuaia",
+        12,
+        "oficina",
+        "USD",
+        None,
+        [("ida", 1, "06:15", "XX 2002", "08:40")],
+    ),
+    (
+        "Pareja Méndez",
+        "Hotel Bahía Lenga",
+        "centro_turistico",
+        "individual",
+        "Hotel Bahía Lenga",
+        "Centro de esquí Cerro Blanco",
+        2,
+        "chofer",
+        "ARS",
+        "40000",
+        [("ida", 1, "09:00", "", None), ("vuelta", 1, "17:30", "", None)],
+    ),
+    (
+        "Crucero Austral",
+        "Agencia Faro Austral",
+        "desembarque",
+        "grupal",
+        "Muelle Comercial",
+        "Hotel Bahía Lenga",
+        15,
+        "oficina",
+        "USD",
+        "600",
+        [("ida", 2, "08:00", "", None)],
+    ),
+    (
+        "Equipo de obra",
+        "Constructora Andina",
+        "interurbano",
+        "grupal",
+        "Hotel Bahía Lenga",
+        "Río Grande",
+        7,
+        "oficina",
+        "ARS",
+        "320000",
+        [("ida", 2, "07:00", "", None)],
+    ),
+    (
+        "Señora Quiroga",
+        "Mariana Quiroga",
+        "interurbano",
+        "individual",
+        "Hotel Bahía Lenga",
+        "Terminal de Punta Arenas",
+        1,
+        "chofer",
+        "CLP",
+        "95000",
+        [("ida", 3, "05:30", "", None)],
+    ),
 ]
 
 
@@ -139,4 +226,53 @@ class Command(BaseCommand):
                 chofer.save()
             else:
                 Chofer.objects.crear(nombre, apellido, telefono, habitual)
+        self.reservas()
         self.stdout.write(self.style.SUCCESS("Datos de demostración cargados."))
+
+    def reservas(self):
+        hoy = timezone.localdate()
+        for (
+            nombre,
+            cliente,
+            tipo,
+            modalidad,
+            origen,
+            destino,
+            pasajeros,
+            quien_cobra,
+            moneda,
+            monto,
+            partes,
+        ) in RESERVAS:
+            reserva, _ = Reserva.objects.update_or_create(
+                nombre_referencia=nombre,
+                defaults={
+                    "cliente": Cliente.objects.get(nombre=cliente),
+                    "tipo_traslado": tipo,
+                    "modalidad": modalidad,
+                    "sentido": "ida_y_vuelta" if len(partes) == 2 else "ida",
+                    "origen": Lugar.objects.get(nombre=origen),
+                    "destino": Lugar.objects.get(nombre=destino),
+                    "cantidad_pasajeros": pasajeros,
+                    "barco": "Crucero de demostración" if tipo == "desembarque" else "",
+                    "hora_barco": time(7, 0) if tipo == "desembarque" else None,
+                    "quien_cobra": quien_cobra,
+                    "moneda": moneda,
+                    "monto": Decimal(monto) if monto else None,
+                },
+            )
+            for parte, dias, hora, vuelo, hora_vuelo in partes:
+                fecha_hora = datetime.combine(
+                    hoy + timedelta(days=dias), time.fromisoformat(hora)
+                )
+                ParteReserva.objects.update_or_create(
+                    reserva=reserva,
+                    parte=parte,
+                    defaults={
+                        "fecha_hora": timezone.make_aware(fecha_hora),
+                        "vuelo": vuelo,
+                        "hora_vuelo": time.fromisoformat(hora_vuelo)
+                        if hora_vuelo
+                        else None,
+                    },
+                )

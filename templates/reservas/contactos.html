@@ -1,0 +1,5 @@
+<option value="">Elegí una opción</option>
+{% for contacto in contactos %}
+    <option value="{{ contacto.pk }}"
+            {% if elegido == contacto.pk|stringformat:'s' %}selected{% endif %}>{{ contacto }}</option>
+{% endfor %}

@@ -5,10 +5,11 @@ from django.core.management import call_command
 
 from transferer.catalogos.models import Cliente, Contacto, Lugar, Proveedor, Vehiculo
 from transferer.cuentas.models import Chofer, Usuario
+from transferer.reservas.models import ParteReserva, Reserva
 
 pytestmark = pytest.mark.django_db
 
-MODELOS = [Cliente, Contacto, Proveedor, Lugar, Vehiculo, Chofer]
+MODELOS = [Cliente, Contacto, Proveedor, Lugar, Vehiculo, Chofer, Reserva, ParteReserva]
 
 
 def cantidades():

@@ -1,0 +1,143 @@
+{% extends "app.html" %}
+{% block titulo %}
+    {% if object %}
+        Modificar {{ object }}
+    {% else %}
+        Nueva reserva
+    {% endif %}
+    - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-3xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'reservas:lista' %}" class="text-tinta-suave">Reservas</a>
+        </p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">
+            {% if object %}
+                Modificar {{ object }}
+            {% else %}
+                Nueva reserva
+            {% endif %}
+        </h1>
+        <p class="mt-1 text-sm text-tinta-suave">Fechas y horas en la hora de la operación.</p>
+        {# Muestra solo los datos que corresponden; sin JavaScript se ven todos #}
+        <form method="post"
+              class="mt-5 flex flex-col gap-6"
+              novalidate
+              x-data="{ tipo_traslado: '{{ form.tipo_traslado.value|default:''|escapejs }}', sentido: '{{ form.sentido.value|default:''|escapejs }}', quien_cobra: '{{ form.quien_cobra.value|default:''|escapejs }}' }"
+              @change="if ($event.target.name in $data) $data[$event.target.name] = $event.target.value">
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+                <p class="flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+                    <span class="rombo" aria-hidden="true"></span>{{ error }}
+                </p>
+            {% endfor %}
+            <fieldset class="grid gap-4 sm:grid-cols-2">
+                <legend class="sr-only">La reserva</legend>
+                {% with campo=form.cliente %}
+                    {% include "campo.html" %}
+                {% endwith %}
+                {% with campo=form.nombre_referencia %}
+                    {% include "campo.html" %}
+                {% endwith %}
+                {% with campo=form.tipo_traslado %}
+                    {% include "campo.html" %}
+                {% endwith %}
+                {% with campo=form.modalidad %}
+                    {% include "campo.html" %}
+                {% endwith %}
+                {% with campo=form.sentido %}
+                    {% include "campo.html" %}
+                {% endwith %}
+                {% with campo=form.cantidad_pasajeros %}
+                    {% include "campo.html" %}
+                {% endwith %}
+                {% with campo=form.origen %}
+                    {% include "campo.html" %}
+                {% endwith %}
+                {% with campo=form.destino %}
+                    {% include "campo.html" %}
+                {% endwith %}
+            </fieldset>
+            <fieldset class="grid gap-4 border-t border-linea pt-4 sm:grid-cols-3"
+                      x-show="sentido !== 'vuelta'">
+                <legend class="float-left mb-1 w-full text-base font-extrabold sm:col-span-3">Ida</legend>
+                {% with campo=form.ida_fecha_hora %}
+                    {% include "campo.html" with sin_optativo=True %}
+                {% endwith %}
+                <div class="contents"
+                     x-show="['transfer_in', 'transfer_out', 'embarque', 'desembarque'].includes(tipo_traslado)">
+                    {% with campo=form.ida_vuelo %}
+                        {% include "campo.html" with sin_optativo=True %}
+                    {% endwith %}
+                    {% with campo=form.ida_hora_vuelo %}
+                        {% include "campo.html" with sin_optativo=True %}
+                    {% endwith %}
+                </div>
+            </fieldset>
+            <fieldset class="grid gap-4 border-t border-linea pt-4 sm:grid-cols-3"
+                      x-show="['vuelta', 'ida_y_vuelta'].includes(sentido)">
+                <legend class="float-left mb-1 w-full text-base font-extrabold sm:col-span-3">Vuelta</legend>
+                {% with campo=form.vuelta_fecha_hora %}
+                    {% include "campo.html" with sin_optativo=True %}
+                {% endwith %}
+                <div class="contents"
+                     x-show="['transfer_in', 'transfer_out', 'embarque', 'desembarque'].includes(tipo_traslado)">
+                    {% with campo=form.vuelta_vuelo %}
+                        {% include "campo.html" with sin_optativo=True %}
+                    {% endwith %}
+                    {% with campo=form.vuelta_hora_vuelo %}
+                        {% include "campo.html" with sin_optativo=True %}
+                    {% endwith %}
+                </div>
+            </fieldset>
+            <fieldset class="grid gap-4 border-t border-linea pt-4 sm:grid-cols-2"
+                      x-show="['embarque', 'desembarque'].includes(tipo_traslado)">
+                <legend class="float-left mb-1 w-full text-base font-extrabold sm:col-span-2">Barco</legend>
+                {% with campo=form.barco %}
+                    {% include "campo.html" with sin_optativo=True %}
+                {% endwith %}
+                {% with campo=form.hora_barco %}
+                    {% include "campo.html" with sin_optativo=True %}
+                {% endwith %}
+            </fieldset>
+            <fieldset class="grid gap-4 border-t border-linea pt-4 sm:grid-cols-3">
+                <legend class="float-left mb-1 w-full text-base font-extrabold sm:col-span-3">Cobro</legend>
+                {% with campo=form.quien_cobra %}
+                    {% include "campo.html" %}
+                {% endwith %}
+                {% with campo=form.moneda %}
+                    {% include "campo.html" with sin_optativo=True %}
+                {% endwith %}
+                <div x-show="quien_cobra !== 'sin_cargo'">
+                    {% with campo=form.monto %}
+                        {% include "campo.html" %}
+                    {% endwith %}
+                </div>
+            </fieldset>
+            <fieldset class="grid gap-4 border-t border-linea pt-4">
+                <legend class="sr-only">Contacto y observaciones</legend>
+                {# Al cambiar el cliente, sus contactos pasan primero #}
+                <div hx-get="{% url 'reservas:contactos' %}"
+                     hx-trigger="change from:#id_cliente"
+                     hx-include="#id_cliente, #id_contacto"
+                     hx-target="#id_contacto">
+                    {% with campo=form.contacto %}
+                        {% include "campo.html" %}
+                    {% endwith %}
+                </div>
+                {% with campo=form.observaciones %}
+                    {% include "campo.html" %}
+                {% endwith %}
+            </fieldset>
+            <div class="flex gap-2">
+                <button type="submit"
+                        class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                    Guardar
+                </button>
+                <a href="{% if object %}{% url 'reservas:detalle' object.pk %}{% else %}{% url 'reservas:lista' %}{% endif %}"
+                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Volver</a>
+            </div>
+        </form>
+    </main>
+{% endblock pagina %}

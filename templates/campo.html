@@ -1,7 +1,7 @@
 <div class="campo">
     <label for="{{ campo.id_for_label }}" class="block text-sm font-bold">
         {{ campo.label }}
-        {% if not campo.field.required %}<span class="font-normal text-tinta-suave">(optativo)</span>{% endif %}
+        {% if not campo.field.required and not sin_optativo %}<span class="font-normal text-tinta-suave">(optativo)</span>{% endif %}
     </label>
     {{ campo }}
     {% if campo.help_text %}<p class="mt-1 text-sm text-tinta-suave">{{ campo.help_text }}</p>{% endif %}
