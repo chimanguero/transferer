@@ -1,0 +1,47 @@
+{% extends "app.html" %}
+{% block titulo %}
+    No disponible - {{ vehiculo }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'catalogos:vehiculo_detalle' vehiculo.pk %}"
+               class="text-tinta-suave">{{ vehiculo }}</a>
+        </p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">
+            {% if object %}
+                Modificar período no disponible
+            {% else %}
+                Marcar no disponible
+            {% endif %}
+        </h1>
+        <p class="mt-2 text-sm text-tinta-suave">Fechas y horas en la hora de la operación.</p>
+        <form method="post" class="mt-5 flex flex-col gap-4" novalidate>
+            {% csrf_token %}
+            {% for campo in form %}
+                {% include "campo.html" %}
+            {% endfor %}
+            <div class="flex gap-2">
+                <button type="submit"
+                        class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                    Guardar
+                </button>
+                <a href="{% url 'catalogos:vehiculo_detalle' vehiculo.pk %}"
+                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Cancelar</a>
+            </div>
+        </form>
+        {% if object %}
+            <form method="post"
+                  action="{% url 'catalogos:periodo_borrar' object.pk %}"
+                  class="mt-6"
+                  x-data
+                  @submit="if (!confirm('¿Borrar este período?')) $event.preventDefault()">
+                {% csrf_token %}
+                <button type="submit"
+                        class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold hover:bg-banquina">
+                    Borrar el período
+                </button>
+            </form>
+        {% endif %}
+    </main>
+{% endblock pagina %}

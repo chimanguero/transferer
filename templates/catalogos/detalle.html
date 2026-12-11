@@ -1,0 +1,97 @@
+{% extends "app.html" %}
+{% load catalogos %}
+{% block titulo %}
+    {{ registro }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    {% include "catalogos/pestanas.html" %}
+    <main class="max-w-3xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'catalogos:'|add:catalogo.slug|add:'_lista' %}"
+               class="text-tinta-suave">{{ catalogo.titulo }}</a>
+        </p>
+        <div class="mt-1 flex flex-wrap items-center gap-3">
+            <h1 class="text-2xl font-extrabold tracking-tight">{{ registro }}</h1>
+            {% if not registro.activo %}
+                <span class="inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">Desactivado</span>
+            {% endif %}
+        </div>
+        <dl class="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 rounded-lg border border-linea bg-chapa p-5">
+            {% for etiqueta, valor in datos %}
+                <dt class="text-sm font-bold text-tinta-suave">{{ etiqueta }}</dt>
+                <dd>
+                    {{ valor|con_marca|default:"-" }}
+                </dd>
+            {% endfor %}
+        </dl>
+        {% if registro.ubicacion %}
+            <p class="mt-2 text-sm">
+                <a href="https://www.openstreetmap.org/?mlat={{ registro.ubicacion.y|stringformat:'.6f' }}&amp;mlon={{ registro.ubicacion.x|stringformat:'.6f' }}#map=16/{{ registro.ubicacion.y|stringformat:'.6f' }}/{{ registro.ubicacion.x|stringformat:'.6f' }}"
+                   target="_blank"
+                   rel="noopener">Ver en OpenStreetMap</a>
+            </p>
+        {% endif %}
+        {% if puede_cambiar or puede_borrar %}
+            <div class="mt-5 flex flex-wrap gap-2">
+                {% if puede_cambiar %}
+                    <a href="{% url 'catalogos:'|add:catalogo.slug|add:'_editar' registro.pk %}"
+                       class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Modificar</a>
+                    <form method="post"
+                          action="{% if registro.activo %}{% url 'catalogos:'|add:catalogo.slug|add:'_desactivar' registro.pk %}{% else %}{% url 'catalogos:'|add:catalogo.slug|add:'_activar' registro.pk %}{% endif %}">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold hover:bg-banquina">
+                            {% if registro.activo %}
+                                Desactivar
+                            {% else %}
+                                Activar
+                            {% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+                {% if puede_borrar %}
+                    <form method="post"
+                          action="{% url 'catalogos:'|add:catalogo.slug|add:'_borrar' registro.pk %}"
+                          x-data
+                          @submit="if (!confirm('¿Borrar {{ registro|escapejs }}? Si está en uso, no se borra.')) $event.preventDefault()">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold hover:bg-banquina">
+                            Borrar
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% if catalogo.slug == "vehiculo" %}
+            <section aria-labelledby="titulo-periodos" class="mt-8">
+                <div class="flex items-center gap-3">
+                    <h2 id="titulo-periodos"
+                        class="text-base font-extrabold">Períodos no disponibles</h2>
+                    {% if perms.catalogos.add_periodonodisponible %}
+                        <a href="{% url 'catalogos:periodo_nuevo' registro.pk %}"
+                           class="ml-auto rounded-md border border-linea bg-chapa px-3 pt-2 pb-1.5 text-sm font-bold no-underline hover:bg-banquina">Marcar no disponible</a>
+                    {% endif %}
+                </div>
+                {% with periodos=registro.periodos.all %}
+                    {% if periodos %}
+                        <ul class="mt-3 divide-y divide-linea rounded-lg border border-linea bg-chapa">
+                            {% for periodo in periodos %}
+                                <li class="flex flex-wrap items-center gap-3 px-4 py-3">
+                                    <span class="numeros">{{ periodo.desde|date:"d/m/Y H:i" }} a {{ periodo.hasta|date:"d/m/Y H:i" }}</span>
+                                    <span class="text-tinta-suave">{{ periodo.motivo }}</span>
+                                    {% if perms.catalogos.change_periodonodisponible %}
+                                        <a href="{% url 'catalogos:periodo_editar' periodo.pk %}"
+                                           class="ml-auto text-sm">Modificar</a>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="mt-3 text-tinta-suave">No tiene períodos no disponibles.</p>
+                    {% endif %}
+                {% endwith %}
+            </section>
+        {% endif %}
+    </main>
+{% endblock pagina %}

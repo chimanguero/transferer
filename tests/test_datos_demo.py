@@ -1,0 +1,31 @@
+"""Pruebas del comando de datos de demostración (plan, paso 2.4)."""
+
+import pytest
+from django.core.management import call_command
+
+from transferer.catalogos.models import Cliente, Contacto, Lugar, Proveedor, Vehiculo
+
+pytestmark = pytest.mark.django_db
+
+MODELOS = [Cliente, Contacto, Proveedor, Lugar, Vehiculo]
+
+
+def cantidades():
+    return {modelo.__name__: modelo.objects.count() for modelo in MODELOS}
+
+
+def test_carga_cada_catalogo():
+    call_command("datos_demo")
+    assert all(cantidad > 0 for cantidad in cantidades().values())
+
+
+def test_correrlo_dos_veces_no_duplica():
+    call_command("datos_demo")
+    antes = cantidades()
+    call_command("datos_demo")
+    assert cantidades() == antes
+
+
+def test_hay_lugares_de_los_dos_paises():
+    call_command("datos_demo")
+    assert set(Lugar.objects.values_list("pais", flat=True)) == {"AR", "CL"}

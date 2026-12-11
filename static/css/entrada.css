@@ -138,3 +138,21 @@
 @utility separador {
     margin-right: 0.3em;
 }
+
+/* Campos de formulario renderizados por Django (templates/campo.html). */
+@layer components {
+    .campo :is(input, select, textarea) {
+        display: block;
+        width: 100%;
+        margin-top: 0.25rem;
+        padding: 0.5rem 0.75rem 0.4rem;
+        border: 2px solid var(--color-linea);
+        border-radius: 0.375rem;
+        background: var(--color-chapa);
+    }
+
+    .campo :is(input, select, textarea)[aria-invalid="true"] {
+        border-color: var(--color-tinta);
+        background: var(--color-rombo-claro);
+    }
+}
