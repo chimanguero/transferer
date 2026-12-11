@@ -1,6 +1,6 @@
 # Integra solos los parches y las versiones menores de Dependabot cuando las pruebas
-# pasan (ADR 0017). Las versiones mayores, y las menores de Django, las revisa el
-# administrador. Las migraciones se controlan al desplegar (paso 2.5).
+# pasan (ADR 0017). Las versiones mayores, y las menores de Django y de django-allauth
+# (ADR 0021), las revisa el administrador. Las migraciones se controlan al desplegar (paso 2.5).
 name: Dependabot
 
 on: pull_request
@@ -20,7 +20,8 @@ jobs:
       - if: >-
           steps.datos.outputs.update-type == 'version-update:semver-patch' ||
           (steps.datos.outputs.update-type == 'version-update:semver-minor' &&
-           !contains(steps.datos.outputs.dependency-names, 'Django'))
+           !contains(steps.datos.outputs.dependency-names, 'Django') &&
+           !contains(steps.datos.outputs.dependency-names, 'django-allauth'))
         run: gh pr merge --auto --squash "$PR"
         env:
           PR: ${{ github.event.pull_request.html_url }}

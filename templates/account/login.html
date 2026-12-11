@@ -1,0 +1,51 @@
+{% extends "account/base_entrance.html" %}
+{% load allauth %}
+{% block head_title %}
+    Ingresar
+{% endblock head_title %}
+{% block content %}
+    {% element h1 %}
+    Ingresar
+{% endelement %}
+{% if form.errors %}
+    <p class="mt-4 flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+        <span class="rombo" aria-hidden="true"></span>
+        {% if form.non_field_errors and "demasiados" in form.non_field_errors|join:" "|lower %}
+            {{ form.non_field_errors|join:" " }}
+        {% else %}
+            El usuario o la contraseña no coinciden.
+        {% endif %}
+    </p>
+{% endif %}
+<form method="post"
+      action="{% url 'account_login' %}"
+      class="mt-5 flex flex-col gap-4">
+    {% csrf_token %}
+    <div class="campo">
+        <label for="id_login" class="block text-sm font-bold">Usuario</label>
+        <input type="text"
+               name="login"
+               id="id_login"
+               autocomplete="username"
+               required
+               value="{{ form.login.value|default:'' }}">
+    </div>
+    <div class="campo">
+        <label for="id_password" class="block text-sm font-bold">Contraseña</label>
+        <input type="password"
+               name="password"
+               id="id_password"
+               autocomplete="current-password"
+               required>
+    </div>
+    <input type="hidden" name="remember" value="on">
+    {{ redirect_field }}
+    <button type="submit"
+            class="rounded-md bg-ruta px-4 pt-3 pb-2.5 font-bold text-chapa hover:bg-ruta-oscuro">
+        Ingresar
+    </button>
+</form>
+<p class="mt-5 text-sm text-tinta-suave">
+    Si olvidaste la contraseña, pedile una provisional a la manager. Si perdiste tu llave y tus códigos, al administrador.
+</p>
+{% endblock content %}

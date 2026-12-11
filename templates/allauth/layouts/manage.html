@@ -1,0 +1,17 @@
+{% extends "app.html" %}
+{% block titulo %}
+    {% block head_title %}
+    {% endblock head_title %}
+    - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    {% if ingreso_completo %}
+        {% include "cuentas/pestanas_acceso.html" %}
+    {% endif %}
+    <main class="max-w-2xl p-6">
+        {% block content %}
+        {% endblock content %}
+    </main>
+    {% block extra_body %}
+    {% endblock extra_body %}
+{% endblock pagina %}

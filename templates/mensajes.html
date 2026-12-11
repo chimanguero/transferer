@@ -1,0 +1,12 @@
+{% if messages %}
+    <ul class="mt-4 flex flex-col gap-2" aria-live="polite">
+        {% for mensaje in messages %}
+            <li class="flex items-center rounded-md border-2 px-4 pt-2.5 pb-2 text-sm font-bold {% if mensaje.level_tag == 'warning' or mensaje.level_tag == 'error' %}border-tinta bg-rombo-claro{% else %}border-ruta bg-ruta-claro text-ruta-oscuro{% endif %}">
+                {% if mensaje.level_tag == "warning" or mensaje.level_tag == "error" %}
+                    <span class="rombo" aria-hidden="true"></span>
+                {% endif %}
+                {{ mensaje }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

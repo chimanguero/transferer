@@ -1,0 +1,70 @@
+{% extends "mfa/webauthn/base.html" %}
+{% load allauth static %}
+{% block head_title %}
+    Registrar una llave de acceso
+{% endblock head_title %}
+{% block content %}
+    {% element h1 %}
+    Registrar una llave de acceso
+{% endelement %}
+{% if not ingreso_completo %}
+    <p class="mt-3 flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+        <span class="rombo"
+              aria-hidden="true"></span>Para entrar necesitás registrar el segundo paso.
+    </p>
+{% endif %}
+<p class="mt-3">
+    La llave queda guardada en este equipo, el celular o la computadora, y se usa con tu huella o el PIN del equipo. Podés registrar otra en otro equipo después.
+</p>
+{% url 'mfa_add_webauthn' as action_url %}
+<form method="post"
+      action="{{ action_url }}"
+      class="mt-5 flex flex-col gap-4">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}
+        <p class="flex items-center text-sm font-bold">
+            <span class="rombo" aria-hidden="true"></span>{{ error }}
+        </p>
+    {% endfor %}
+    <div class="campo">
+        <label for="{{ form.name.auto_id }}"
+               class="block text-sm font-bold">Nombre del equipo</label>
+        <input type="text"
+               name="{{ form.name.html_name }}"
+               id="{{ form.name.auto_id }}"
+               value="{{ form.name.value|default:'' }}"
+               placeholder="Por ejemplo, celular de la oficina">
+    </div>
+    {% for campo in form %}
+        {% if campo.is_hidden %}{{ campo }}{% endif %}
+    {% endfor %}
+    {% if form.passwordless %}
+        <input type="hidden"
+               name="{{ form.passwordless.html_name }}"
+               id="{{ form.passwordless.auto_id }}">
+    {% endif %}
+    <div>
+        <button type="button"
+                id="mfa_webauthn_add"
+                class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+            Registrar la llave
+        </button>
+    </div>
+</form>
+<form method="post" action="{% url 'account_logout' %}" class="mt-6">
+    {% csrf_token %}
+    <button type="submit" class="text-sm text-tinta-suave underline">Salir</button>
+</form>
+{% include "mfa/webauthn/snippets/scripts.html" %}
+{{ js_data|json_script:"js_data" }}
+<script data-allauth-onload="allauth.webauthn.forms.addForm"
+        type="application/json">{
+    "ids": {
+        "add": "mfa_webauthn_add",
+        "passwordless": "{{ form.passwordless.auto_id }}",
+        "credential": "{{ form.credential.auto_id }}",
+        "data": "js_data"
+    }
+}
+</script>
+{% endblock content %}

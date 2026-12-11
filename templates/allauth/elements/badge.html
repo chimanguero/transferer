@@ -1,0 +1,6 @@
+{% load allauth %}
+<span class="inline-block rounded-sm bg-ruta px-2 pt-1 pb-0.5 text-xs font-bold text-chapa"
+      {% if attrs.title %}title="{{ attrs.title }}"{% endif %}>
+    {% slot %}
+    {% endslot %}
+</span>

@@ -1,0 +1,27 @@
+{% extends "mfa/base_manage.html" %}
+{% block head_title %}
+    Segundo paso
+{% endblock head_title %}
+{% block content %}
+    <h1 class="text-2xl font-extrabold tracking-tight">Segundo paso</h1>
+    <section class="mt-5 rounded-lg border border-linea bg-chapa p-5">
+        <h2 class="text-base font-extrabold">Llaves de acceso</h2>
+        <p class="mt-2">
+            {{ authenticators.webauthn|length }} registrada{{ authenticators.webauthn|length|pluralize }}.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2">
+            <a href="{% url 'mfa_list_webauthn' %}"
+               class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Ver las llaves</a>
+            <a href="{% url 'mfa_add_webauthn' %}"
+               class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Registrar otra</a>
+        </div>
+    </section>
+    <section class="mt-5 rounded-lg border border-linea bg-chapa p-5">
+        <h2 class="text-base font-extrabold">Códigos de recuperación</h2>
+        <p class="mt-2">Para entrar si perdés la llave.</p>
+        <div class="mt-4">
+            <a href="{% url 'mfa_view_recovery_codes' %}"
+               class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Ver los códigos</a>
+        </div>
+    </section>
+{% endblock content %}

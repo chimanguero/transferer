@@ -22,6 +22,11 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.gis",
     "django.contrib.postgres",
+    # Ingreso, segundo paso y sesiones (ADR 0021)
+    "allauth",
+    "allauth.account",
+    "allauth.mfa",
+    "allauth.usersessions",
     # Módulos, de la capa más baja a la más alta (ADR 0003)
     "transferer.configuracion",
     "transferer.catalogos",
@@ -41,7 +46,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "transferer.cuentas.middleware.ContrasenaProvisionalMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
+    "allauth.usersessions.middleware.UserSessionsMiddleware",
+    "transferer.cuentas.middleware.AccesoMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -59,6 +66,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "transferer.cuentas.context_processors.acceso",
             ],
         },
     },
@@ -96,10 +104,40 @@ TIME_ZONE = env("ZONA_HORARIA")
 USE_I18N = True
 USE_TZ = True
 
-# Ingreso provisorio hasta CU-01 (verificación en dos pasos)
-LOGIN_URL = "ingresar"
+# Ingreso, segundo paso y sesiones con allauth (ADR 0021, CU-01.01 a CU-01.05)
+LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "catalogos:cliente_lista"
-LOGOUT_REDIRECT_URL = "ingresar"
+ACCOUNT_LOGOUT_REDIRECT_URL = "account_login"
+ACCOUNT_ADAPTER = "transferer.cuentas.adapter.AdaptadorCuentas"
+ACCOUNT_LOGIN_METHODS = {"username"}
+ACCOUNT_SIGNUP_FIELDS = ["username*", "password1*"]
+ACCOUNT_USER_MODEL_EMAIL_FIELD = None
+ACCOUNT_EMAIL_VERIFICATION = "none"
+ACCOUNT_SESSION_REMEMBER = True
+ACCOUNT_LOGOUT_ON_GET = False
+# Bloqueo temporal tras intentos fallidos, nunca permanente (RNF9)
+ACCOUNT_RATE_LIMITS = {"login_failed": "10/m/ip,5/300s/key"}
+MFA_SUPPORTED_TYPES = ["webauthn", "recovery_codes"]
+MFA_WEBAUTHN_USER_VERIFICATION = "required"
+MFA_RECOVERY_CODE_COUNT = 10
+MFA_RECOVERY_CODES_SHOW_ONCE = True
+MFA_TRUST_ENABLED = False
+USERSESSIONS_TRACK_ACTIVITY = True
+# La sesión dura 30 días o hasta que se cierra (CU-01.01)
+SESSION_COOKIE_AGE = 30 * 24 * 60 * 60
+
+# Red privada: panel de administración y administrador (R25, R26). Los proxies
+# confiables (Caddy) son los únicos cuyo X-Forwarded-For se tiene en cuenta.
+RED_PRIVADA = env("RED_PRIVADA", "10.8.0.0/24").split(",")
+PROXIES_CONFIABLES = [p for p in env("PROXIES_CONFIABLES", "").split(",") if p]
+
+# Los límites de intentos se cuentan en un caché compartido por los procesos
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": "/tmp/transferer-cache",
+    }
+}
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"

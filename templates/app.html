@@ -4,32 +4,34 @@
         <div class="flex min-h-18 flex-wrap items-center gap-x-8 gap-y-2 px-6 py-3">
             <a href="{% url 'inicio' %}"
                class="placa px-4 pt-2 pb-1.5 text-xl font-extrabold tracking-tight no-underline">Transferer</a>
-            <nav aria-label="Principal" class="max-w-full overflow-x-auto">
-                <ul class="flex gap-6 pt-1 pb-3 text-base whitespace-nowrap">
-                    {% if perms.catalogos.view_cliente %}
-                        <li>
-                            <a href="{% url 'catalogos:cliente_lista' %}"
-                               {% if request.resolver_match.app_name == 'catalogos' %}aria-current="page" class="font-extrabold underline decoration-2 underline-offset-8"{% else %}class="text-ruta-filete no-underline hover:text-chapa"{% endif %}>Catálogos</a>
-                        </li>
-                    {% endif %}
-                    {% if perms.cuentas.view_chofer %}
-                        <li>
-                            <a href="{% url 'cuentas:chofer_lista' %}"
-                               {% if 'chofer' in request.resolver_match.url_name %}aria-current="page" class="font-extrabold underline decoration-2 underline-offset-8"{% else %}class="text-ruta-filete no-underline hover:text-chapa"{% endif %}>Choferes</a>
-                        </li>
-                    {% endif %}
-                    {% if perms.cuentas.restablecer_contrasena %}
-                        <li>
-                            <a href="{% url 'cuentas:usuario_lista' %}"
-                               {% if 'usuario' in request.resolver_match.url_name %}aria-current="page" class="font-extrabold underline decoration-2 underline-offset-8"{% else %}class="text-ruta-filete no-underline hover:text-chapa"{% endif %}>Usuarios</a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </nav>
+            {% if ingreso_completo %}
+                <nav aria-label="Principal" class="max-w-full overflow-x-auto">
+                    <ul class="flex gap-6 pt-1 pb-3 text-base whitespace-nowrap">
+                        {% if perms.catalogos.view_cliente %}
+                            <li>
+                                <a href="{% url 'catalogos:cliente_lista' %}"
+                                   {% if request.resolver_match.app_name == 'catalogos' %}aria-current="page" class="font-extrabold underline decoration-2 underline-offset-8"{% else %}class="text-ruta-filete no-underline hover:text-chapa"{% endif %}>Catálogos</a>
+                            </li>
+                        {% endif %}
+                        {% if perms.cuentas.view_chofer %}
+                            <li>
+                                <a href="{% url 'cuentas:chofer_lista' %}"
+                                   {% if 'chofer' in request.resolver_match.url_name %}aria-current="page" class="font-extrabold underline decoration-2 underline-offset-8"{% else %}class="text-ruta-filete no-underline hover:text-chapa"{% endif %}>Choferes</a>
+                            </li>
+                        {% endif %}
+                        {% if perms.cuentas.restablecer_contrasena %}
+                            <li>
+                                <a href="{% url 'cuentas:usuario_lista' %}"
+                                   {% if 'usuario' in request.resolver_match.url_name %}aria-current="page" class="font-extrabold underline decoration-2 underline-offset-8"{% else %}class="text-ruta-filete no-underline hover:text-chapa"{% endif %}>Usuarios</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
             {% if user.is_authenticated %}
-                <form method="post" action="{% url 'salir' %}" class="ml-auto">
+                <form method="post" action="{% url 'account_logout' %}" class="ml-auto">
                     {% csrf_token %}
-                    <a href="{% url 'cuentas:contrasena' %}"
+                    <a href="{% url 'mfa_index' %}"
                        class="mr-3 text-sm text-ruta-filete hover:text-chapa">{{ user.get_full_name }}</a>
                     <button type="submit"
                             class="rounded-md border-2 border-chapa px-3 pt-1.5 pb-1 text-sm font-bold hover:bg-ruta-oscuro">

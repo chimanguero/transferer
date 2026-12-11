@@ -1,10 +1,14 @@
 from django.conf import settings
 from django.contrib import admin
-from django.contrib.auth import views as auth_views
 from django.urls import include, path
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
 from . import views
+
+# El ingreso al panel pasa por el ingreso con dos pasos (ADR 0021)
+admin.site.login = RedirectView.as_view(pattern_name="account_login", query_string=True)
+# Y el cambio de contraseña, por el propio (CU-01.03)
+admin.site.password_change = RedirectView.as_view(pattern_name="cuentas:contrasena")
 
 urlpatterns = [
     path("", views.Inicio.as_view(), name="inicio"),
@@ -14,12 +18,7 @@ urlpatterns = [
     path("sw.js", views.ServiceWorker.as_view(), name="service_worker"),
     path("catalogos/", include("transferer.catalogos.urls")),
     path("cuentas/", include("transferer.cuentas.urls")),
-    path(
-        "ingresar/",
-        auth_views.LoginView.as_view(template_name="ingresar.html"),
-        name="ingresar",
-    ),
-    path("salir/", auth_views.LogoutView.as_view(), name="salir"),
+    path("acceso/", include("allauth.urls")),
     path("admin/", admin.site.urls),
 ]
 

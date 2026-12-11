@@ -1,0 +1,48 @@
+{% extends "usersessions/base_manage.html" %}
+{% block head_title %}
+    Sesiones
+{% endblock head_title %}
+{% block content %}
+    <h1 class="text-2xl font-extrabold tracking-tight">Sesiones abiertas</h1>
+    <p class="mt-2 text-sm text-tinta-suave">Los equipos donde tu usuario está ingresado. Horas en la hora de la operación.</p>
+    <div class="mt-4 overflow-x-auto rounded-lg border border-linea bg-chapa">
+        <table class="w-full border-collapse text-left text-[0.9375rem]">
+            <thead class="bg-banquina/60 text-xs font-bold text-tinta-suave">
+                <tr>
+                    <th scope="col" class="px-4 pt-2.5 pb-2">Equipo y navegador</th>
+                    <th scope="col" class="px-4 pt-2.5 pb-2">Desde</th>
+                    <th scope="col" class="px-4 pt-2.5 pb-2">Último uso</th>
+                    <th scope="col" class="px-4 pt-2.5 pb-2">Dirección</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-linea">
+                {% for session in sessions %}
+                    <tr>
+                        <td class="px-4 py-3">
+                            {{ session.user_agent|truncatechars:70 }}
+                            {% if session.is_current %}
+                                <span class="ml-2 inline-block rounded-sm bg-ruta px-2 pt-1 pb-0.5 text-xs font-bold text-chapa">Este equipo</span>
+                            {% endif %}
+                        </td>
+                        <td class="numeros px-4 py-3">{{ session.created_at|date:"d/m/Y H:i" }}</td>
+                        <td class="numeros px-4 py-3">{{ session.last_seen_at|date:"d/m/Y H:i" }}</td>
+                        <td class="numeros px-4 py-3">{{ session.ip }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <form method="post"
+          action="{% if session_count > 1 %}{% url 'usersessions_list' %}{% else %}{% url 'account_logout' %}{% endif %}"
+          class="mt-5">
+        {% csrf_token %}
+        <button type="submit"
+                class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+            {% if session_count > 1 %}
+                Cerrar las otras sesiones
+            {% else %}
+                Salir
+            {% endif %}
+        </button>
+    </form>
+{% endblock content %}

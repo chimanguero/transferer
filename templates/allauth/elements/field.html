@@ -1,0 +1,42 @@
+{% load allauth %}
+<div class="campo">
+    {% if attrs.type == "checkbox" or attrs.type == "radio" %}
+        <label class="flex items-center gap-2 text-sm">
+            <input type="{{ attrs.type }}"
+                   class="size-5 accent-ruta"
+                   {% if attrs.name %}name="{{ attrs.name }}"{% endif %}
+                   {% if attrs.id %}id="{{ attrs.id }}"{% endif %}
+                   {% if attrs.checked %}checked{% endif %}
+                   {% if attrs.required %}required{% endif %}>
+            {% slot label %}
+    {% endslot %}
+</label>
+{% else %}
+<label for="{{ attrs.id }}" class="block text-sm font-bold">
+    {% slot label %}
+    {% endslot %}
+</label>
+{% if attrs.type == "textarea" %}
+    <textarea {% if attrs.name %}name="{{ attrs.name }}"{% endif %}
+              {% if attrs.id %}id="{{ attrs.id }}"{% endif %}
+              {% if attrs.rows %}rows="{{ attrs.rows }}"{% endif %}
+              {% if attrs.readonly %}readonly{% endif %}
+              class="numeros">{% slot value %}{% endslot %}</textarea>
+{% else %}
+<input type="{{ attrs.type }}"
+       {% if attrs.name %}name="{{ attrs.name }}"{% endif %}
+       {% if attrs.id %}id="{{ attrs.id }}"{% endif %}
+       {% if attrs.value is not None %}value="{{ attrs.value }}"{% endif %}
+       {% if attrs.required %}required{% endif %}
+       {% if attrs.readonly %}readonly{% endif %}
+       {% if attrs.autocomplete %}autocomplete="{{ attrs.autocomplete }}"{% endif %}>
+{% endif %}
+{% endif %}
+{% if slots.help_text %}
+    <p class="mt-1 text-sm text-tinta-suave">
+        {% slot help_text %}
+{% endslot %}
+</p>
+{% endif %}
+{{ attrs.errors }}
+</div>
