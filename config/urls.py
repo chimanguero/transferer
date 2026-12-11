@@ -16,6 +16,7 @@ urlpatterns = [
     path("manifest.webmanifest", views.Manifiesto.as_view(), name="manifiesto"),
     # En la raíz, para que el service worker abarque toda la webapp
     path("sw.js", views.ServiceWorker.as_view(), name="service_worker"),
+    path("reservas/", include("transferer.reservas.urls")),
     path("catalogos/", include("transferer.catalogos.urls")),
     path("cuentas/", include("transferer.cuentas.urls")),
     path("acceso/", include("allauth.urls")),

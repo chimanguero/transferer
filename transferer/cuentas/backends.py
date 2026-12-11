@@ -20,7 +20,10 @@ def _permisos(app, modelos, acciones):
     return {f"{app}.{accion}_{modelo}" for modelo in modelos for accion in acciones}
 
 
-CONSULTA = _permisos("catalogos", CATALOGOS, ["view"]) | {"cuentas.view_chofer"}
+CONSULTA = _permisos("catalogos", CATALOGOS, ["view"]) | {
+    "cuentas.view_chofer",
+    "reservas.view_reserva",
+}
 
 PERMISOS = {
     Rol.DIRECCION: CONSULTA,
@@ -31,6 +34,8 @@ PERMISOS = {
         "cuentas.change_chofer",
         "cuentas.view_usuario",
         "cuentas.restablecer_contrasena",
+        "reservas.add_reserva",
+        "reservas.change_reserva",
     },
     Rol.CHOFER: set(),
 }

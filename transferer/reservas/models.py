@@ -1,0 +1,244 @@
+import uuid
+
+from django.conf import settings
+from django.db import models
+from django.db.models import Min, Q
+from django.utils import timezone
+
+from transferer.catalogos.models import Cliente, Contacto, Lugar, Pais
+
+
+class TipoTraslado(models.TextChoices):
+    TRANSFER_IN = "transfer_in", "Transfer-in"
+    TRANSFER_OUT = "transfer_out", "Transfer-out"
+    EMBARQUE = "embarque", "Embarque"
+    DESEMBARQUE = "desembarque", "Desembarque"
+    CENTRO_TURISTICO = "centro_turistico", "Centro turístico"
+    INTERURBANO = "interurbano", "Interurbano"
+
+
+# Los datos propios de cada tipo de traslado (RF3.3)
+CON_VUELO = {TipoTraslado.TRANSFER_IN, TipoTraslado.TRANSFER_OUT}
+CON_BARCO = {TipoTraslado.EMBARQUE, TipoTraslado.DESEMBARQUE}
+
+
+class Modalidad(models.TextChoices):
+    GRUPAL = "grupal", "Grupal"
+    INDIVIDUAL = "individual", "Individual"
+
+
+class Sentido(models.TextChoices):
+    IDA = "ida", "Ida"
+    VUELTA = "vuelta", "Vuelta"
+    IDA_Y_VUELTA = "ida_y_vuelta", "Ida y vuelta"
+
+
+class QuienCobra(models.TextChoices):
+    CHOFER = "chofer", "Chofer"
+    OFICINA = "oficina", "Oficina"
+    SIN_CARGO = "sin_cargo", "Sin cargo"
+
+
+class Moneda(models.TextChoices):
+    ARS = "ARS", "ARS"
+    CLP = "CLP", "CLP"
+    USD = "USD", "USD"
+
+
+class Parte(models.TextChoices):
+    IDA = "ida", "Ida"
+    VUELTA = "vuelta", "Vuelta"
+
+
+PARTES = {
+    Sentido.IDA: [Parte.IDA],
+    Sentido.VUELTA: [Parte.VUELTA],
+    Sentido.IDA_Y_VUELTA: [Parte.IDA, Parte.VUELTA],
+}
+
+
+class Estado(models.TextChoices):
+    """Estado derivado de la reserva (estados.md). Los demás llegan con despacho."""
+
+    NO_CUBIERTA = "no_cubierta", "No cubierta"
+    CANCELADA = "cancelada", "Cancelada"
+
+
+class ReservaQuerySet(models.QuerySet):
+    def con_inicio(self):
+        """La fecha y hora de su primera parte, para ordenar y mostrar."""
+        return self.annotate(inicio=Min("partes__fecha_hora"))
+
+    def canceladas(self):
+        return self.exclude(partes__cancelada__isnull=True)
+
+    def vigentes(self):
+        return self.filter(partes__cancelada__isnull=True).distinct()
+
+
+class Reserva(models.Model):
+    TipoTraslado = TipoTraslado
+    Modalidad = Modalidad
+    Sentido = Sentido
+    QuienCobra = QuienCobra
+    Moneda = Moneda
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    cliente = models.ForeignKey(
+        Cliente, on_delete=models.PROTECT, related_name="reservas"
+    )
+    nombre_referencia = models.CharField("nombre de referencia", max_length=120)
+    tipo_traslado = models.CharField(
+        "tipo de traslado", max_length=20, choices=TipoTraslado
+    )
+    modalidad = models.CharField(max_length=20, choices=Modalidad)
+    sentido = models.CharField(max_length=20, choices=Sentido)
+    origen = models.ForeignKey(Lugar, on_delete=models.PROTECT, related_name="+")
+    destino = models.ForeignKey(Lugar, on_delete=models.PROTECT, related_name="+")
+    cantidad_pasajeros = models.PositiveSmallIntegerField("cantidad de pasajeros")
+    barco = models.CharField(max_length=80, blank=True)
+    hora_barco = models.TimeField("hora del barco", null=True, blank=True)
+    quien_cobra = models.CharField("quién cobra", max_length=20, choices=QuienCobra)
+    moneda = models.CharField(max_length=3, choices=Moneda, default=Moneda.ARS)
+    monto = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    contacto = models.ForeignKey(
+        Contacto,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="reservas",
+    )
+    observaciones = models.TextField(blank=True)
+
+    objects = ReservaQuerySet.as_manager()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(tipo_traslado__in=TipoTraslado.values),
+                name="reserva_tipo_traslado_valido",
+            ),
+            models.CheckConstraint(
+                condition=Q(modalidad__in=Modalidad.values),
+                name="reserva_modalidad_valida",
+            ),
+            models.CheckConstraint(
+                condition=Q(sentido__in=Sentido.values), name="reserva_sentido_valido"
+            ),
+            models.CheckConstraint(
+                condition=Q(quien_cobra__in=QuienCobra.values),
+                name="reserva_quien_cobra_valido",
+            ),
+            models.CheckConstraint(
+                condition=Q(moneda__in=Moneda.values), name="reserva_moneda_valida"
+            ),
+            models.CheckConstraint(
+                condition=Q(cantidad_pasajeros__gt=0),
+                name="reserva_pasajeros_positivos",
+            ),
+            models.CheckConstraint(
+                condition=~Q(quien_cobra=QuienCobra.SIN_CARGO) | Q(monto__isnull=True),
+                name="reserva_sin_cargo_sin_monto",
+            ),
+            models.CheckConstraint(
+                condition=~Q(quien_cobra=QuienCobra.CHOFER) | Q(monto__isnull=False),
+                name="reserva_chofer_con_monto",
+            ),
+            models.CheckConstraint(
+                condition=Q(monto__isnull=True) | Q(monto__gte=0),
+                name="reserva_monto_no_negativo",
+            ),
+        ]
+
+    def __str__(self):
+        return self.nombre_referencia
+
+    @property
+    def partes_vigentes(self):
+        return [p for p in self.partes.all() if p.cancelada is None]
+
+    @property
+    def cancelada(self):
+        """Cancelada cuando lo están todas sus partes (modelo de datos)."""
+        return not self.partes_vigentes
+
+    @property
+    def estado(self):
+        return Estado.CANCELADA if self.cancelada else Estado.NO_CUBIERTA
+
+    def get_estado_display(self):
+        return Estado(self.estado).label
+
+    @property
+    def cancelacion(self):
+        """La parte cancelada que tiene el motivo, quién y cuándo, para mostrarla."""
+        return next((p for p in self.partes.all() if p.cancelada), None)
+
+    @property
+    def cruza_frontera(self):
+        return Pais.CHILE in (self.origen.pais, self.destino.pais)
+
+    @property
+    def advertencias(self):
+        """Advertencias que nunca impiden guardar ni publicar (RF3.8, RF3.18)."""
+        lista = []
+        if self.cruza_frontera:
+            # La lista de pasajeros llega con CU-03.03; hasta entonces siempre falta
+            lista.append("Cruza a Chile y la lista de pasajeros está incompleta.")
+        if self.quien_cobra == QuienCobra.OFICINA and self.monto is None:
+            lista.append("Cobra la oficina y falta el monto.")
+        return lista
+
+    def cancelar(self, usuario, motivo):
+        """Cancela sus partes vigentes con el motivo, quién y cuándo (CU-03.04)."""
+        self.partes.filter(cancelada__isnull=True).update(
+            cancelada=timezone.now(), cancelada_por=usuario, motivo_cancelacion=motivo
+        )
+
+
+class ParteReserva(models.Model):
+    """La ida o la vuelta de una reserva: fecha y hora, vuelo y cancelación."""
+
+    Parte = Parte
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    reserva = models.ForeignKey(
+        Reserva, on_delete=models.PROTECT, related_name="partes"
+    )
+    parte = models.CharField(max_length=10, choices=Parte)
+    fecha_hora = models.DateTimeField("fecha y hora")
+    vuelo = models.CharField(max_length=20, blank=True)
+    hora_vuelo = models.TimeField("hora del vuelo", null=True, blank=True)
+    cancelada = models.DateTimeField(null=True, blank=True)
+    cancelada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    motivo_cancelacion = models.CharField(
+        "motivo de la cancelación", max_length=200, blank=True
+    )
+
+    class Meta:
+        # La ida antes que la vuelta
+        ordering = ["fecha_hora"]
+        verbose_name = "parte de la reserva"
+        verbose_name_plural = "partes de la reserva"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["reserva", "parte"], name="parte_unica_por_reserva"
+            ),
+            models.CheckConstraint(
+                condition=Q(parte__in=Parte.values), name="parte_valida"
+            ),
+            models.CheckConstraint(
+                condition=Q(cancelada__isnull=True)
+                | (Q(cancelada_por__isnull=False) & ~Q(motivo_cancelacion="")),
+                name="parte_cancelada_con_motivo",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.reserva}, {self.get_parte_display().lower()}"

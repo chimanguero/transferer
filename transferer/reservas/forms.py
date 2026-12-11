@@ -1,0 +1,163 @@
+from django import forms
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
+from django.db import transaction
+
+from transferer.catalogos.forms import Formulario, activos_mas_actual
+from transferer.catalogos.models import Cliente, Contacto, Lugar
+
+from .models import CON_BARCO, CON_VUELO, PARTES, Parte, ParteReserva, Reserva
+
+FECHA_HORA = forms.DateTimeInput(
+    attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"
+)
+HORA = forms.TimeInput(attrs={"type": "time"}, format="%H:%M")
+
+
+class ReservaForm(Formulario):
+    """CU-03.01 y CU-03.02. Cada parte (ida, vuelta) lleva su fecha, hora y vuelo."""
+
+    ida_fecha_hora = forms.DateTimeField(
+        label="Fecha y hora de la ida", required=False, widget=FECHA_HORA
+    )
+    ida_vuelo = forms.CharField(label="Vuelo de la ida", max_length=20, required=False)
+    ida_hora_vuelo = forms.TimeField(
+        label="Hora del vuelo de la ida", required=False, widget=HORA
+    )
+    vuelta_fecha_hora = forms.DateTimeField(
+        label="Fecha y hora de la vuelta", required=False, widget=FECHA_HORA
+    )
+    vuelta_vuelo = forms.CharField(
+        label="Vuelo de la vuelta", max_length=20, required=False
+    )
+    vuelta_hora_vuelo = forms.TimeField(
+        label="Hora del vuelo de la vuelta", required=False, widget=HORA
+    )
+
+    class Meta:
+        model = Reserva
+        fields = [
+            "cliente",
+            "tipo_traslado",
+            "modalidad",
+            "sentido",
+            "nombre_referencia",
+            "origen",
+            "destino",
+            "cantidad_pasajeros",
+            "barco",
+            "hora_barco",
+            "quien_cobra",
+            "moneda",
+            "monto",
+            "contacto",
+            "observaciones",
+        ]
+        widgets = {
+            "hora_barco": HORA,
+            "observaciones": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        reserva = self.instance
+        self.fields["cliente"].queryset = activos_mas_actual(
+            Cliente, reserva.cliente_id
+        )
+        for campo in ["origen", "destino"]:
+            self.fields[campo].queryset = activos_mas_actual(
+                Lugar, getattr(reserva, f"{campo}_id")
+            )
+        self.fields["contacto"].queryset = contactos_para(
+            self.data.get("cliente") or reserva.cliente_id, reserva.contacto_id
+        )
+        cantidad = self.fields["cantidad_pasajeros"]
+        cantidad.min_value = 1
+        cantidad.widget.attrs["min"] = 1
+        cantidad.validators.append(MinValueValidator(1))
+        self.fields["monto"].widget.attrs["min"] = 0
+        self.fields["monto"].validators.append(MinValueValidator(0))
+        # Sin elegir, es ARS (CU-03.01, paso 6)
+        self.fields["moneda"].choices = Reserva.Moneda.choices
+        self.fields["moneda"].required = False
+        if reserva.pk:
+            for parte in reserva.partes.all():
+                for dato in ["fecha_hora", "vuelo", "hora_vuelo"]:
+                    self.initial[f"{parte.parte}_{dato}"] = getattr(parte, dato)
+
+    def clean_moneda(self):
+        return self.cleaned_data["moneda"] or Reserva.Moneda.ARS
+
+    def clean(self):
+        datos = super().clean()
+        tipo = datos.get("tipo_traslado")
+        partes = PARTES.get(datos.get("sentido"), [])
+        for parte in partes:
+            if not datos.get(f"{parte}_fecha_hora"):
+                self.add_error(f"{parte}_fecha_hora", "Falta este dato.")
+            vuelo = [datos.get(f"{parte}_{d}") for d in ["vuelo", "hora_vuelo"]]
+            # Obligatorio en transfer-in y transfer-out; en los demás, completo o nada
+            if tipo in CON_VUELO or any(vuelo):
+                for dato, valor in zip(["vuelo", "hora_vuelo"], vuelo, strict=True):
+                    if not valor:
+                        self.add_error(f"{parte}_{dato}", "Falta este dato.")
+        # Los datos que no corresponden salen de la reserva (CU-03.02, 3C)
+        for parte in set(Parte.values) - set(partes):
+            for dato in ["fecha_hora", "vuelo", "hora_vuelo"]:
+                datos[f"{parte}_{dato}"] = None
+        if tipo not in CON_VUELO | CON_BARCO:
+            for parte in Parte.values:
+                datos[f"{parte}_vuelo"] = datos[f"{parte}_hora_vuelo"] = None
+        if tipo in CON_BARCO:
+            for dato in ["barco", "hora_barco"]:
+                if not datos.get(dato):
+                    self.add_error(dato, "Falta este dato.")
+        else:
+            datos["barco"], datos["hora_barco"] = "", None
+        ida, vuelta = datos.get("ida_fecha_hora"), datos.get("vuelta_fecha_hora")
+        if ida and vuelta and vuelta <= ida:
+            self.add_error(
+                "vuelta_fecha_hora", "La vuelta tiene que ser posterior a la ida."
+            )
+        quien = datos.get("quien_cobra")
+        if quien == Reserva.QuienCobra.CHOFER and datos.get("monto") is None:
+            self.add_error("monto", "Si cobra el chofer, falta el monto.")
+        if quien == Reserva.QuienCobra.SIN_CARGO:
+            # Sin monto y conserva su moneda (CU-03.01, 6B)
+            datos["monto"] = None
+        return datos
+
+    @transaction.atomic
+    def save(self, commit=True):
+        reserva = super().save()
+        partes = PARTES[reserva.sentido]
+        # Sin servicios todavía, la parte que deja de corresponder se borra
+        reserva.partes.exclude(parte__in=partes).delete()
+        for parte in partes:
+            ParteReserva.objects.update_or_create(
+                reserva=reserva,
+                parte=parte,
+                defaults={
+                    "fecha_hora": self.cleaned_data[f"{parte}_fecha_hora"],
+                    "vuelo": self.cleaned_data[f"{parte}_vuelo"] or "",
+                    "hora_vuelo": self.cleaned_data[f"{parte}_hora_vuelo"],
+                },
+            )
+        return reserva
+
+
+def contactos_para(cliente_id, actual_id=None):
+    """Primero los contactos del cliente elegido (CU-03.01, paso 7)."""
+    contactos = activos_mas_actual(Contacto, actual_id)
+    try:
+        return contactos.para_cliente(Cliente.objects.get(pk=cliente_id))
+    except Cliente.DoesNotExist, ValueError, ValidationError:
+        return contactos
+
+
+class CancelarForm(forms.Form):
+    motivo = forms.CharField(
+        label="Motivo",
+        max_length=200,
+        error_messages={"required": "El motivo es obligatorio."},
+    )
