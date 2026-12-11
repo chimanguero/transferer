@@ -13,6 +13,7 @@ urlpatterns = [
     # En la raíz, para que el service worker abarque toda la webapp
     path("sw.js", views.ServiceWorker.as_view(), name="service_worker"),
     path("catalogos/", include("transferer.catalogos.urls")),
+    path("cuentas/", include("transferer.cuentas.urls")),
     path(
         "ingresar/",
         auth_views.LoginView.as_view(template_name="ingresar.html"),

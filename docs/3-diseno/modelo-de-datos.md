@@ -120,7 +120,7 @@ erDiagram
         texto apellido
         texto usuario "único, nulo en un chofer"
         texto rol "manager, dirección, administrador o chofer"
-        texto contrasena "resumen, nulo en un chofer"
+        texto contrasena "resumen, inutilizable en un chofer"
         bool contrasena_provisional
         bool activo
     }
@@ -182,7 +182,7 @@ erDiagram
 
 | Entidad | Reglas en la base | Notas |
 |---|---|---|
-| **Usuario** | `usuario` único entre los no nulos. CHECK: `rol` en la lista. CHECK: `usuario` y `contrasena` nulos solo con rol chofer. | Un rol por usuario (RF1.8). El administrador tiene además los permisos de la manager. |
+| **Usuario** | `usuario` único entre los no nulos. CHECK: `rol` en la lista. CHECK: `usuario` nulo solo con rol chofer. | Un rol por usuario (RF1.8). El administrador tiene además los permisos de la manager. |
 | **Chofer** | PK y FK a un usuario con rol chofer. | El PIN se elige en la tablet y sube al servidor (RF1.12). |
 | **LlaveAcceso, CodigoRecuperacion, Sesion** | FK a Usuario. | El segundo paso y las sesiones de la web (RF1.2, RF1.5). |
 | **ConformidadTerminos** | Solo agregado. | La aceptación de los términos con su versión (RF1.13). |

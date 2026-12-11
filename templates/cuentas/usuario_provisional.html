@@ -1,0 +1,32 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Contraseña provisional - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-xl p-6">
+        <h1 class="text-2xl font-extrabold tracking-tight">
+            {% if provisionales|length == 1 %}
+                Contraseña provisional
+            {% else %}
+                Contraseñas provisionales
+            {% endif %}
+        </h1>
+        <ul class="mt-5 flex flex-col gap-4">
+            {% for usuario, provisional in provisionales %}
+                <li>
+                    <p class="font-bold">{{ usuario.get_full_name }} ({{ usuario.username }})</p>
+                    <p class="placa numeros mt-2 inline-block px-6 pt-4 pb-3 text-3xl font-bold tracking-wide select-all">
+                        {{ provisional }}
+                    </p>
+                </li>
+            {% endfor %}
+        </ul>
+        <ul class="mt-5 flex list-disc flex-col gap-1 pl-5">
+            <li>Se muestra una sola vez. Se pasa por fuera del sistema.</li>
+            <li>Se cambia en el próximo ingreso.</li>
+            <li>Las sesiones abiertas se cerraron.</li>
+        </ul>
+        <a href="{{ volver }}"
+           class="mt-6 inline-block rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Listo</a>
+    </main>
+{% endblock pagina %}

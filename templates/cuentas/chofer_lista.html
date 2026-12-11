@@ -1,0 +1,80 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Choferes - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="p-6">
+        <div class="mb-4 flex flex-wrap items-center gap-4">
+            <h1 class="text-2xl font-extrabold tracking-tight">Choferes</h1>
+            {% if puede_agregar %}
+                <a href="{% url 'cuentas:chofer_nuevo' %}"
+                   class="ml-auto rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Nuevo</a>
+            {% endif %}
+        </div>
+        <form method="get"
+              role="search"
+              class="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-linea bg-chapa p-4">
+            <div class="campo min-w-60 flex-1">
+                <label for="q" class="block text-sm font-bold">Buscar</label>
+                <input type="search" id="q" name="q" value="{{ request.GET.q }}">
+            </div>
+            <label class="flex items-center gap-2 pb-2 text-sm">
+                <input type="checkbox"
+                       name="desactivados"
+                       value="1"
+                       class="size-5 accent-ruta"
+                       {% if request.GET.desactivados %}checked{% endif %}>
+                Ver también los desactivados
+            </label>
+            <button type="submit"
+                    class="rounded-md border-2 border-tinta bg-chapa px-4 pt-2 pb-1.5 text-sm font-bold hover:bg-banquina">
+                Buscar
+            </button>
+        </form>
+        {% if registros %}
+            <div class="overflow-x-auto rounded-lg border border-linea bg-chapa">
+                <table class="w-full border-collapse text-left text-[0.9375rem]">
+                    <thead class="bg-banquina/60 text-xs font-bold text-tinta-suave">
+                        <tr>
+                            <th scope="col" class="px-4 pt-2.5 pb-2">Chofer</th>
+                            <th scope="col" class="px-4 pt-2.5 pb-2">Teléfono</th>
+                            <th scope="col" class="px-4 pt-2.5 pb-2">Vehículo habitual</th>
+                            <th scope="col" class="px-4 pt-2.5 pb-2">PIN</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-linea">
+                        {% for chofer in registros %}
+                            <tr class="hover:bg-banquina/50 {% if not chofer.activo %}text-tinta-suave{% endif %}">
+                                <td class="px-4 py-3">
+                                    <a href="{% url 'cuentas:chofer_detalle' chofer.pk %}"
+                                       class="font-bold whitespace-nowrap text-tinta">{{ chofer }}</a>
+                                    {% if not chofer.activo %}
+                                        <span class="ml-2 inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">Desactivado</span>
+                                    {% endif %}
+                                </td>
+                                <td class="numeros px-4 py-3">{{ chofer.telefono }}</td>
+                                <td class="numeros px-4 py-3">{{ chofer.vehiculo_habitual|default:"" }}</td>
+                                <td class="px-4 py-3">
+                                    {% if chofer.pin %}
+                                        Elegido
+                                    {% else %}
+                                        Sin elegir
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="rounded-lg border border-linea bg-chapa p-6 text-tinta-suave">
+                {% if request.GET.q or request.GET.desactivados %}
+                    No hay resultados para esa búsqueda.
+                {% else %}
+                    Todavía no hay choferes.
+                    {% if puede_agregar %}Se cargan con el botón Nuevo.{% endif %}
+                {% endif %}
+            </p>
+        {% endif %}
+    </main>
+{% endblock pagina %}

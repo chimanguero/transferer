@@ -1,39 +1,43 @@
 import pytest
-from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 
-CATALOGOS = [
-    "cliente",
-    "contacto",
-    "proveedor",
-    "lugar",
-    "vehiculo",
-    "periodonodisponible",
-]
+from transferer.cuentas.models import Rol, Usuario
 
 
-def _usuario(username, acciones):
-    usuario = get_user_model().objects.create_user(
-        username=username, password="clave-de-prueba"
-    )
-    codigos = [f"{accion}_{modelo}" for modelo in CATALOGOS for accion in acciones]
-    usuario.user_permissions.set(
-        Permission.objects.filter(
-            content_type__app_label="catalogos", codename__in=codigos
-        )
+@pytest.fixture(autouse=True)
+def hasheo_rapido(settings):
+    """Las pruebas no necesitan el hasheo lento de las contraseñas reales."""
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+
+def nuevo_usuario(username, rol, **datos):
+    usuario = Usuario.objects.create_user(
+        username=username,
+        password="clave-de-prueba-larga",
+        rol=rol,
+        nombre=datos.pop("nombre", username.capitalize()),
+        apellido=datos.pop("apellido", "Prueba"),
+        contrasena_provisional=datos.pop("contrasena_provisional", False),
+        **datos,
     )
     return usuario
 
 
 @pytest.fixture
 def manager(client, db):
-    """Cliente web con permisos de alta, cambio y borrado en los catálogos."""
-    client.force_login(_usuario("manager", ["view", "add", "change", "delete"]))
+    """Cliente web con el rol Manager."""
+    client.force_login(nuevo_usuario("manager", Rol.MANAGER))
     return client
 
 
 @pytest.fixture
 def direccion(client, db):
-    """Cliente web que solo consulta los catálogos (CU-02.07)."""
-    client.force_login(_usuario("direccion", ["view"]))
+    """Cliente web con el rol Dirección, que solo consulta."""
+    client.force_login(nuevo_usuario("direccion", Rol.DIRECCION))
+    return client
+
+
+@pytest.fixture
+def administrador(client, db):
+    """Cliente web con el rol Administrador."""
+    client.force_login(nuevo_usuario("admin", Rol.ADMINISTRADOR))
     return client

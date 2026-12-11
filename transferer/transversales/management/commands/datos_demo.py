@@ -16,6 +16,7 @@ from transferer.catalogos.models import (
     Vehiculo,
 )
 from transferer.configuracion.models import ElementoLista
+from transferer.cuentas.models import Chofer
 
 Lista = ElementoLista.Lista
 
@@ -60,6 +61,17 @@ VEHICULOS = [
     ("AC 301 TR", "Camioneta", 7),
     ("AD 401 TR", "Auto", 4),
     ("AE 501 TR", "Minibús", 24),
+]
+
+
+# Nombre, apellido, teléfono, vehículo habitual. Sin usuarios de la web: una contraseña
+# conocida no puede llegar a una instalación.
+CHOFERES = [
+    ("Marta", "Ibáñez", "0000 15 700100", "AA 101 TR"),
+    ("Diego", "Ferraro", "0000 15 700200", "AA 102 TR"),
+    ("Sofía", "Quiroga", "0000 15 700300", "AB 201 TR"),
+    ("Rubén", "Acosta", "0000 15 700400", "AE 501 TR"),
+    ("Lorena", "Vidal", "0000 15 700500", None),
 ]
 
 
@@ -117,4 +129,14 @@ class Command(BaseCommand):
                 hasta=inicio + timedelta(days=4, hours=10),
                 motivo="Mantenimiento de los 100.000 km",
             )
+        for nombre, apellido, telefono, patente in CHOFERES:
+            habitual = Vehiculo.objects.get(patente=patente) if patente else None
+            chofer = Chofer.objects.filter(
+                usuario__nombre=nombre, usuario__apellido=apellido
+            ).first()
+            if chofer:
+                chofer.telefono, chofer.vehiculo_habitual = telefono, habitual
+                chofer.save()
+            else:
+                Chofer.objects.crear(nombre, apellido, telefono, habitual)
         self.stdout.write(self.style.SUCCESS("Datos de demostración cargados."))
