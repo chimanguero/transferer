@@ -1,0 +1,116 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Asignar {{ servicio }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-4xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'despacho:servicio' servicio.pk %}"
+               class="text-tinta-suave">{{ servicio }}</a>
+        </p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">Asignar vehículo y chofer</h1>
+        <p class="mt-1 text-sm text-tinta-suave">
+            Lleva como máximo <span class="numeros font-bold text-tinta">{{ form.maximo }}</span> pasajeros a bordo. Primero van los libres en el horario del servicio.
+        </p>
+        {# Al elegir un chofer, se propone su vehículo habitual si está libre #}
+        <form method="post"
+              class="mt-5 flex flex-col gap-6"
+              novalidate
+              x-data="{ vehiculo: '{{ form.vehiculo.value|default:''|escapejs }}' }">
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+                <p class="flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+                    <span class="rombo" aria-hidden="true"></span>{{ error }}
+                </p>
+            {% endfor %}
+            <div class="grid gap-6 lg:grid-cols-2">
+                <fieldset>
+                    <legend class="mb-2 text-lg font-extrabold">Chofer</legend>
+                    <ul class="divide-y divide-linea rounded-lg border border-linea bg-chapa">
+                        <li>
+                            <label class="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-banquina/50">
+                                <input type="radio"
+                                       name="chofer"
+                                       value=""
+                                       class="size-5 accent-ruta"
+                                       {% if not form.chofer.value %}checked{% endif %}>
+                                <span class="text-tinta-suave">Sin chofer</span>
+                            </label>
+                        </li>
+                        {% for chofer, choques in form.choferes %}
+                            <li>
+                                <label class="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-banquina/50">
+                                    <input type="radio"
+                                           name="chofer"
+                                           value="{{ chofer.pk }}"
+                                           class="mt-1 size-5 accent-ruta"
+                                           {% if chofer.vehiculo_habitual_id in form.libres %}@change="vehiculo = '{{ chofer.vehiculo_habitual_id }}'"{% endif %}
+                                           {% if form.chofer.value|stringformat:'s' == chofer.pk|stringformat:'s' %}checked{% endif %}>
+                                    <span>
+                                        <span class="font-bold">{{ chofer }}</span>
+                                        {% if chofer.vehiculo_habitual %}
+                                            <span class="block text-sm text-tinta-suave">Habitual: <span class="numeros">{{ chofer.vehiculo_habitual }}</span></span>
+                                        {% endif %}
+                                        {% for choque in choques %}
+                                            <span class="flex items-center text-sm font-bold"><span class="rombo" aria-hidden="true"></span>{{ choque }}</span>
+                                        {% empty %}
+                                            <span class="block text-sm text-ruta-oscuro">Libre</span>
+                                        {% endfor %}
+                                    </span>
+                                </label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </fieldset>
+                <fieldset>
+                    <legend class="mb-2 text-lg font-extrabold">Vehículo</legend>
+                    <ul class="divide-y divide-linea rounded-lg border border-linea bg-chapa">
+                        <li>
+                            <label class="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-banquina/50">
+                                <input type="radio"
+                                       name="vehiculo"
+                                       value=""
+                                       x-model="vehiculo"
+                                       class="size-5 accent-ruta"
+                                       {% if not form.vehiculo.value %}checked{% endif %}>
+                                <span class="text-tinta-suave">Sin vehículo</span>
+                            </label>
+                        </li>
+                        {% for vehiculo, choques in form.vehiculos %}
+                            <li>
+                                <label class="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-banquina/50">
+                                    <input type="radio"
+                                           name="vehiculo"
+                                           value="{{ vehiculo.pk }}"
+                                           x-model="vehiculo"
+                                           class="mt-1 size-5 accent-ruta"
+                                           {% if form.vehiculo.value|stringformat:'s' == vehiculo.pk|stringformat:'s' %}checked{% endif %}>
+                                    <span>
+                                        <span class="numeros font-bold">{{ vehiculo }}</span>
+                                        <span class="block text-sm text-tinta-suave">
+                                            {{ vehiculo.categoria }}, capacidad <span class="numeros {% if vehiculo.capacidad < form.maximo %}font-bold text-tinta{% endif %}">{{ vehiculo.capacidad }}</span>
+                                            {% if vehiculo.capacidad < form.maximo %}: no alcanza{% endif %}
+                                        </span>
+                                        {% for choque in choques %}
+                                            <span class="flex items-center text-sm font-bold"><span class="rombo" aria-hidden="true"></span>{{ choque }}</span>
+                                        {% empty %}
+                                            <span class="block text-sm text-ruta-oscuro">Libre</span>
+                                        {% endfor %}
+                                    </span>
+                                </label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </fieldset>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit"
+                        class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                    Guardar
+                </button>
+                <a href="{% url 'despacho:servicio' servicio.pk %}"
+                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Volver</a>
+            </div>
+        </form>
+    </main>
+{% endblock pagina %}

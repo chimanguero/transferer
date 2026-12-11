@@ -1,0 +1,60 @@
+<div class="overflow-x-auto rounded-lg border border-linea bg-chapa">
+    <table class="w-full border-collapse text-left text-[0.9375rem] lg:min-w-[56rem]">
+        <thead class="bg-banquina/60 text-xs font-bold text-tinta-suave">
+            <tr>
+                <th scope="col" class="w-32 px-4 pt-2.5 pb-2">Horario</th>
+                <th scope="col" class="px-4 pt-2.5 pb-2">Paradas</th>
+                <th scope="col"
+                    class="hidden w-14 px-4 pt-2.5 pb-2 text-right lg:table-cell">Pax</th>
+                <th scope="col" class="hidden w-32 px-4 pt-2.5 pb-2 lg:table-cell">Vehículo</th>
+                <th scope="col" class="hidden w-40 px-4 pt-2.5 pb-2 lg:table-cell">Chofer</th>
+                <th scope="col" class="hidden w-32 px-4 pt-2.5 pb-2 lg:table-cell">Estado</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-linea">
+            {% for s in servicios %}
+                <tr class="{% if s.cancelado %}text-tinta-suave{% elif s.motivos_conflicto %}bg-rombo-claro{% endif %} hover:bg-banquina/50">
+                    <td class="px-4 py-3">
+                        <a href="{% url 'despacho:servicio' s.pk %}"
+                           class="mojon text-base no-underline {% if s.cancelado %}line-through{% endif %}">{{ s.inicio_estimado|time:"H:i" }}</a>
+                        <span class="numeros mt-1 block text-sm text-tinta-suave">a {{ s.fin_estimado|time:"H:i" }}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="block text-sm">
+                            {% for parada, carga in s.paradas_en_orden %}
+                                {{ parada.lugar }}
+                                {% if not forloop.last %}<span class="separador">·</span>{% endif %}
+                            {% empty %}
+                                Sin paradas
+                            {% endfor %}
+                        </span>
+                        {% for motivo in s.motivos_conflicto %}
+                            <span class="mt-1 flex items-center text-sm font-bold"><span class="rombo" aria-hidden="true"></span>{{ motivo }}</span>
+                        {% endfor %}
+                        {% if not s.cancelado and not s.completo %}
+                            <span class="mt-1 block text-sm font-bold">Le falta vehículo o chofer: queda afuera de la publicación.</span>
+                        {% endif %}
+                        {% for advertencia in s.advertencias %}
+                            <span class="mt-1 flex items-center text-sm text-tinta-suave"><span class="rombo" aria-hidden="true"></span>{{ advertencia }}</span>
+                        {% endfor %}
+                        <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm lg:hidden">
+                            <span>{{ s.vehiculo|default:"Sin vehículo" }} <span class="separador">·</span> {{ s.chofer|default:"Sin chofer" }} <span class="separador">·</span> <span class="numeros">{{ s.pasajeros }}</span> pax</span>
+                            {% include "despacho/_estado.html" %}
+                        </span>
+                    </td>
+                    <td class="numeros hidden px-4 py-3 text-right lg:table-cell">{{ s.pasajeros }}</td>
+                    {% if s.proveedor %}
+                        <td colspan="2"
+                            class="hidden px-4 py-3 lg:table-cell">Tercerizado a {{ s.proveedor }}</td>
+                    {% else %}
+                        <td class="numeros hidden px-4 py-3 lg:table-cell">{{ s.vehiculo|default:"-" }}</td>
+                        <td class="hidden px-4 py-3 lg:table-cell">{{ s.chofer|default:"-" }}</td>
+                    {% endif %}
+                    <td class="hidden px-4 py-3 lg:table-cell">
+                        {% include "despacho/_estado.html" %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

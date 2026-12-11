@@ -1,0 +1,26 @@
+{% if servicios %}
+    <section aria-labelledby="titulo-servicios"
+             class="mt-4 rounded-lg border border-linea bg-chapa">
+        <h2 id="titulo-servicios"
+            class="border-b border-linea px-4 pt-3 pb-2.5 text-base font-extrabold">
+            Servicios que la cubren
+        </h2>
+        <ul class="divide-y divide-linea">
+            {% for servicio in servicios %}
+                <li class="px-4 py-3">
+                    <a href="{% url 'despacho:servicio' servicio.pk %}"
+                       class="font-bold text-tinta">{{ servicio }}</a>
+                    {% include "despacho/_estado.html" with s=servicio %}
+                    <span class="block text-sm text-tinta-suave">
+                        {% if servicio.proveedor %}
+                            Tercerizado a {{ servicio.proveedor }}
+                        {% else %}
+                            {{ servicio.vehiculo|default:"Sin vehículo" }} <span class="separador">·</span> {{ servicio.chofer|default:"Sin chofer" }}
+                        {% endif %}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if aviso_servicios %}<p class="border-t border-linea px-4 py-3 text-sm">{{ aviso_servicios }}</p>{% endif %}
+    </section>
+{% endif %}

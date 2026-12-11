@@ -1,0 +1,440 @@
+"""Vistas de CU-04: el despacho del día, armar, modificar y asignar servicios.
+
+También extiende las vistas de reservas con el estado completo y con lo que un cambio de
+reserva provoca en sus servicios (ADR 0003, orquestación desde arriba).
+"""
+
+from datetime import datetime, timedelta
+
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import Exists, F, OuterRef, Q
+from django.forms.utils import ErrorDict
+from django.shortcuts import get_object_or_404, redirect
+from django.utils import timezone
+from django.utils.dateparse import parse_date, parse_datetime
+from django.views.generic import CreateView, DetailView, TemplateView, UpdateView
+
+from transferer.catalogos.models import Vehiculo
+from transferer.cuentas.models import Chofer
+from transferer.reservas import views as reservas
+from transferer.reservas.models import PARTES, ParteReserva
+
+from . import servicios
+from .forms import AsignarForm, ItinerarioForm
+from .models import ReservaEnServicio, Servicio
+
+VISTAS = {"agenda": "Por chofer", "lista": "Lista"}
+# La agenda muestra al menos este rango de horas (decisión 402)
+DESDE, HASTA = 6, 22
+# Columnas de cinco minutos
+POR_HORA = 12
+
+
+def dia_pedido(request):
+    return parse_date(request.GET.get("dia", "")) or timezone.localdate()
+
+
+def con_itinerario(servicio):
+    """Las paradas, los pasajeros a bordo, los conflictos y las advertencias."""
+    servicio.itinerario = servicios.itinerario_actual(servicio)
+    cargas = servicios.a_bordo(servicio.itinerario)
+    servicio.paradas_en_orden = list(zip(servicio.itinerario, cargas, strict=True))
+    servicio.maximo_a_bordo = max(cargas, default=0)
+    servicio.pasajeros = sum(
+        p.reserva.cantidad_pasajeros
+        for parada in servicio.itinerario
+        for p in parada.suben
+    )
+    servicio.motivos_conflicto = servicios.conflictos(servicio, servicio.itinerario)
+    servicio.advertencias = list(
+        dict.fromkeys(
+            advertencia
+            for parada in servicio.itinerario
+            for p in parada.suben
+            for advertencia in p.reserva.advertencias
+        )
+    )
+    return servicio
+
+
+class ServicioMixin(reservas.ReservaMixin):
+    pass
+
+
+class Dia(ServicioMixin, TemplateView):
+    """CU-04.01. El día en curso, por chofer o en lista; la última vista queda."""
+
+    permission_required = "despacho.view_servicio"
+    template_name = "despacho/dia.html"
+
+    def get_context_data(self, **kwargs):
+        dia = dia_pedido(self.request)
+        vista = self.request.GET.get("vista")
+        if vista in VISTAS:
+            self.request.session["vista_despacho"] = vista
+        vista = self.request.session.get("vista_despacho", "agenda")
+        del_dia = [
+            con_itinerario(s)
+            for s in Servicio.objects.filter(dia=dia).select_related(
+                "vehiculo", "chofer__usuario", "proveedor"
+            )
+        ]
+        sin_cubrir = list(servicios.sin_cubrir(dia))
+        return super().get_context_data(
+            dia=dia,
+            anterior=dia - timedelta(days=1),
+            siguiente=dia + timedelta(days=1),
+            hoy=timezone.localdate(),
+            vista=vista,
+            vistas=VISTAS,
+            servicios=del_dia,
+            sin_cubrir=sin_cubrir,
+            agenda=agenda(dia, del_dia) if vista == "agenda" else None,
+            **kwargs,
+        )
+
+
+def agenda(dia, del_dia):
+    """Una fila por chofer y una de servicios sin chofer; las horas de izquierda a
+    derecha y cada servicio como un bloque de su duración (decisión 402)."""
+    inicio_dia = timezone.make_aware(datetime.combine(dia, datetime.min.time()))
+
+    def minutos(momento):
+        return int((momento - inicio_dia).total_seconds() // 60)
+
+    vigentes = [s for s in del_dia if not s.cancelado]
+    desde = min([DESDE, *(minutos(s.inicio_estimado) // 60 for s in vigentes)])
+    hasta = max([HASTA, *(-(-minutos(s.fin_estimado) // 60) for s in vigentes)])
+    hasta = min(max(hasta, desde + 1), 48)
+
+    def bloque(servicio):
+        inicio = max(minutos(servicio.inicio_estimado), desde * 60)
+        fin = min(minutos(servicio.fin_estimado), hasta * 60)
+        return {
+            "servicio": servicio,
+            "columna": (inicio - desde * 60) // 5 + 1,
+            "fin": max((fin - desde * 60) // 5 + 1, (inicio - desde * 60) // 5 + 2),
+        }
+
+    choferes = list(
+        Chofer.objects.filter(
+            Q(usuario__is_active=True) | Q(pk__in=[s.chofer_id for s in vigentes])
+        ).select_related("usuario", "vehiculo_habitual")
+    )
+    filas = [
+        {
+            "titulo": str(chofer),
+            "detalle": chofer.vehiculo_habitual or "",
+            "bloques": [bloque(s) for s in vigentes if s.chofer_id == chofer.pk],
+        }
+        for chofer in choferes
+    ]
+    sueltos = [bloque(s) for s in vigentes if s.chofer_id is None]
+    if sueltos:
+        filas.append({"titulo": "Sin chofer", "detalle": "", "bloques": sueltos})
+    return {
+        "columnas": (hasta - desde) * POR_HORA,
+        "horas": [
+            {"hora": f"{h % 24:02d}", "columna": (h - desde) * POR_HORA + 1}
+            for h in range(desde, hasta)
+        ],
+        "filas": filas,
+    }
+
+
+class Detalle(ServicioMixin, DetailView):
+    """CU-04.01, 7: el servicio con sus reservas y sus paradas en orden."""
+
+    permission_required = "despacho.view_servicio"
+    template_name = "despacho/servicio.html"
+    context_object_name = "servicio"
+    queryset = Servicio.objects.select_related(
+        "vehiculo", "chofer__usuario", "proveedor", "cancelado_por"
+    )
+
+    def get_object(self, queryset=None):
+        return con_itinerario(super().get_object(queryset))
+
+
+class Itinerario(ServicioMixin):
+    form_class = ItinerarioForm
+    template_name = "despacho/itinerario.html"
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "dia": self.dia()}
+
+    def post(self, request, *args, **kwargs):
+        if request.POST.get("accion") == "paradas":
+            # Solo vuelve a armar las paradas con las reservas elegidas: sin validar ni
+            # mostrar errores, porque la manager todavía no cargó el horario
+            form = self.get_form()
+            form._errors = ErrorDict()
+            return self.render_to_response(self.get_context_data(form=form))
+        return super().post(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        motivos = servicios.conflictos(self.object) if self.object else []
+        return super().get_context_data(
+            dia=self.dia(), motivos_conflicto=motivos, **kwargs
+        )
+
+    def form_valid(self, form):
+        self.object = form.save()
+        messages.success(self.request, "Guardado.")
+        return redirect("despacho:servicio", self.object.pk)
+
+
+class NoCanceladoMixin:
+    """Un servicio cancelado no se modifica ni se asigna (CU-04.04, CU-04.06)."""
+
+    def dispatch(self, request, *args, **kwargs):
+        servicio = get_object_or_404(Servicio, pk=kwargs["pk"])
+        if request.user.has_perm("despacho.change_servicio") and servicio.cancelado:
+            messages.error(request, "El servicio está cancelado y no se puede cambiar.")
+            return redirect("despacho:servicio", servicio.pk)
+        return super().dispatch(request, *args, **kwargs)
+
+
+class Armar(Itinerario, CreateView):
+    """CU-04.03."""
+
+    permission_required = "despacho.add_servicio"
+
+    def dia(self):
+        return dia_pedido(self.request)
+
+    def post(self, request, *args, **kwargs):
+        self.object = None
+        return super().post(request, *args, **kwargs)
+
+
+class Modificar(NoCanceladoMixin, Itinerario, UpdateView):
+    """CU-04.04, camino principal."""
+
+    permission_required = "despacho.change_servicio"
+    model = Servicio
+
+    def dia(self):
+        return self.get_object().dia
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return super().post(request, *args, **kwargs)
+
+
+class Asignar(NoCanceladoMixin, ServicioMixin, UpdateView):
+    """CU-04.06. Los libres primero; el vehículo habitual del chofer, propuesto."""
+
+    permission_required = "despacho.change_servicio"
+    model = Servicio
+    form_class = AsignarForm
+    template_name = "despacho/asignar.html"
+    context_object_name = "servicio"
+
+    def form_valid(self, form):
+        self.object = form.save()
+        messages.success(self.request, "Guardado.")
+        return redirect("despacho:servicio", self.object.pk)
+
+
+class Disponibilidad(ServicioMixin, TemplateView):
+    """CU-04.02. Vehículos y choferes libres en un horario."""
+
+    permission_required = "despacho.view_servicio"
+    template_name = "despacho/disponibilidad.html"
+
+    def get_context_data(self, **kwargs):
+        pedido = self.request.GET
+        dia = dia_pedido(self.request)
+        contexto = {
+            "dia": dia,
+            "desde": pedido.get("desde", ""),
+            "hasta": pedido.get("hasta", ""),
+        }
+        inicio = parse_datetime(f"{dia}T{contexto['desde']}")
+        fin = parse_datetime(f"{dia}T{contexto['hasta']}")
+        if inicio and fin:
+            inicio, fin = timezone.make_aware(inicio), timezone.make_aware(fin)
+            if fin <= inicio:
+                fin += timedelta(days=1)
+            vehiculos, choferes = servicios.disponibilidad(inicio, fin)
+            contexto.update(
+                vehiculos=vehiculos,
+                choferes=choferes,
+                hay_vehiculo_libre=any(not choques for _, choques in vehiculos),
+                hay_chofer_libre=any(not choques for _, choques in choferes),
+            )
+        return super().get_context_data(**contexto, **kwargs)
+
+
+# Reservas con el estado completo y sus servicios (CU-03.02, CU-03.04, CU-03.08)
+
+
+class EstadoCompletoMixin:
+    estados = servicios.EstadoReserva.choices
+
+    def estado(self, reserva):
+        return servicios.EstadoReserva(servicios.estado_reserva(reserva)).label
+
+
+def _parte_sin_cubrir():
+    return servicios.con_cubiertos(
+        ParteReserva.objects.filter(reserva=OuterRef("pk"), cancelada__isnull=True)
+    ).filter(cubiertos__lt=F("reserva__cantidad_pasajeros"))
+
+
+class ReservaLista(EstadoCompletoMixin, reservas.Lista):
+    def get_queryset(self):
+        reservas_ = (
+            super()
+            .get_queryset()
+            .prefetch_related(None)
+            .prefetch_related(servicios.PARTES_CON_SERVICIOS)
+        )
+        for campo in ["vehiculo", "chofer"]:
+            valor = self.request.GET.get(campo)
+            if valor:
+                reservas_ = reservas_.filter(
+                    Exists(
+                        ReservaEnServicio.objects.filter(
+                            parte_reserva__reserva=OuterRef("pk"),
+                            servicio__cancelado__isnull=True,
+                            **{f"servicio__{campo}": valor},
+                        )
+                    )
+                )
+        return reservas_
+
+    def filtros(self):
+        """Suma vehículo y chofer, que salen de los servicios (CU-03.08, 3)."""
+        return [
+            *super().filtros(),
+            ("vehiculo", "Vehículo", [(v.pk, str(v)) for v in Vehiculo.objects.all()]),
+            (
+                "chofer",
+                "Chofer",
+                [(c.pk, str(c)) for c in Chofer.objects.select_related("usuario")],
+            ),
+        ]
+
+    def filtrar_estado(self, reservas_, estado):
+        vigente = reservas.con_parte(cancelada__isnull=True)
+        con_servicio = Exists(
+            ReservaEnServicio.objects.filter(
+                parte_reserva__reserva=OuterRef("pk"),
+                parte_reserva__cancelada__isnull=True,
+                servicio__cancelado__isnull=True,
+            )
+        )
+        sin_cubrir = Exists(_parte_sin_cubrir())
+        filtros = {
+            "cancelada": ~vigente,
+            "no_cubierta": vigente & ~con_servicio,
+            "cubierta_en_parte": vigente & con_servicio & sin_cubrir,
+            "cubierta": vigente & ~sin_cubrir,
+        }
+        if estado in filtros:
+            return reservas_.filter(filtros[estado])
+        return reservas_
+
+
+class ReservaDetalle(EstadoCompletoMixin, reservas.Detalle):
+    template_name = "despacho/reserva_detalle.html"
+    queryset = reservas.Detalle.queryset.prefetch_related(None).prefetch_related(
+        servicios.PARTES_CON_SERVICIOS
+    )
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(servicios=servicios_de(self.object), **kwargs)
+
+
+def servicios_de(reserva):
+    return [
+        r.servicio
+        for r in servicios.cubren(reserva.partes.all()).order_by(
+            "servicio__inicio_estimado"
+        )
+    ]
+
+
+class AjusteDeServicios:
+    """Lo que un cambio de la reserva provoca en los servicios que la cubren."""
+
+    def ajustar(self, reserva, partes_que_quedan, guardar, controlar=True):
+        """Saca las partes que dejan de corresponder (CU-03.02, 6C; CU-03.04, 4),
+        guarda y reacomoda los demás servicios. Si alguno rompe RF4.10, no guarda nada
+        (CU-03.02, 6A, 6B y 6E)."""
+        with transaction.atomic():
+            cubiertas = list(servicios.cubren(reserva.partes.all()))
+            afectados = {r.servicio for r in cubiertas}
+            antes = {
+                s.pk: (actual, servicios.problemas(s, actual))
+                for s in afectados
+                for actual in [servicios.itinerario_actual(s)]
+            }
+            for r in cubiertas:
+                if r.parte_reserva.parte not in partes_que_quedan:
+                    servicios.sacar(r)
+            resultado = guardar()
+            for servicio in afectados:
+                actual, problemas_antes = antes[servicio.pk]
+                partes = [
+                    r.parte_reserva
+                    for r in servicio.reservas.select_related(
+                        "parte_reserva__reserva__origen",
+                        "parte_reserva__reserva__destino",
+                    )
+                ]
+                if not partes:
+                    continue
+                propuestas = servicios.proponer(partes, actual)
+                errores = servicios.nuevos(
+                    problemas_antes, servicios.problemas(servicio, propuestas)
+                )
+                if errores and controlar:
+                    raise ValidationError(
+                        [f"{servicios.nombre(servicio)}: {e}" for e in errores]
+                    )
+                servicios.guardar_itinerario(servicio, propuestas)
+            return resultado
+
+
+class ReservaModificacion(AjusteDeServicios, reservas.Modificacion):
+    template_name = "despacho/reserva_formulario.html"
+
+    def form_valid(self, form):
+        sentido = form.cleaned_data["sentido"]
+        try:
+            self.object = self.ajustar(self.object, PARTES[sentido], form.save)
+        except ValidationError as error:
+            for mensaje in error.messages:
+                form.add_error(None, mensaje)
+            return self.form_invalid(form)
+        messages.success(self.request, "Guardado.")
+        return redirect(self.get_success_url())
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(servicios=servicios_de(self.object), **kwargs)
+
+
+class ReservaCancelar(AjusteDeServicios, reservas.Cancelar):
+    """La reserva sale de los servicios que la cubrían (CU-03.04, 4)."""
+
+    template_name = "despacho/reserva_cancelar.html"
+
+    def form_valid(self, form):
+        motivo = form.cleaned_data["motivo"]
+        # Cancelar se guarda siempre: no se controla RF4.10 (CU-03.04, 4)
+        self.ajustar(
+            self.reserva,
+            [],
+            lambda: self.reserva.cancelar(self.request.user, motivo),
+            controlar=False,
+        )
+        messages.success(self.request, "Reserva cancelada.")
+        return redirect("reservas:detalle", self.reserva.pk)
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(servicios=servicios_de(self.reserva), **kwargs)

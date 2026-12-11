@@ -1,0 +1,6 @@
+{% extends "reservas/cancelar.html" %}
+{% block servicios %}
+    {% with aviso_servicios="La reserva sale de estos servicios. Las paradas que quedan sin reservas salen del itinerario." %}
+        {% include "despacho/_servicios_de_reserva.html" %}
+    {% endwith %}
+{% endblock servicios %}

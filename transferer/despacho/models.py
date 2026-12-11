@@ -1,0 +1,184 @@
+import uuid
+
+from django.conf import settings
+from django.db import models
+from django.db.models import F, Q
+from django.utils import timezone
+
+from transferer.catalogos.models import Lugar, Proveedor, Vehiculo
+from transferer.cuentas.models import Chofer
+from transferer.reservas.models import ParteReserva
+
+
+class EstadoServicio(models.TextChoices):
+    """Estado derivado del servicio (estados.md). Los demás llegan al publicar."""
+
+    BORRADOR = "borrador", "Borrador"
+    PLANIFICADO = "planificado", "Planificado"
+    CANCELADO = "cancelado", "Cancelado"
+
+
+class ServicioQuerySet(models.QuerySet):
+    def vigentes(self):
+        return self.filter(cancelado__isnull=True)
+
+    def superpuestos(self, inicio, fin):
+        return self.vigentes().filter(inicio_estimado__lt=fin, fin_estimado__gt=inicio)
+
+
+class Servicio(models.Model):
+    """El movimiento de un vehículo con una o varias reservas (glosario)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    dia = models.DateField("día")
+    inicio_estimado = models.DateTimeField("inicio estimado")
+    fin_estimado = models.DateTimeField("fin estimado")
+    vehiculo = models.ForeignKey(
+        Vehiculo,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="servicios",
+        verbose_name="vehículo",
+    )
+    chofer = models.ForeignKey(
+        Chofer,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="servicios",
+    )
+    proveedor = models.ForeignKey(
+        Proveedor,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="servicios",
+    )
+    en_revision_desde = models.DateTimeField(null=True, blank=True)
+    cancelado = models.DateTimeField(null=True, blank=True)
+    cancelado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    motivo_cancelacion = models.CharField(
+        "motivo de la cancelación", max_length=200, blank=True
+    )
+
+    objects = ServicioQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["inicio_estimado"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(fin_estimado__gt=F("inicio_estimado")),
+                name="servicio_fin_despues_del_inicio",
+            ),
+            models.CheckConstraint(
+                condition=Q(proveedor__isnull=True)
+                | Q(vehiculo__isnull=True, chofer__isnull=True),
+                name="servicio_tercerizado_sin_vehiculo_ni_chofer",
+            ),
+            models.CheckConstraint(
+                condition=Q(cancelado__isnull=True) | Q(cancelado_por__isnull=False),
+                name="servicio_cancelado_con_quien",
+            ),
+        ]
+
+    def __str__(self):
+        inicio = timezone.localtime(self.inicio_estimado)
+        fin = timezone.localtime(self.fin_estimado)
+        return f"Servicio del {inicio:%d/%m} de {inicio:%H:%M} a {fin:%H:%M}"
+
+    @property
+    def estado(self):
+        if self.cancelado:
+            return EstadoServicio.CANCELADO
+        if self.proveedor_id or (self.vehiculo_id and self.chofer_id):
+            return EstadoServicio.PLANIFICADO
+        return EstadoServicio.BORRADOR
+
+    def get_estado_display(self):
+        return EstadoServicio(self.estado).label
+
+    @property
+    def completo(self):
+        """Tiene vehículo y chofer, o está tercerizado: se puede publicar (2F)."""
+        return self.estado == EstadoServicio.PLANIFICADO
+
+
+class ParadaQuerySet(models.QuerySet):
+    def en_itinerario(self):
+        return self.filter(retirada__isnull=True)
+
+
+class Parada(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    servicio = models.ForeignKey(
+        Servicio, on_delete=models.PROTECT, related_name="paradas"
+    )
+    orden = models.PositiveSmallIntegerField()
+    lugar = models.ForeignKey(Lugar, on_delete=models.PROTECT, related_name="+")
+    # Una parada que sale del itinerario queda retirada y conserva sus hechos (ER)
+    retirada = models.DateTimeField(null=True, blank=True)
+
+    objects = ParadaQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["orden"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["servicio", "orden"],
+                condition=Q(retirada__isnull=True),
+                name="parada_orden_unico_en_el_itinerario",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.orden}. {self.lugar}"
+
+
+class ReservaEnServicio(models.Model):
+    """Lo que lleva un servicio de una parte de la reserva (ER)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    servicio = models.ForeignKey(
+        Servicio, on_delete=models.PROTECT, related_name="reservas"
+    )
+    parte_reserva = models.ForeignKey(
+        ParteReserva, on_delete=models.PROTECT, related_name="servicios"
+    )
+    cantidad_pasajeros = models.PositiveSmallIntegerField("cantidad de pasajeros")
+    monto_a_cobrar = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    moneda_a_cobrar = models.CharField(max_length=3, blank=True)
+    parada_subida = models.ForeignKey(
+        Parada, on_delete=models.PROTECT, related_name="suben"
+    )
+    parada_bajada = models.ForeignKey(
+        Parada, on_delete=models.PROTECT, related_name="bajan"
+    )
+
+    class Meta:
+        verbose_name = "reserva en servicio"
+        verbose_name_plural = "reservas en servicio"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["servicio", "parte_reserva"], name="parte_unica_por_servicio"
+            ),
+            models.CheckConstraint(
+                condition=Q(cantidad_pasajeros__gt=0),
+                name="reserva_en_servicio_pasajeros_positivos",
+            ),
+            models.CheckConstraint(
+                condition=Q(monto_a_cobrar__isnull=True) | ~Q(moneda_a_cobrar=""),
+                name="reserva_en_servicio_monto_con_moneda",
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.parte_reserva)

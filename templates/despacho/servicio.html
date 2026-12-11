@@ -1,0 +1,115 @@
+{% extends "app.html" %}
+{% block titulo %}
+    {{ servicio }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-4xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'despacho:dia' %}?dia={{ servicio.dia|date:'Y-m-d' }}"
+               class="text-tinta-suave">Despacho del {{ servicio.dia|date:"d/m/Y" }}</a>
+        </p>
+        <div class="mt-1 flex flex-wrap items-center gap-3">
+            <h1 class="text-2xl font-extrabold tracking-tight">{{ servicio }}</h1>
+            {% with s=servicio %}
+                {% include "despacho/_estado.html" %}
+            {% endwith %}
+        </div>
+        {% if servicio.cancelado %}
+            <p class="mt-4 rounded-md border-2 border-tinta bg-banquina px-4 pt-2.5 pb-2 text-sm">
+                <strong>Cancelado</strong> el <span class="numeros">{{ servicio.cancelado|date:"d/m/Y H:i" }}</span>
+                por {{ servicio.cancelado_por.get_full_name }}.
+                {% if servicio.motivo_cancelacion %}Motivo: {{ servicio.motivo_cancelacion }}{% endif %}
+            </p>
+        {% else %}
+            <ul class="mt-4 flex flex-col gap-2">
+                {% for motivo in servicio.motivos_conflicto %}
+                    <li class="flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+                        <span class="rombo" aria-hidden="true"></span>En conflicto: {{ motivo }}
+                    </li>
+                {% endfor %}
+                {% if not servicio.completo %}
+                    <li class="rounded-md border-2 border-dashed border-tinta px-4 pt-2.5 pb-2 text-sm font-bold">
+                        Le falta vehículo o chofer. Queda afuera de la publicación hasta tener los dos.
+                    </li>
+                {% endif %}
+                {% for advertencia in servicio.advertencias %}
+                    <li class="flex items-center rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm">
+                        <span class="rombo" aria-hidden="true"></span>{{ advertencia }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <dl class="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 rounded-lg border border-linea bg-chapa p-5">
+            <dt class="text-sm font-bold text-tinta-suave">Horario estimado</dt>
+            <dd class="numeros">
+                {{ servicio.inicio_estimado|time:"H:i" }} a {{ servicio.fin_estimado|time:"H:i" }}
+            </dd>
+            {% if servicio.proveedor %}
+                <dt class="text-sm font-bold text-tinta-suave">Tercerizado a</dt>
+                <dd>
+                    {{ servicio.proveedor }}
+                </dd>
+            {% else %}
+                <dt class="text-sm font-bold text-tinta-suave">Vehículo</dt>
+                <dd class="numeros">
+                    {% if servicio.vehiculo %}
+                        {{ servicio.vehiculo }} <span class="font-sans text-sm text-tinta-suave">(capacidad {{ servicio.vehiculo.capacidad }})</span>
+                    {% else %}
+                        -
+                    {% endif %}
+                </dd>
+                <dt class="text-sm font-bold text-tinta-suave">Chofer</dt>
+                <dd>
+                    {{ servicio.chofer|default:"-" }}
+                </dd>
+            {% endif %}
+            <dt class="text-sm font-bold text-tinta-suave">Pasajeros</dt>
+            <dd>
+                <span class="numeros">{{ servicio.pasajeros }}</span>, como máximo <span class="numeros">{{ servicio.maximo_a_bordo }}</span> a bordo
+            </dd>
+        </dl>
+        <section aria-labelledby="titulo-paradas" class="mt-6">
+            <h2 id="titulo-paradas" class="text-lg font-extrabold">Paradas</h2>
+            {% if servicio.paradas_en_orden %}
+                <ol class="mt-2 divide-y divide-linea rounded-lg border border-linea bg-chapa">
+                    {% for parada, carga in servicio.paradas_en_orden %}
+                        <li class="flex gap-4 px-4 py-3">
+                            <span class="mojon h-fit text-base">{{ forloop.counter }}</span>
+                            <div class="min-w-0 flex-1">
+                                <span class="font-bold">{{ parada.lugar }}</span>
+                                {% if parada.hora %}
+                                    <span class="numeros text-tinta-suave">{{ parada.hora|time:"H:i" }}</span>
+                                {% elif forloop.last %}
+                                    <span class="numeros text-tinta-suave">{{ servicio.fin_estimado|time:"H:i" }}</span>
+                                {% endif %}
+                                {% for parte in parada.suben %}
+                                    <span class="block text-sm">Sube
+                                        <a href="{% url 'reservas:detalle' parte.reserva.pk %}">{{ parte.reserva }}</a>,
+                                        <span class="numeros">{{ parte.reserva.cantidad_pasajeros }}</span> pax</span>
+                                {% endfor %}
+                                {% for parte in parada.bajan %}
+                                    <span class="block text-sm">Baja
+                                        <a href="{% url 'reservas:detalle' parte.reserva.pk %}">{{ parte.reserva }}</a>,
+                                        <span class="numeros">{{ parte.reserva.cantidad_pasajeros }}</span> pax</span>
+                                {% endfor %}
+                            </div>
+                            {% if not forloop.last %}
+                                <span class="text-right text-sm text-tinta-suave"><span class="numeros font-bold text-tinta">{{ carga }}</span> a bordo</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <p class="mt-2 rounded-lg border border-linea bg-chapa p-4 text-tinta-suave">Sin reservas ni paradas.</p>
+            {% endif %}
+        </section>
+        {% if perms.despacho.change_servicio and not servicio.cancelado %}
+            <div class="mt-5 flex flex-wrap gap-2">
+                <a href="{% url 'despacho:asignar' servicio.pk %}"
+                   class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Asignar vehículo y chofer</a>
+                <a href="{% url 'despacho:modificar' servicio.pk %}"
+                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Modificar</a>
+            </div>
+        {% endif %}
+    </main>
+{% endblock pagina %}

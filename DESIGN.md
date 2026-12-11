@@ -254,6 +254,15 @@ paradas, pax, vehículo, chofer y estado. Debajo de 1024 px quedan dos columnas,
 servicio, y patente, chofer, pax y estado bajan a una línea dentro de la celda del
 servicio. Las celdas usan 0.75rem por 1rem.
 
+**Agenda por chofer.** Es la vista de inicio del despacho. Una fila por chofer, con su
+vehículo habitual en mono, y al final una fila de servicios sin chofer. Las horas van de
+izquierda a derecha, de 6 a 22 como mínimo, en columnas de cinco minutos, y cada hora
+mide al menos 6rem: lo que no entra se desplaza en horizontal. Cada servicio es un bloque
+de su horario con la hora en mono, las paradas y el vehículo. Con vehículo y chofer va
+en verde claro con borde verde; si le falta alguno, con borde de tinta punteado; en
+conflicto, en amarillo claro con el rombo. Una fila sin servicios dice "Libre". La lista
+en orden de hora es la otra vista, y el despacho recuerda la última que se usó.
+
 **Línea Ahora.** Una línea verde de 2 px cruza la agenda entre el último servicio
 empezado y el siguiente, con la etiqueta "Ahora" y la hora en mono sobre verde.
 

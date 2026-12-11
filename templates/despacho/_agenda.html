@@ -1,0 +1,77 @@
+{# Una fila por chofer; cada servicio en las columnas de cinco minutos de su horario #}
+{# Las posiciones salen de los datos, por eso van en style #}
+{# djlint:off H021 #}
+<div class="overflow-x-auto rounded-lg border border-linea bg-chapa">
+    {# Una hora mide al menos 6rem para que un servicio corto se lea #}
+    <div style="min-width: calc(11rem + {{ agenda.horas|length }} * 6rem)">
+        <div class="grid grid-cols-[11rem_1fr] border-b border-linea bg-banquina/60 text-xs font-bold text-tinta-suave">
+            <span class="px-3 pt-2.5 pb-2">Chofer</span>
+            <div class="grid"
+                 style="grid-template-columns: repeat({{ agenda.columnas }}, minmax(0, 1fr))">
+                {% for h in agenda.horas %}
+                    <span class="numeros border-l border-linea pt-2.5 pb-2 pl-1"
+                          style="grid-column: {{ h.columna }} / span 12">{{ h.hora }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% for fila in agenda.filas %}
+            <div class="grid grid-cols-[11rem_1fr] border-b border-linea last:border-b-0">
+                <div class="px-3 py-2.5">
+                    <span class="block font-bold">{{ fila.titulo }}</span>
+                    {% if fila.detalle %}<span class="numeros block text-xs text-tinta-suave">{{ fila.detalle }}</span>{% endif %}
+                </div>
+                <div class="grid content-center gap-y-1 py-1.5"
+                     style="grid-template-columns: repeat({{ agenda.columnas }}, minmax(0, 1fr));
+                            background-image: linear-gradient(to right, var(--color-linea) 1px, transparent 1px);
+                            background-size: calc(100% / {{ agenda.horas|length }}) 100%">
+                    {% for b in fila.bloques %}
+                        {% with s=b.servicio %}
+                            <a href="{% url 'despacho:servicio' s.pk %}"
+                               style="grid-column: {{ b.columna }} / {{ b.fin }}"
+                               title="{{ s }}{% for m in s.motivos_conflicto %} {{ m }}{% endfor %}"
+                               class="min-w-0 overflow-hidden rounded-md border-2 px-2 pt-1 pb-0.5 text-xs leading-tight text-tinta no-underline {% if s.motivos_conflicto %}border-tinta bg-rombo-claro{% elif s.completo %}border-ruta bg-ruta-claro{% else %}border-dashed border-tinta bg-chapa{% endif %}">
+                                <span class="numeros block truncate font-bold">
+                                    {% if s.motivos_conflicto %}
+                                        <span class="rombo" aria-label="En conflicto"></span>
+                                    {% endif %}
+                                    {{ s.inicio_estimado|time:"H:i" }}-{{ s.fin_estimado|time:"H:i" }}
+                                </span>
+                                <span class="block truncate">
+                                    {% for parada, carga in s.paradas_en_orden %}
+                                        {{ parada.lugar }}
+                                        {% if not forloop.last %}<span class="separador">·</span>{% endif %}
+                                    {% endfor %}
+                                </span>
+                                <span class="block truncate text-tinta-suave">
+                                    {% if s.proveedor %}
+                                        {{ s.proveedor }}
+                                    {% else %}
+                                        {{ s.vehiculo|default:"Sin vehículo" }}
+                                    {% endif %}
+                                    <span class="separador">·</span> <span class="numeros">{{ s.pasajeros }}</span> pax
+                                </span>
+                            </a>
+                        {% endwith %}
+                    {% empty %}
+                        <span class="px-2 text-sm text-tinta-suave"
+                              style="grid-column: 1 / -1">Libre</span>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+<p class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-tinta-suave">
+    <span><span class="inline-block size-3 rounded-sm border-2 border-ruta bg-ruta-claro align-middle"></span> Con vehículo y chofer</span>
+    <span><span class="inline-block size-3 rounded-sm border-2 border-dashed border-tinta align-middle"></span> Le falta vehículo o chofer</span>
+    <span><span class="inline-block size-3 rounded-sm border-2 border-tinta bg-rombo-claro align-middle"></span> En conflicto</span>
+</p>
+{% for s in servicios %}
+    {% if s.cancelado %}
+        <p class="mt-2 text-sm text-tinta-suave">
+            <a href="{% url 'despacho:servicio' s.pk %}"
+               class="text-tinta-suave line-through">{{ s }}</a>, cancelado
+        </p>
+    {% endif %}
+{% endfor %}
+{# djlint:on #}

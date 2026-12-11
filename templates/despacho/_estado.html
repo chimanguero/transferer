@@ -1,0 +1,7 @@
+{% if s.cancelado %}
+    <span class="inline-block px-2 pt-1 pb-0.5 text-xs font-bold line-through">Cancelado</span>
+{% elif s.completo %}
+    <span class="inline-block rounded-sm border-2 border-ruta px-2 pt-0.5 text-xs font-bold text-ruta">{{ s.get_estado_display }}</span>
+{% else %}
+    <span class="inline-block rounded-sm border-2 border-dashed border-tinta px-2 pt-0.5 text-xs font-bold">{{ s.get_estado_display }}</span>
+{% endif %}

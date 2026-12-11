@@ -19,7 +19,7 @@ from django.views.generic import (
 from transferer.catalogos.models import Cliente, Lugar
 
 from .forms import CancelarForm, ReservaForm, contactos_para
-from .models import Estado, ParteReserva, Reserva
+from .models import ParteReserva, Reserva
 
 
 def con_parte(**filtro):
@@ -34,7 +34,17 @@ class ReservaMixin(LoginRequiredMixin, PermissionRequiredMixin):
         return super().handle_no_permission()
 
 
-class Lista(ReservaMixin, ListView):
+class EstadoMixin:
+    """Reservas solo sabe si está cancelada. El estado completo depende de los
+    servicios y lo calcula despacho, que extiende estas vistas (ADR 0003)."""
+
+    estados = [("vigente", "Vigente"), ("cancelada", "Cancelada")]
+
+    def estado(self, reserva):
+        return "Cancelada" if reserva.cancelada else "Vigente"
+
+
+class Lista(EstadoMixin, ReservaMixin, ListView):
     """CU-03.08. Por defecto, desde hoy en adelante."""
 
     permission_required = "reservas.view_reserva"
@@ -69,42 +79,52 @@ class Lista(ReservaMixin, ListView):
             valor = pedido.get(campo)
             if valor:
                 reservas = reservas.filter(**{campo: valor})
-        estado = pedido.get("estado")
+        return self.filtrar_estado(reservas, pedido.get("estado"))
+
+    def filtros(self):
+        lugares = [(lugar.pk, lugar.nombre) for lugar in Lugar.objects.all()]
+        return [
+            ("cliente", "Cliente", [(c.pk, c.nombre) for c in Cliente.objects.all()]),
+            ("tipo_traslado", "Tipo de traslado", Reserva.TipoTraslado.choices),
+            ("estado", "Estado", self.estados),
+            ("origen", "Origen", lugares),
+            ("destino", "Destino", lugares),
+        ]
+
+    def filtrar_estado(self, reservas, estado):
         vigente = con_parte(cancelada__isnull=True)
-        if estado == Estado.CANCELADA:
-            reservas = reservas.filter(~vigente)
-        elif estado == Estado.NO_CUBIERTA:
-            reservas = reservas.filter(vigente)
+        if estado == "cancelada":
+            return reservas.filter(~vigente)
+        if estado == "vigente":
+            return reservas.filter(vigente)
         return reservas
 
     def get_context_data(self, **kwargs):
         pedido = self.request.GET
-        lugares = [(lugar.pk, lugar.nombre) for lugar in Lugar.objects.all()]
-        filtros = [
-            ("cliente", "Cliente", [(c.pk, c.nombre) for c in Cliente.objects.all()]),
-            ("tipo_traslado", "Tipo de traslado", Reserva.TipoTraslado.choices),
-            ("estado", "Estado", Estado.choices),
-            ("origen", "Origen", lugares),
-            ("destino", "Destino", lugares),
-        ]
-        filtros = [(*f, pedido.get(f[0], "")) for f in filtros]
+        filtros = [(*f, pedido.get(f[0], "")) for f in self.filtros()]
         sin_pagina = pedido.copy()
         sin_pagina.pop("page", None)
-        return super().get_context_data(
+        contexto = super().get_context_data(
             filtros=filtros,
             buscando=any(pedido.get(f) for f in pedido if f != "page"),
             parametros=sin_pagina.urlencode(),
             **kwargs,
         )
+        for reserva in contexto["reservas"]:
+            reserva.etiqueta_estado = self.estado(reserva)
+        return contexto
 
 
-class Detalle(ReservaMixin, DetailView):
+class Detalle(EstadoMixin, ReservaMixin, DetailView):
     permission_required = "reservas.view_reserva"
     template_name = "reservas/detalle.html"
     context_object_name = "reserva"
     queryset = Reserva.objects.select_related(
         "cliente", "origen", "destino", "contacto"
     ).prefetch_related("partes__cancelada_por")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(estado=self.estado(self.object), **kwargs)
 
 
 class GuardarMixin(ReservaMixin):

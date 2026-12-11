@@ -106,7 +106,7 @@ USE_TZ = True
 
 # Ingreso, segundo paso y sesiones con allauth (ADR 0021, CU-01.01 a CU-01.05)
 LOGIN_URL = "account_login"
-LOGIN_REDIRECT_URL = "reservas:lista"
+LOGIN_REDIRECT_URL = "despacho:dia"
 ACCOUNT_LOGOUT_REDIRECT_URL = "account_login"
 ACCOUNT_ADAPTER = "transferer.cuentas.adapter.AdaptadorCuentas"
 ACCOUNT_LOGIN_METHODS = {"username"}

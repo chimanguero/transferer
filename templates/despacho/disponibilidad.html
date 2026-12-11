@@ -1,0 +1,84 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Disponibilidad - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-4xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'despacho:dia' %}?dia={{ dia|date:'Y-m-d' }}"
+               class="text-tinta-suave">Despacho del {{ dia|date:"d/m/Y" }}</a>
+        </p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">Disponibilidad de vehículos y choferes</h1>
+        <form method="get"
+              class="mt-4 flex flex-wrap items-end gap-3 rounded-lg border border-linea bg-chapa p-4">
+            <div class="campo">
+                <label for="d-dia" class="block text-sm font-bold">Día</label>
+                <input type="date" id="d-dia" name="dia" value="{{ dia|date:'Y-m-d' }}">
+            </div>
+            <div class="campo">
+                <label for="d-desde" class="block text-sm font-bold">Desde</label>
+                <input type="time" id="d-desde" name="desde" value="{{ desde }}">
+            </div>
+            <div class="campo">
+                <label for="d-hasta" class="block text-sm font-bold">Hasta</label>
+                <input type="time" id="d-hasta" name="hasta" value="{{ hasta }}">
+            </div>
+            <button type="submit"
+                    class="rounded-md border-2 border-tinta bg-chapa px-4 pt-2 pb-1.5 text-sm font-bold hover:bg-banquina">
+                Consultar
+            </button>
+        </form>
+        {% if vehiculos is not None %}
+            <div class="mt-6 grid gap-6 lg:grid-cols-2">
+                <section aria-labelledby="titulo-vehiculos">
+                    <h2 id="titulo-vehiculos" class="mb-2 text-lg font-extrabold">Vehículos</h2>
+                    {% if not hay_vehiculo_libre %}
+                        <p class="mb-2 flex items-center text-sm font-bold">
+                            <span class="rombo" aria-hidden="true"></span>Ningún vehículo está libre. El servicio se puede tercerizar.
+                        </p>
+                    {% endif %}
+                    <ul class="divide-y divide-linea rounded-lg border border-linea bg-chapa">
+                        {% for vehiculo, choques in vehiculos %}
+                            <li class="px-4 py-3">
+                                <span class="numeros font-bold">{{ vehiculo }}</span>
+                                <span class="text-sm text-tinta-suave">{{ vehiculo.categoria }}, capacidad <span class="numeros">{{ vehiculo.capacidad }}</span></span>
+                                {% for choque in choques %}
+                                    <span class="flex items-center text-sm font-bold"><span class="rombo" aria-hidden="true"></span>{{ choque }}</span>
+                                {% empty %}
+                                    <span class="block text-sm text-ruta-oscuro">Libre</span>
+                                {% endfor %}
+                            </li>
+                        {% empty %}
+                            <li class="px-4 py-3 text-tinta-suave">No hay vehículos activos.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+                <section aria-labelledby="titulo-choferes">
+                    <h2 id="titulo-choferes" class="mb-2 text-lg font-extrabold">Choferes</h2>
+                    {% if not hay_chofer_libre %}
+                        <p class="mb-2 flex items-center text-sm font-bold">
+                            <span class="rombo"
+                                  aria-hidden="true"></span>Ningún chofer está libre. El servicio se puede tercerizar.
+                        </p>
+                    {% endif %}
+                    <ul class="divide-y divide-linea rounded-lg border border-linea bg-chapa">
+                        {% for chofer, choques in choferes %}
+                            <li class="px-4 py-3">
+                                <span class="font-bold">{{ chofer }}</span>
+                                {% for choque in choques %}
+                                    <span class="flex items-center text-sm font-bold"><span class="rombo" aria-hidden="true"></span>{{ choque }}</span>
+                                {% empty %}
+                                    <span class="block text-sm text-ruta-oscuro">Libre</span>
+                                {% endfor %}
+                            </li>
+                        {% empty %}
+                            <li class="px-4 py-3 text-tinta-suave">No hay choferes activos.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            </div>
+        {% else %}
+            <p class="mt-4 text-tinta-suave">Elegí el horario para ver quién está libre.</p>
+        {% endif %}
+    </main>
+{% endblock pagina %}

@@ -1,0 +1,149 @@
+{% extends "app.html" %}
+{% block titulo %}
+    {% if object %}
+        Modificar {{ object }}
+    {% else %}
+        Armar un servicio
+    {% endif %}
+    - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-4xl p-6">
+        <p class="text-sm">
+            {% if object %}
+                <a href="{% url 'despacho:servicio' object.pk %}"
+                   class="text-tinta-suave">{{ object }}</a>
+            {% else %}
+                <a href="{% url 'despacho:dia' %}?dia={{ dia|date:'Y-m-d' }}"
+                   class="text-tinta-suave">Despacho del {{ dia|date:"d/m/Y" }}</a>
+            {% endif %}
+        </p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">
+            {% if object %}
+                Modificar el servicio
+            {% else %}
+                Armar un servicio del {{ dia|date:"d/m/Y" }}
+            {% endif %}
+        </h1>
+        {% if object %}
+            <p class="mt-1 text-sm text-tinta-suave">
+                {% if object.proveedor %}
+                    Tercerizado a {{ object.proveedor }}
+                {% else %}
+                    {{ object.vehiculo|default:"Sin vehículo" }} <span class="separador">·</span> {{ object.chofer|default:"Sin chofer" }}
+                {% endif %}
+            </p>
+            {% for motivo in motivos_conflicto %}
+                <p class="mt-3 flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+                    <span class="rombo" aria-hidden="true"></span>En conflicto: {{ motivo }}
+                </p>
+            {% endfor %}
+        {% endif %}
+        <form method="post"
+              action="{% if object %}{% url 'despacho:modificar' object.pk %}{% else %}{% url 'despacho:armar' %}?dia={{ dia|date:'Y-m-d' }}{% endif %}"
+              class="mt-5 flex flex-col gap-6"
+              novalidate>
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+                <p class="flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+                    <span class="rombo" aria-hidden="true"></span>{{ error }}
+                </p>
+            {% endfor %}
+            <fieldset class="flex flex-col gap-3">
+                <legend class="mb-2 text-lg font-extrabold">1. Reservas</legend>
+                {% with elegidas=form.partes.value %}
+                    {% if form.fields.partes.queryset %}
+                        <ul class="divide-y divide-linea rounded-lg border border-linea bg-chapa">
+                            {% for parte in form.fields.partes.queryset %}
+                                <li>
+                                    <label class="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-banquina/50">
+                                        <input type="checkbox" name="partes" value="{{ parte.pk }}" class="mt-1 size-5 accent-ruta" {% for elegida in elegidas %}{% if elegida|stringformat:'s' == parte.pk|stringformat:'s' %}checked{% endif %}{% endfor %}>
+                                        <span>
+                                            <span class="font-bold">{{ parte.reserva }}</span>
+                                            {% if parte.reserva.sentido == "ida_y_vuelta" %}
+                                                <span class="text-sm text-tinta-suave">{{ parte.get_parte_display|lower }}</span>
+                                            {% endif %}
+                                            <span class="block text-sm text-tinta-suave">
+                                                <span class="numeros">{{ parte.fecha_hora|time:"H:i" }}</span>
+                                                <span class="separador">·</span> {{ parte.subida }} a {{ parte.bajada }}
+                                                <span class="separador">·</span> <span class="numeros">{{ parte.reserva.cantidad_pasajeros }}</span> pax
+                                                <span class="separador">·</span> {{ parte.reserva.get_tipo_traslado_display }}, {{ parte.reserva.get_modalidad_display|lower }}
+                                            </span>
+                                        </span>
+                                    </label>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <button type="submit"
+                                name="accion"
+                                value="paradas"
+                                class="w-fit rounded-md border-2 border-tinta bg-chapa px-4 pt-2 pb-1.5 text-sm font-bold hover:bg-banquina">
+                            Armar las paradas
+                        </button>
+                    {% else %}
+                        <p class="rounded-lg border border-linea bg-chapa p-4 text-tinta-suave">
+                            No queda ninguna reserva sin cubrir este día. Un servicio lleva al menos una reserva.
+                        </p>
+                    {% endif %}
+                {% endwith %}
+            </fieldset>
+            {% if form.paradas %}
+                <fieldset class="flex flex-col gap-3">
+                    <legend class="mb-2 text-lg font-extrabold">2. Orden de las paradas</legend>
+                    <p class="text-sm text-tinta-suave">
+                        Cambiá los números para ordenarlas. Comparten subida las reservas del mismo lugar y la misma hora.
+                    </p>
+                    <ol class="divide-y divide-linea rounded-lg border border-linea bg-chapa">
+                        {% for orden, parada, carga in form.paradas %}
+                            <li class="flex items-start gap-4 px-4 py-3">
+                                <input type="hidden" name="clave" value="{{ parada.clave }}">
+                                <label class="sr-only"
+                                       for="orden-{{ parada.clave }}">Orden de {{ parada.lugar }}</label>
+                                <input type="number"
+                                       id="orden-{{ parada.clave }}"
+                                       name="orden-{{ parada.clave }}"
+                                       value="{{ orden }}"
+                                       min="1"
+                                       class="numeros w-16 rounded-md border border-linea px-2 py-1.5 text-center">
+                                <div class="min-w-0 flex-1">
+                                    <span class="font-bold">{{ parada.lugar }}</span>
+                                    {% if parada.hora %}<span class="numeros text-tinta-suave">{{ parada.hora|time:"H:i" }}</span>{% endif %}
+                                    {% for parte in parada.suben %}<span class="block text-sm">Sube {{ parte.reserva }}</span>{% endfor %}
+                                    {% for parte in parada.bajan %}<span class="block text-sm">Baja {{ parte.reserva }}</span>{% endfor %}
+                                </div>
+                                <span class="text-sm text-tinta-suave"><span class="numeros font-bold text-tinta">{{ carga }}</span> a bordo</span>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                    <button type="submit"
+                            name="accion"
+                            value="paradas"
+                            class="w-fit rounded-md border border-linea bg-chapa px-4 pt-2 pb-1.5 text-sm font-bold hover:bg-banquina">
+                        Ver con el orden nuevo
+                    </button>
+                </fieldset>
+            {% endif %}
+            {% if form.paradas or object %}
+                <fieldset class="grid gap-4 sm:grid-cols-2">
+                    <legend class="mb-2 text-lg font-extrabold sm:col-span-2">3. Horario estimado</legend>
+                    {% with campo=form.inicio_estimado %}
+                        {% include "campo.html" %}
+                    {% endwith %}
+                    {% with campo=form.fin_estimado %}
+                        {% include "campo.html" %}
+                    {% endwith %}
+                </fieldset>
+                <div class="flex gap-2">
+                    <button type="submit"
+                            name="accion"
+                            value="guardar"
+                            class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                        Guardar
+                    </button>
+                    <a href="{% if object %}{% url 'despacho:servicio' object.pk %}{% else %}{% url 'despacho:dia' %}?dia={{ dia|date:'Y-m-d' }}{% endif %}"
+                       class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Volver</a>
+                </div>
+            {% endif %}
+        </form>
+    </main>
+{% endblock pagina %}
