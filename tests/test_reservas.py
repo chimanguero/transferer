@@ -7,6 +7,7 @@ import pytest
 from django.contrib.gis.geos import Point
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
+from django.db.models.signals import post_save
 from django.urls import reverse
 from django.utils import timezone
 
@@ -117,7 +118,7 @@ def test_crea_una_reserva_con_su_parte(manager, catalogo):
     assert ida.vuelo == "AR 1234" and ida.hora_vuelo == time(10, 5)
     # En la hora de la operación (R5)
     assert timezone.localtime(ida.fecha_hora).strftime("%H:%M") == "10:30"
-    assert reserva.estado == "no_cubierta"
+    assert not reserva.cancelada
 
 
 def test_ida_y_vuelta_es_una_sola_reserva_con_dos_partes(manager, catalogo):
@@ -405,13 +406,40 @@ def test_cancela_con_motivo_quien_y_cuando(manager, catalogo):
         reverse("reservas:cancelar", args=[reserva.pk]), {"motivo": "El cliente avisó"}
     )
     assert respuesta.status_code == 302
-    assert reserva.cancelada and reserva.estado == "cancelada"
+    assert reserva.cancelada
     for parte in reserva.partes.all():
         assert parte.motivo_cancelacion == "El cliente avisó"
         assert parte.cancelada_por.username == "manager"
         assert parte.cancelada is not None
     # No se borra
     assert Reserva.objects.filter(pk=reserva.pk).exists()
+
+
+def test_cancelar_guarda_cada_parte_para_el_registro_de_cambios(
+    manager, catalogo, django_user_model
+):
+    # El registro de cambios escucha post_save (RF10.3, ADR 0003)
+    reserva = crear(
+        manager,
+        catalogo,
+        sentido="ida_y_vuelta",
+        vuelta_fecha_hora=f"{MANIANA}T18:00",
+        vuelta_vuelo="AR 1235",
+        vuelta_hora_vuelo="19:40",
+    )
+    guardadas = []
+
+    def anotar(sender, instance, **kwargs):
+        guardadas.append(instance.parte)
+
+    post_save.connect(anotar, sender=ParteReserva)
+    try:
+        reserva.cancelar(
+            django_user_model.objects.get(username="manager"), "El cliente avisó"
+        )
+    finally:
+        post_save.disconnect(anotar, sender=ParteReserva)
+    assert sorted(guardadas) == ["ida", "vuelta"]
 
 
 def test_sin_motivo_no_cancela(manager, catalogo):

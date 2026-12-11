@@ -68,6 +68,8 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   `.env.example`; respaldo real de la base y primera prueba de restauración. Los tres
   roles de la base (ADR 0014), el contenedor de tareas programadas (ADR 0015), el correo
   saliente con msmtp y el control de latidos (ADR 0019).
+  La webapp queda solo dentro de la VPN hasta que el segundo paso (CU-01.02) esté
+  integrado. Recién entonces se abre el dominio público (R25).
 
 ## Fase 3 - Prueba de riesgo: tablet y GPS
 

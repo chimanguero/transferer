@@ -59,9 +59,13 @@ Reglas operativas:
   servicios. Un vehículo marcado no disponible que afecta servicios es otro.
 - **Estados derivados hacia abajo.** Los estados de la reserva son derivados (criterios
   de `docs/3-diseno/modelo-de-datos.md`). Los calcula el módulo que tiene los datos, que
-  lee hacia abajo.
+  lee hacia abajo. Reservas sabe solo si una reserva está cancelada. Despacho calcula el
+  estado completo con una función que recibe la reserva.
 - **Señales de Django.** No se usan para reaccionar entre módulos. Quedan solo para el
   registro de cambios (CU-10.03).
+- **Cambios que ve el registro.** En los modelos con registro de cambios (RF10.3) no se
+  usan `QuerySet.update()`, `bulk_update()` ni `bulk_create()`, que no disparan señales.
+  Cada cambio se guarda con `save()`, objeto por objeto.
 
 ## Consecuencias
 

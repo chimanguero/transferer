@@ -1,7 +1,7 @@
 import uuid
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Min, Q
 from django.utils import timezone
 
@@ -55,13 +55,6 @@ PARTES = {
     Sentido.VUELTA: [Parte.VUELTA],
     Sentido.IDA_Y_VUELTA: [Parte.IDA, Parte.VUELTA],
 }
-
-
-class Estado(models.TextChoices):
-    """Estado derivado de la reserva (estados.md). Los demás llegan con despacho."""
-
-    NO_CUBIERTA = "no_cubierta", "No cubierta"
-    CANCELADA = "cancelada", "Cancelada"
 
 
 class ReservaQuerySet(models.QuerySet):
@@ -159,15 +152,12 @@ class Reserva(models.Model):
 
     @property
     def cancelada(self):
-        """Cancelada cuando lo están todas sus partes (modelo de datos)."""
+        """Cancelada cuando lo están todas sus partes (modelo de datos).
+
+        Es lo único del estado que se sabe acá. El estado completo depende de los
+        servicios y lo calcula despacho (ADR 0003, estados derivados hacia abajo).
+        """
         return not self.partes_vigentes
-
-    @property
-    def estado(self):
-        return Estado.CANCELADA if self.cancelada else Estado.NO_CUBIERTA
-
-    def get_estado_display(self):
-        return Estado(self.estado).label
 
     @property
     def cancelacion(self):
@@ -189,11 +179,18 @@ class Reserva(models.Model):
             lista.append("Cobra la oficina y falta el monto.")
         return lista
 
+    @transaction.atomic
     def cancelar(self, usuario, motivo):
-        """Cancela sus partes vigentes con el motivo, quién y cuándo (CU-03.04)."""
-        self.partes.filter(cancelada__isnull=True).update(
-            cancelada=timezone.now(), cancelada_por=usuario, motivo_cancelacion=motivo
-        )
+        """Cancela sus partes vigentes con el motivo, quién y cuándo (CU-03.04).
+
+        Parte por parte con save(), para que el registro de cambios lo vea (ADR 0003).
+        """
+        ahora = timezone.now()
+        for parte in self.partes.filter(cancelada__isnull=True):
+            parte.cancelada = ahora
+            parte.cancelada_por = usuario
+            parte.motivo_cancelacion = motivo
+            parte.save()
 
 
 class ParteReserva(models.Model):
