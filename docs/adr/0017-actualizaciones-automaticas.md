@@ -23,6 +23,8 @@ versiones fijadas.
   - **Parches y versiones menores.** Se integran solos cuando las pruebas pasan, y el
     despliegue continuo (plan, paso 2.5) los lleva al servidor sin intervención.
   - **Versiones mayores.** Las revisa el administrador.
+  - **Versiones menores de Django y de django-allauth.** Las revisa el administrador,
+    porque cambian el comportamiento del ingreso y de la seguridad (ADR 0021).
   - **Actualizaciones con migraciones de la base.** Las revisa el administrador, aunque
     sean parches. Volver a la imagen anterior no deshace una migración, así que solo se
     despliega sola una actualización sin migraciones.

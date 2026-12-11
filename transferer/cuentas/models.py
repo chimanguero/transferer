@@ -134,6 +134,16 @@ class Usuario(AbstractUser):
         self.save(update_fields=["password", "contrasena_provisional"])
         return provisional
 
+    def restablecer_segundo_paso(self):
+        """Quita las llaves y los códigos y cierra sus sesiones (CU-01.08)."""
+        from allauth.mfa.models import Authenticator
+        from allauth.usersessions.models import UserSession
+
+        with transaction.atomic():
+            Authenticator.objects.filter(user=self).delete()
+            for sesion in UserSession.objects.filter(user=self):
+                sesion.end()
+
 
 class ChoferManager(models.Manager):
     @transaction.atomic

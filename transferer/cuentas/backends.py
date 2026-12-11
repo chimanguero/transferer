@@ -4,6 +4,7 @@ from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.models import Permission
 
 from .models import Rol
+from .red import desde_red_privada
 
 CATALOGOS = [
     "cliente",
@@ -37,6 +38,18 @@ PERMISOS = {
 
 class RolBackend(ModelBackend):
     """Autentica con usuario y contraseña. Los permisos salen solo del rol."""
+
+    def authenticate(self, request, username=None, password=None, **kwargs):
+        usuario = super().authenticate(request, username, password, **kwargs)
+        # Desde afuera de la red privada, el administrador recibe el mismo error que
+        # una contraseña incorrecta: no confirma ni la contraseña ni el rol (R25, R26).
+        if (
+            usuario is not None
+            and usuario.rol == Rol.ADMINISTRADOR
+            and (request is None or not desde_red_privada(request))
+        ):
+            return None
+        return usuario
 
     def user_can_authenticate(self, user):
         # Los choferes no ingresan a la web (CU-01.01)

@@ -12,7 +12,7 @@ from django.db import IntegrityError
 from django.test import RequestFactory
 from django.urls import reverse
 
-from tests.conftest import nuevo_usuario
+from tests.conftest import dar_llave, nuevo_usuario
 from transferer.catalogos.models import Vehiculo
 from transferer.configuracion.models import ElementoLista
 from transferer.cuentas.admin import UsuarioAdmin
@@ -390,6 +390,7 @@ def test_la_accion_del_panel_restablece_sin_mensajes(administrador):
 @pytest.mark.parametrize("rol", [Rol.DIRECCION, Rol.MANAGER])
 def test_un_ex_administrador_no_conserva_permisos(client, rol):
     usuario = Usuario.objects.create_superuser("inicial", None, "clave-de-prueba-larga")
+    dar_llave(usuario)
     assert usuario.has_perm("cuentas.add_usuario")
     usuario.rol = rol
     usuario.save()

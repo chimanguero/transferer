@@ -1,0 +1,11 @@
+{% extends "allauth/layouts/base.html" %}
+{% block body %}
+    <main class="mx-auto mt-16 max-w-md px-6 pb-16">
+        <p class="placa inline-block px-4 pt-2 pb-1.5 text-xl font-extrabold tracking-tight">Transferer</p>
+        {% include "mensajes.html" %}
+        <div class="mt-6">
+            {% block content %}
+            {% endblock content %}
+        </div>
+    </main>
+{% endblock body %}

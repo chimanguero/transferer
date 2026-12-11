@@ -1,4 +1,6 @@
 import pytest
+from allauth.mfa.models import Authenticator
+from django.core.cache import cache
 
 from transferer.cuentas.models import Rol, Usuario
 
@@ -9,7 +11,22 @@ def hasheo_rapido(settings):
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
-def nuevo_usuario(username, rol, **datos):
+@pytest.fixture(autouse=True)
+def cache_limpio():
+    """Los límites de intentos se cuentan en el caché; cada prueba arranca de cero."""
+    cache.clear()
+    yield
+    cache.clear()
+
+
+def dar_llave(usuario):
+    """Una llave de acceso registrada (el contenido no importa para estas pruebas)."""
+    return Authenticator.objects.create(
+        user=usuario, type=Authenticator.Type.WEBAUTHN, data={"name": "Llave de prueba"}
+    )
+
+
+def nuevo_usuario(username, rol, con_llave=True, **datos):
     usuario = Usuario.objects.create_user(
         username=username,
         password="clave-de-prueba-larga",
@@ -19,6 +36,8 @@ def nuevo_usuario(username, rol, **datos):
         contrasena_provisional=datos.pop("contrasena_provisional", False),
         **datos,
     )
+    if con_llave:
+        dar_llave(usuario)
     return usuario
 
 

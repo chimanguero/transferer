@@ -1,0 +1,55 @@
+{% extends "mfa/recovery_codes/base.html" %}
+{% load allauth static %}
+{% block head_title %}
+    Códigos de recuperación
+{% endblock head_title %}
+{% block content %}
+    {% element h1 %}
+    Códigos de recuperación
+{% endelement %}
+<p class="mt-3">
+    Te quedan <strong class="numeros">{{ unused_codes|length }}</strong> de <span class="numeros">{{ total_count }}</span>. Sirven para entrar si perdés la llave. Cada uno, una sola vez.
+</p>
+{% if can_view_codes %}
+    <p class="mt-3 flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+        <span class="rombo"
+              aria-hidden="true"></span>Se muestran una sola vez. Guardalos fuera del sistema, por ejemplo impresos.
+    </p>
+    <div class="campo mt-4">
+        <label for="recovery_codes" class="block text-sm font-bold">Códigos sin usar</label>
+        {# djlint:off #}
+            <textarea id="recovery_codes" rows="{{ unused_codes|length }}" readonly class="numeros text-lg">{% for code in unused_codes %}{% if forloop.counter0 %}
+{% endif %}{{ code }}{% endfor %}</textarea>
+        {# djlint:on #}
+    </div>
+    <label class="mt-3 flex items-center gap-2 text-sm">
+        <input type="checkbox" id="codes_saved" class="size-5 accent-ruta">
+        Ya guardé mis códigos
+    </label>
+{% endif %}
+<div class="mt-5 flex flex-wrap gap-2">
+    {% if can_download_codes %}
+        <a href="{% url 'mfa_download_recovery_codes' %}"
+           class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Descargar</a>
+    {% endif %}
+    {% if can_generate_codes %}
+        <a href="{% url 'mfa_generate_recovery_codes' %}"
+           class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Generar códigos nuevos</a>
+    {% endif %}
+    <a href="{% url 'catalogos:cliente_lista' %}"
+       class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Continuar</a>
+</div>
+{% endblock content %}
+{% block extra_body %}
+    {{ block.super }}
+    <script src="{% static 'mfa/js/recovery_codes.js' %}"></script>
+    <script src="{% static 'account/js/onload.js' %}"></script>
+    <script data-allauth-onload="allauth.recoveryCodes.forms.viewForm"
+            type="application/json">{
+    "ids": {
+        "saveConfirmation": "codes_saved",
+        "recoveryCodes": "recovery_codes"
+    }
+}
+    </script>
+{% endblock extra_body %}

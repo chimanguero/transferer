@@ -1,0 +1,13 @@
+<nav aria-label="Acceso"
+     class="max-w-full overflow-x-auto border-b border-linea bg-chapa px-6">
+    <ul class="flex gap-1 text-sm whitespace-nowrap">
+        {% url 'cuentas:contrasena' as url_contrasena %}
+        {% url 'mfa_list_webauthn' as url_llaves %}
+        {% url 'mfa_view_recovery_codes' as url_codigos %}
+        {% url 'usersessions_list' as url_sesiones %}
+        {% include "cuentas/pestana.html" with url=url_contrasena texto="Contraseña" %}
+        {% include "cuentas/pestana.html" with url=url_llaves texto="Llaves de acceso" %}
+        {% include "cuentas/pestana.html" with url=url_codigos texto="Códigos de recuperación" %}
+        {% include "cuentas/pestana.html" with url=url_sesiones texto="Sesiones" %}
+    </ul>
+</nav>

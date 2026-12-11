@@ -406,7 +406,7 @@ def test_varios_periodos_se_cambian_y_se_borran(manager):
 def test_sin_ingresar_va_al_ingreso(client):
     respuesta = client.get(reverse("catalogos:cliente_lista"))
     assert respuesta.status_code == 302
-    assert respuesta.url.startswith(reverse("ingresar"))
+    assert respuesta.url.startswith(reverse("account_login"))
 
 
 def test_direccion_busca_y_consulta(direccion):

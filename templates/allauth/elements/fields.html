@@ -1,0 +1,12 @@
+{% for error in attrs.form.non_field_errors %}
+    <p class="flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+        <span class="rombo" aria-hidden="true"></span>{{ error }}
+    </p>
+{% endfor %}
+{% for campo in attrs.form %}
+    {% if campo.is_hidden %}
+        {{ campo }}
+    {% else %}
+        {% include "campo.html" %}
+    {% endif %}
+{% endfor %}
