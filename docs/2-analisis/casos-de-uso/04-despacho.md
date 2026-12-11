@@ -172,7 +172,7 @@ en parte. El registro de cambios guarda quién lo armó y cuándo (RF10.3).
    nombre de referencia, origen, destino, cantidad de pasajeros, tipo de traslado y
    modalidad.
 3. La manager elige una o varias reservas.
-4. El sistema arma las paradas con el origen y el destino de cada reserva y con el lugar
+4. El sistema arma las paradas con la subida y la bajada de cada reserva y con el lugar
    propio de los pasajeros que lo tienen (CU-03.03, 3D). Comparten parada de subida solo
    los pasajeros con el mismo lugar de subida y la misma hora. Los que bajan en el mismo
    lugar comparten parada de bajada. Una subida y una bajada en el mismo lugar van en
@@ -190,7 +190,8 @@ en parte. El registro de cambios guarda quién lo armó y cuándo (RF10.3).
 - **2A. No queda ninguna reserva sin cubrir en el día.**
   1. El sistema lo informa y no arma el servicio. Un servicio lleva al menos una reserva.
 - **3A. La reserva es de ida y vuelta.**
-  1. La manager elige la ida o la vuelta. Cada una se cubre con su propio servicio.
+  1. La manager elige la ida, la vuelta o las dos. Cada una es una reserva más del
+     servicio.
 - **3B. La reserva tiene más pasajeros de los que van en este servicio.**
   1. La manager reparte la reserva entre varios servicios (CU-04.05).
 - **4A. Dos reservas suben en el mismo lugar a horas distintas.**
@@ -199,7 +200,7 @@ en parte. El registro de cambios guarda quién lo armó y cuándo (RF10.3).
   1. El sistema arma una parada de bajada y una de subida, en el mismo lugar.
   2. La manager las ordena en el paso 5.
 - **5A. Una reserva baja antes de subir.**
-  1. Pasa cuando la parada de destino de una reserva queda antes que la de origen.
+  1. Pasa cuando la parada de bajada de una reserva queda antes que la de subida.
   2. El sistema no guarda e indica la reserva.
   3. Vuelve al paso 5.
 - **5B. La hora de fin no es posterior a la de inicio.**
@@ -207,6 +208,9 @@ en parte. El registro de cambios guarda quién lo armó y cuándo (RF10.3).
   2. Vuelve al paso 5.
 - **5C. El orden de las paradas no sigue la hora de sus reservas.**
   1. El sistema guarda sin advertencia.
+- **5D. La fecha y hora de una reserva cae fuera del horario estimado.**
+  1. El sistema no guarda e indica la reserva (RF4.10).
+  2. Vuelve al paso 5.
 - **6A. La manager cubre el servicio en el momento.**
   1. Le asigna vehículo, chofer o los dos (CU-04.06), o lo terceriza (CU-04.07).
 - **8A. El día ya está publicado.**
@@ -279,7 +283,7 @@ cuándo (RF10.3).
   5. En un día terminado, vale la nota "Días terminados" de `README.md`.
 - **3A. La manager suma una reserva.**
   1. La elige entre las no cubiertas o cubiertas en parte del día del servicio.
-  2. El sistema suma su origen y su destino a las paradas, como en CU-04.03, paso 4.
+  2. El sistema suma su subida y su bajada a las paradas, como en CU-04.03, paso 4.
 - **3B. La manager saca una reserva.**
   1. La reserva queda no cubierta, o cubierta en parte si está repartida (RF4.2).
   2. Las paradas que quedan sin reservas salen del itinerario.

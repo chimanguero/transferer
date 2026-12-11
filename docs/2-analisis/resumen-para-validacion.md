@@ -170,8 +170,8 @@ Otras palabras que aparecen en el documento:
   y las horas acumuladas de cada chofer para repartir el trabajo.
 - **Armar un servicio.** La manager elige una o varias reservas del día y el sistema arma
   las paradas. Comparten parada de subida solo los pasajeros que suben en el mismo lugar a
-  la misma hora. La manager ordena las paradas y carga la hora de inicio y de fin. Cada
-  sentido de una ida y vuelta va en su propio servicio.
+  la misma hora. La manager ordena las paradas y carga la hora de inicio y de fin. La ida
+  y la vuelta de una reserva van en el mismo servicio o en servicios distintos.
 - **Repartir una reserva.** Si un grupo no entra en un vehículo, la manager lo reparte
   entre varios servicios, con cuántos pasajeros van en cada uno, opcionalmente cuáles y,
   si cobra el chofer, cuánto cobra cada uno.
