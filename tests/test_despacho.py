@@ -709,14 +709,26 @@ def test_cambiar_el_destino_mueve_la_bajada_al_mismo_lugar_del_itinerario(
     ]
 
 
+def test_el_dia_es_la_fecha_local_del_inicio(db):
+    # A las 22 en la hora de la operación ya es el día siguiente en UTC
+    servicio = Servicio.objects.create(
+        inicio_estimado=en("22:00"), fin_estimado=en("23:00")
+    )
+    assert servicio.dia == DIA
+    otro_dia = DIA + timedelta(days=1)
+    servicio.inicio_estimado = en("10:00", otro_dia)
+    servicio.fin_estimado = en("11:00", otro_dia)
+    servicio.save(update_fields=["inicio_estimado", "fin_estimado"])
+    servicio.refresh_from_db()
+    assert servicio.dia == otro_dia
+
+
 # Reglas en la base
 
 
 def test_el_fin_posterior_al_inicio_esta_en_la_base(db):
     with pytest.raises(IntegrityError), transaction.atomic():
-        Servicio.objects.create(
-            dia=DIA, inicio_estimado=en("10:00"), fin_estimado=en("09:00")
-        )
+        Servicio.objects.create(inicio_estimado=en("10:00"), fin_estimado=en("09:00"))
 
 
 def test_un_servicio_tercerizado_no_lleva_vehiculo_en_la_base(db, flota):
@@ -725,7 +737,6 @@ def test_un_servicio_tercerizado_no_lleva_vehiculo_en_la_base(db, flota):
     proveedor = Proveedor.objects.create(nombre="Remises de prueba")
     with pytest.raises(IntegrityError), transaction.atomic():
         Servicio.objects.create(
-            dia=DIA,
             inicio_estimado=en("10:00"),
             fin_estimado=en("11:00"),
             proveedor=proveedor,
@@ -735,7 +746,7 @@ def test_un_servicio_tercerizado_no_lleva_vehiculo_en_la_base(db, flota):
 
 def test_el_orden_es_unico_entre_las_paradas_del_itinerario(db, datos):
     servicio = Servicio.objects.create(
-        dia=DIA, inicio_estimado=en("10:00"), fin_estimado=en("11:00")
+        inicio_estimado=en("10:00"), fin_estimado=en("11:00")
     )
     Parada.objects.create(
         servicio=servicio, orden=1, lugar=datos["hotel"], retirada=timezone.now()

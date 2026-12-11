@@ -109,7 +109,6 @@ class ItinerarioForm(forms.ModelForm):
         if self.errors:
             return datos
         # El ModelForm copia los datos a la instancia recién después de clean()
-        self.instance.dia = self.dia
         self.instance.inicio_estimado = datos["inicio_estimado"]
         self.instance.fin_estimado = datos["fin_estimado"]
         antes = []
