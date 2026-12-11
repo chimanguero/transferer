@@ -30,11 +30,6 @@ def desarrollo(settings):
     settings.DEBUG = True
 
 
-@pytest.fixture(autouse=True)
-def desarrollo(settings):
-    settings.DEBUG = True
-
-
 def cantidades():
     return {modelo.__name__: modelo.objects.count() for modelo in MODELOS}
 

@@ -21,10 +21,6 @@ from transferer.catalogos.models import Cliente, Lugar
 from .forms import CancelarForm, ReservaForm, contactos_para
 from .models import ParteReserva, Reserva
 
-# Sin despacho, la reserva vigente no está cubierta. El estado completo lo calcula
-# despacho con sus servicios (ADR 0003); reservas solo sabe si está cancelada.
-ESTADOS = [("no_cubierta", "No cubierta"), ("cancelada", "Cancelada")]
-
 
 def con_parte(**filtro):
     """Alguna parte de la reserva cumple el filtro."""
@@ -83,20 +79,14 @@ class Lista(EstadoMixin, ReservaMixin, ListView):
             valor = pedido.get(campo)
             if valor:
                 reservas = reservas.filter(**{campo: valor})
-        estado = pedido.get("estado")
-        vigente = con_parte(cancelada__isnull=True)
-        if estado == "cancelada":
-            reservas = reservas.filter(~vigente)
-        elif estado == "no_cubierta":
-            reservas = reservas.filter(vigente)
-        return reservas
+        return self.filtrar_estado(reservas, pedido.get("estado"))
 
     def filtros(self):
         lugares = [(lugar.pk, lugar.nombre) for lugar in Lugar.objects.all()]
         return [
             ("cliente", "Cliente", [(c.pk, c.nombre) for c in Cliente.objects.all()]),
             ("tipo_traslado", "Tipo de traslado", Reserva.TipoTraslado.choices),
-            ("estado", "Estado", ESTADOS),
+            ("estado", "Estado", self.estados),
             ("origen", "Origen", lugares),
             ("destino", "Destino", lugares),
         ]
