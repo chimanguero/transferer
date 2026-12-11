@@ -4,10 +4,11 @@ import pytest
 from django.core.management import call_command
 
 from transferer.catalogos.models import Cliente, Contacto, Lugar, Proveedor, Vehiculo
+from transferer.cuentas.models import Chofer, Usuario
 
 pytestmark = pytest.mark.django_db
 
-MODELOS = [Cliente, Contacto, Proveedor, Lugar, Vehiculo]
+MODELOS = [Cliente, Contacto, Proveedor, Lugar, Vehiculo, Chofer]
 
 
 def cantidades():
@@ -29,3 +30,8 @@ def test_correrlo_dos_veces_no_duplica():
 def test_hay_lugares_de_los_dos_paises():
     call_command("datos_demo")
     assert set(Lugar.objects.values_list("pais", flat=True)) == {"AR", "CL"}
+
+
+def test_no_crea_usuarios_de_la_web():
+    call_command("datos_demo")
+    assert not Usuario.objects.exclude(rol="chofer").exists()

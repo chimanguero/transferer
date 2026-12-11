@@ -1,0 +1,37 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Choferes - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'cuentas:chofer_lista' %}" class="text-tinta-suave">Choferes</a>
+        </p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">
+            {% if object %}
+                Modificar {{ object }}
+            {% else %}
+                Nuevo chofer
+            {% endif %}
+        </h1>
+        {% if not object %}
+            <p class="mt-2 text-sm text-tinta-suave">
+                El chofer no tiene contraseña. Elige su PIN la primera vez que toma turno en la tablet.
+            </p>
+        {% endif %}
+        <form method="post" class="mt-5 flex flex-col gap-4" novalidate>
+            {% csrf_token %}
+            {% for campo in form %}
+                {% include "campo.html" %}
+            {% endfor %}
+            <div class="flex gap-2">
+                <button type="submit"
+                        class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                    Guardar
+                </button>
+                <a href="{% if object %}{% url 'cuentas:chofer_detalle' object.pk %}{% else %}{% url 'cuentas:chofer_lista' %}{% endif %}"
+                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Cancelar</a>
+            </div>
+        </form>
+    </main>
+{% endblock pagina %}

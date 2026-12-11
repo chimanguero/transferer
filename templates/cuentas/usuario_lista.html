@@ -1,0 +1,52 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Usuarios - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-4xl p-6">
+        <h1 class="text-2xl font-extrabold tracking-tight">Usuarios</h1>
+        <p class="mt-2 text-sm text-tinta-suave">
+            Para un usuario que olvidó su contraseña. Las altas y los roles los maneja el administrador.
+        </p>
+        <div class="mt-4 overflow-x-auto rounded-lg border border-linea bg-chapa">
+            <table class="w-full border-collapse text-left text-[0.9375rem]">
+                <thead class="bg-banquina/60 text-xs font-bold text-tinta-suave">
+                    <tr>
+                        <th scope="col" class="px-4 pt-2.5 pb-2">Usuario</th>
+                        <th scope="col" class="px-4 pt-2.5 pb-2">Nombre</th>
+                        <th scope="col" class="px-4 pt-2.5 pb-2">Rol</th>
+                        <th scope="col" class="px-4 pt-2.5 pb-2">
+                            <span class="sr-only">Acción</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-linea">
+                    {% for usuario in registros %}
+                        <tr class="{% if not usuario.is_active %}text-tinta-suave{% endif %}">
+                            <td class="px-4 py-3 font-bold">{{ usuario.username }}</td>
+                            <td class="px-4 py-3">
+                                {{ usuario.get_full_name }}
+                                {% if not usuario.is_active %}
+                                    <span class="ml-2 inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">Desactivado</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3">{{ usuario.get_rol_display }}</td>
+                            <td class="px-4 py-3 text-right">
+                                <form method="post"
+                                      action="{% url 'cuentas:usuario_restablecer' usuario.pk %}"
+                                      x-data
+                                      @submit="if (!confirm('¿Restablecer la contraseña de {{ usuario.username|escapejs }}? Se cierran sus sesiones.')) $event.preventDefault()">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="rounded-md border border-linea bg-chapa px-3 pt-2 pb-1.5 text-sm font-bold hover:bg-banquina">
+                                        Restablecer la contraseña
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+{% endblock pagina %}

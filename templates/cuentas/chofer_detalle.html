@@ -1,0 +1,58 @@
+{% extends "app.html" %}
+{% block titulo %}
+    {{ chofer }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-3xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'cuentas:chofer_lista' %}" class="text-tinta-suave">Choferes</a>
+        </p>
+        <div class="mt-1 flex flex-wrap items-center gap-3">
+            <h1 class="text-2xl font-extrabold tracking-tight">{{ chofer }}</h1>
+            {% if not chofer.activo %}
+                <span class="inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">Desactivado</span>
+            {% endif %}
+        </div>
+        <dl class="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 rounded-lg border border-linea bg-chapa p-5">
+            <dt class="text-sm font-bold text-tinta-suave">Teléfono</dt>
+            <dd class="numeros">
+                {{ chofer.telefono }}
+            </dd>
+            <dt class="text-sm font-bold text-tinta-suave">Vehículo habitual</dt>
+            <dd>
+                {% if chofer.vehiculo_habitual %}
+                    <span class="numeros">{{ chofer.vehiculo_habitual }}</span>
+                    {% if not chofer.vehiculo_habitual.activo %}(desactivado){% endif %}
+                {% else %}
+                    -
+                {% endif %}
+            </dd>
+            <dt class="text-sm font-bold text-tinta-suave">PIN</dt>
+            <dd>
+                {% if chofer.pin %}
+                    Elegido
+                {% else %}
+                    Todavía no eligió su PIN. Lo elige la primera vez que toma turno, con señal.
+                {% endif %}
+            </dd>
+        </dl>
+        {% if puede_cambiar %}
+            <div class="mt-5 flex flex-wrap gap-2">
+                <a href="{% url 'cuentas:chofer_editar' chofer.pk %}"
+                   class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Modificar</a>
+                <form method="post"
+                      action="{% if chofer.activo %}{% url 'cuentas:chofer_desactivar' chofer.pk %}{% else %}{% url 'cuentas:chofer_activar' chofer.pk %}{% endif %}">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold hover:bg-banquina">
+                        {% if chofer.activo %}
+                            Desactivar
+                        {% else %}
+                            Activar
+                        {% endif %}
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </main>
+{% endblock pagina %}
