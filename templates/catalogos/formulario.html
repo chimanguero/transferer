@@ -1,0 +1,39 @@
+{% extends "app.html" %}
+{% block titulo %}
+    {{ catalogo.titulo }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    {% include "catalogos/pestanas.html" %}
+    <main class="max-w-xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'catalogos:'|add:catalogo.slug|add:'_lista' %}"
+               class="text-tinta-suave">{{ catalogo.titulo }}</a>
+        </p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">
+            {% if object %}
+                Modificar {{ object }}
+            {% else %}
+                Nuevo
+            {% endif %}
+        </h1>
+        <form method="post" class="mt-5 flex flex-col gap-4" novalidate>
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+                <p class="flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+                    <span class="rombo" aria-hidden="true"></span>{{ error }}
+                </p>
+            {% endfor %}
+            {% for campo in form %}
+                {% include "campo.html" %}
+            {% endfor %}
+            <div class="flex gap-2">
+                <button type="submit"
+                        class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                    Guardar
+                </button>
+                <a href="{% if object %}{% url 'catalogos:'|add:catalogo.slug|add:'_detalle' object.pk %}{% else %}{% url 'catalogos:'|add:catalogo.slug|add:'_lista' %}{% endif %}"
+                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Cancelar</a>
+            </div>
+        </form>
+    </main>
+{% endblock pagina %}

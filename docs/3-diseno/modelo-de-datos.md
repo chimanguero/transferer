@@ -202,15 +202,15 @@ erDiagram
         uuid id PK
         texto nombre
         texto tipo "agencia, hotel, empresa o particular"
-        texto telefono
-        texto email
-        texto documento "opcional"
-        texto condicion_iva "opcional"
+        texto telefono "optativo"
+        texto email "optativo"
+        texto documento "optativo"
+        texto condicion_iva "optativo"
         bool activo
     }
     Contacto {
         uuid id PK
-        uuid cliente_id FK "opcional"
+        uuid cliente_id FK "optativo"
         texto nombre
         texto telefono
         bool activo
@@ -218,8 +218,8 @@ erDiagram
     Proveedor {
         uuid id PK
         texto nombre
-        texto telefono
-        texto email
+        texto telefono "optativo"
+        texto email "optativo"
         bool activo
     }
     Lugar {
@@ -250,8 +250,8 @@ erDiagram
 |---|---|---|
 | **Cliente** | CHECK: `tipo` en la lista. | Los datos fiscales son optativos. |
 | **Contacto** | FK optativa a Cliente (CU-02.04). | |
-| **Lugar** | CHECK: `pais` en AR o CL. FK a un elemento de la lista de tipos de lugar. | Un lugar de Chile hace que la reserva cruce la frontera (R4). |
-| **Vehiculo** | `patente` única. CHECK: `capacidad` mayor que cero. | |
+| **Lugar** | CHECK: `pais` en AR o CL. FK a ElementoLista. | El tipo es un elemento de la lista de tipos de lugar. Lo controla la aplicación. Un lugar de Chile hace que la reserva cruce la frontera (R4). |
+| **Vehiculo** | `patente` única. CHECK: `capacidad` mayor que cero. FK a ElementoLista. | La categoría es un elemento de la lista de categorías de vehículo. Lo controla la aplicación. |
 | **PeriodoNoDisponible** | CHECK: `hasta` posterior a `desde`. | Un vehículo puede tener varios (RF2.7, CU-02.06). |
 
 ## Módulo 3. Reservas

@@ -1,0 +1,93 @@
+{% extends "app.html" %}
+{% load catalogos %}
+{% block titulo %}
+    {{ catalogo.titulo }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    {% include "catalogos/pestanas.html" %}
+    <main class="p-6">
+        <div class="mb-4 flex flex-wrap items-center gap-4">
+            <h1 class="text-2xl font-extrabold tracking-tight">{{ catalogo.titulo }}</h1>
+            {% if puede_agregar %}
+                <a href="{% url 'catalogos:'|add:catalogo.slug|add:'_nuevo' %}"
+                   class="ml-auto rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Nuevo</a>
+            {% endif %}
+        </div>
+        <form method="get"
+              role="search"
+              class="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-linea bg-chapa p-4">
+            <div class="campo min-w-60 flex-1">
+                <label for="q" class="block text-sm font-bold">Buscar</label>
+                <input type="search" id="q" name="q" value="{{ request.GET.q }}">
+            </div>
+            {% for filtro, opciones, elegido in filtros %}
+                <div class="campo min-w-44">
+                    <label for="f-{{ filtro.nombre }}"
+                           class="block text-sm font-bold">{{ filtro.titulo }}</label>
+                    <select id="f-{{ filtro.nombre }}" name="{{ filtro.nombre }}">
+                        <option value="">Todos</option>
+                        {% for valor, etiqueta in opciones %}
+                            <option value="{{ valor }}"
+                                    {% if elegido == valor|stringformat:'s' %}selected{% endif %}>
+                                {{ etiqueta }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endfor %}
+            <label class="flex items-center gap-2 pb-2 text-sm">
+                <input type="checkbox"
+                       name="desactivados"
+                       value="1"
+                       class="size-5 accent-ruta"
+                       {% if request.GET.desactivados %}checked{% endif %}>
+                Ver también los desactivados
+            </label>
+            <button type="submit"
+                    class="rounded-md border-2 border-tinta bg-chapa px-4 pt-2 pb-1.5 text-sm font-bold hover:bg-banquina">
+                Buscar
+            </button>
+        </form>
+        {% if registros %}
+            <div class="overflow-x-auto rounded-lg border border-linea bg-chapa">
+                <table class="w-full border-collapse text-left text-[0.9375rem]">
+                    <thead class="bg-banquina/60 text-xs font-bold text-tinta-suave">
+                        <tr>
+                            {% for titulo, campo in catalogo.columnas %}
+                                <th scope="col" class="px-4 pt-2.5 pb-2">{{ titulo }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-linea">
+                        {% for registro in registros %}
+                            <tr class="hover:bg-banquina/50 {% if not registro.activo %}text-tinta-suave{% endif %}">
+                                {% for titulo, campo in catalogo.columnas %}
+                                    <td class="px-4 py-3">
+                                        {% if forloop.first %}
+                                            <a href="{% url 'catalogos:'|add:catalogo.slug|add:'_detalle' registro.pk %}"
+                                               class="font-bold whitespace-nowrap text-tinta">{{ registro|atributo:campo }}</a>
+                                            {% if not registro.activo %}
+                                                <span class="ml-2 inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">Desactivado</span>
+                                            {% endif %}
+                                        {% else %}
+                                            {{ registro|atributo:campo|con_marca|default:"" }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="rounded-lg border border-linea bg-chapa p-6 text-tinta-suave">
+                {% if request.GET.q or request.GET.desactivados %}
+                    No hay resultados para esa búsqueda.
+                {% else %}
+                    Todavía no hay registros.
+                    {% if puede_agregar %}Se cargan con el botón Nuevo.{% endif %}
+                {% endif %}
+            </p>
+        {% endif %}
+    </main>
+{% endblock pagina %}

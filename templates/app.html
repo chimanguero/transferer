@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block contenido %}
+    <header class="bg-ruta text-chapa">
+        <div class="flex min-h-18 flex-wrap items-center gap-x-8 gap-y-2 px-6 py-3">
+            <a href="{% url 'inicio' %}"
+               class="placa px-4 pt-2 pb-1.5 text-xl font-extrabold tracking-tight no-underline">Transferer</a>
+            <nav aria-label="Principal" class="max-w-full overflow-x-auto">
+                <ul class="flex gap-6 pt-1 pb-3 text-base whitespace-nowrap">
+                    <li>
+                        <a href="{% url 'catalogos:cliente_lista' %}"
+                           {% if request.resolver_match.app_name == 'catalogos' %}aria-current="page" class="font-extrabold underline decoration-2 underline-offset-8"{% else %}class="text-ruta-filete no-underline hover:text-chapa"{% endif %}>Catálogos</a>
+                    </li>
+                </ul>
+            </nav>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'salir' %}" class="ml-auto">
+                    {% csrf_token %}
+                    <span class="mr-3 text-sm text-ruta-filete">{{ user.get_username }}</span>
+                    <button type="submit"
+                            class="rounded-md border-2 border-chapa px-3 pt-1.5 pb-1 text-sm font-bold hover:bg-ruta-oscuro">
+                        Salir
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </header>
+    {% if messages %}
+        <ul class="flex flex-col gap-2 px-6 pt-4" aria-live="polite">
+            {% for mensaje in messages %}
+                <li class="flex items-center rounded-md border-2 px-4 pt-2.5 pb-2 text-sm font-bold {% if mensaje.level_tag == 'warning' or mensaje.level_tag == 'error' %}border-tinta bg-rombo-claro{% else %}border-ruta bg-ruta-claro text-ruta-oscuro{% endif %}">
+                    {% if mensaje.level_tag == "warning" or mensaje.level_tag == "error" %}
+                        <span class="rombo" aria-hidden="true"></span>
+                    {% endif %}
+                    {{ mensaje }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% block pagina %}
+    {% endblock pagina %}
+{% endblock contenido %}

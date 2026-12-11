@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}
+    Ingresar - Transferer
+{% endblock titulo %}
+{% block contenido %}
+    <main class="mx-auto mt-16 max-w-sm px-6">
+        <p class="placa inline-block px-4 pt-2 pb-1.5 text-xl font-extrabold tracking-tight">Transferer</p>
+        <h1 class="mt-6 text-2xl font-extrabold tracking-tight">Ingresar</h1>
+        <form method="post" class="mt-6 flex flex-col gap-4">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <p class="flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+                    <span class="rombo"
+                          aria-hidden="true"></span>El usuario o la contraseña no coinciden.
+                </p>
+            {% endif %}
+            {% include "campo.html" with campo=form.username %}
+            {% include "campo.html" with campo=form.password %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit"
+                    class="rounded-md bg-ruta px-4 pt-3 pb-2.5 font-bold text-chapa hover:bg-ruta-oscuro">
+                Ingresar
+            </button>
+        </form>
+    </main>
+{% endblock contenido %}

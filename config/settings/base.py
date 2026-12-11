@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.gis",
+    "django.contrib.postgres",
     # Módulos, de la capa más baja a la más alta (ADR 0003)
     "transferer.configuracion",
     "transferer.catalogos",
@@ -91,6 +92,11 @@ LANGUAGE_CODE = "es-ar"
 TIME_ZONE = env("ZONA_HORARIA")
 USE_I18N = True
 USE_TZ = True
+
+# Ingreso provisorio hasta CU-01 (verificación en dos pasos)
+LOGIN_URL = "ingresar"
+LOGIN_REDIRECT_URL = "catalogos:cliente_lista"
+LOGOUT_REDIRECT_URL = "ingresar"
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"

@@ -1,0 +1,11 @@
+<nav aria-label="Catálogos"
+     class="max-w-full overflow-x-auto border-b border-linea bg-chapa px-6">
+    <ul class="flex gap-1 text-sm whitespace-nowrap">
+        {% for c in catalogos %}
+            <li>
+                <a href="{% url 'catalogos:'|add:c.slug|add:'_lista' %}"
+                   {% if c.slug == catalogo.slug %}aria-current="page" class="block border-b-4 border-ruta px-3 pt-3 pb-2 font-extrabold text-tinta no-underline"{% else %}class="block border-b-4 border-transparent px-3 pt-3 pb-2 text-tinta-suave no-underline hover:text-tinta"{% endif %}>{{ c.titulo }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>
