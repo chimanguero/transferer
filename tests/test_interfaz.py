@@ -2,6 +2,7 @@ import json
 
 import pytest
 from django.contrib.staticfiles import finders
+from django.template.loader import render_to_string
 from django.urls import reverse
 
 BIBLIOTECAS = [
@@ -10,7 +11,11 @@ BIBLIOTECAS = [
     "vendor/maplibre/maplibre-gl.mjs",
     "vendor/maplibre/maplibre-gl-worker.mjs",
     "vendor/maplibre/maplibre-gl.css",
+    "vendor/fuentes/overpass/overpass-latin.woff2",
+    "vendor/fuentes/overpass-mono/overpass-mono-latin.woff2",
 ]
+
+MUESTRARIO = ["muestrario/despacho.html", "muestrario/servicio-iniciado.html"]
 
 
 @pytest.mark.parametrize("archivo", BIBLIOTECAS)
@@ -47,3 +52,8 @@ def test_el_service_worker_se_sirve_en_la_raiz_sin_cache(client):
 
 def test_la_pagina_sin_conexion(client):
     assert client.get(reverse("sin_conexion")).status_code == 200
+
+
+@pytest.mark.parametrize("plantilla", MUESTRARIO)
+def test_el_muestrario_se_arma(plantilla):
+    assert "Muestrario" in render_to_string(plantilla)

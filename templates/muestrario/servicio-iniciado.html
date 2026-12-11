@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block titulo %}
+    Servicio iniciado - Muestrario - Transferer
+{% endblock titulo %}
+{% block clase_cuerpo %}
+    min-h-screen
+{% endblock clase_cuerpo %}
+{% block contenido %}
+    <div x-data="{ noche: new URLSearchParams(location.search).get('tema') === 'noche' }"
+         :data-tema="noche ? 'noche' : 'dia'"
+         data-tema="dia"
+         class="flex min-h-screen flex-col bg-banquina text-xl text-tinta noche:bg-asfalto noche:text-reflectivo">
+        <header class="flex min-h-20 flex-wrap items-center gap-x-6 gap-y-2 bg-ruta px-5 py-3 text-chapa noche:bg-ruta-oscuro">
+            <p class="placa numeros px-4 pt-2 pb-1.5 text-2xl font-bold">S-0412</p>
+            <p class="text-lg">
+                <span class="numeros font-bold">07:30</span> <span class="separador">·</span> <span class="numeros">AF 117 RD</span> <span class="separador">·</span> Marta Ibáñez
+            </p>
+            <p class="ml-auto flex items-center gap-2 rounded-md border-2 border-ruta-filete/60 px-3 pt-1.5 pb-1 text-base font-bold">
+                <svg aria-hidden="true"
+                     width="22"
+                     height="22"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2.5"
+                     stroke-linecap="round">
+                    <path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4 2 22" />
+                </svg>
+                Versión 3 <span class="separador">·</span> Sin señal <span class="separador">·</span> 2 hechos por enviar <span class="separador">·</span> sincronizó 07:48
+            </p>
+        </header>
+        <main class="grid flex-1 gap-5 p-5 lg:grid-cols-[1fr_24rem]">
+            <section aria-labelledby="titulo-parada" class="flex flex-col gap-5">
+                <div class="placa flex flex-wrap items-end gap-x-6 gap-y-3 px-8 pt-6 pb-7">
+                    <div class="min-w-0 flex-1">
+                        <h1 id="titulo-parada"
+                            class="text-5xl leading-tight font-extrabold tracking-tight">Hostal Los Ñires</h1>
+                        <p class="mt-1 text-xl">Pasaje Las Lengas 214</p>
+                        <p class="mt-2 text-lg text-ruta-filete">Llegada automática 07:52</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="button"
+                                class="flex min-h-24 min-w-24 flex-col items-center justify-center gap-1 rounded-lg bg-chapa px-5 text-lg font-bold text-ruta hover:bg-ruta-claro noche:border-2 noche:border-chapa noche:bg-ruta-oscuro noche:text-chapa">
+                            <svg aria-hidden="true"
+                                 width="32"
+                                 height="32"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2.5"
+                                 stroke-linejoin="round">
+                                <path d="m3 11 18-8-8 18-2-8z" />
+                            </svg>
+                            Navegar
+                        </button>
+                        <button type="button"
+                                class="flex min-h-24 min-w-24 flex-col items-center justify-center gap-1 rounded-lg border-2 border-chapa px-5 text-lg font-bold hover:bg-ruta-oscuro">
+                            Anular llegada
+                        </button>
+                    </div>
+                </div>
+                <h2 class="text-lg font-bold text-tinta-suave noche:text-ruta-filete">Suben en esta parada</h2>
+                <ul class="flex flex-col gap-4">
+                    <li class="flex flex-wrap items-center gap-4 rounded-lg border border-linea bg-chapa p-4 noche:border-asfalto-claro noche:bg-asfalto-claro">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-2xl font-extrabold">Familia Benítez</p>
+                            <p class="text-lg text-tinta-suave noche:text-ruta-filete">
+                                <span class="numeros">4</span> pasajeros <span class="separador">·</span> Traslado al puerto
+                            </p>
+                        </div>
+                        <button type="button"
+                                class="min-h-24 min-w-36 rounded-lg bg-ruta px-6 text-2xl font-extrabold text-chapa hover:bg-ruta-oscuro">
+                            A bordo <span class="numeros">4</span>
+                        </button>
+                        <button type="button"
+                                class="min-h-24 min-w-36 rounded-lg border-2 border-tinta bg-chapa px-6 text-2xl font-bold hover:bg-banquina noche:border-reflectivo noche:bg-asfalto noche:hover:bg-asfalto-claro">
+                            Ausente
+                        </button>
+                        <button type="button"
+                                aria-label="Llamar al contacto de Familia Benítez"
+                                class="flex min-h-24 min-w-24 items-center justify-center rounded-lg border-2 border-tinta bg-chapa hover:bg-banquina noche:border-reflectivo noche:bg-asfalto">
+                            <svg aria-hidden="true"
+                                 width="34"
+                                 height="34"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2.5"
+                                 stroke-linejoin="round">
+                                <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2" />
+                            </svg>
+                        </button>
+                    </li>
+                    <li class="flex flex-wrap items-center gap-4 rounded-lg border-2 border-ruta bg-ruta-claro p-4 noche:bg-asfalto-claro">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-2xl font-extrabold">Grupo Koch</p>
+                            <p class="text-lg text-tinta-suave noche:text-ruta-filete">
+                                <span class="numeros">3</span> pasajeros <span class="separador">·</span> Traslado al puerto
+                            </p>
+                        </div>
+                        <p class="flex min-h-24 items-center gap-2 px-2 text-2xl font-extrabold text-ruta noche:text-reflectivo">
+                            <svg aria-hidden="true"
+                                 width="30"
+                                 height="30"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="3"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <path d="m4 12 5 5L20 6" />
+                            </svg>
+                            A bordo <span class="numeros">3</span> <span class="separador">·</span> 07:54
+                        </p>
+                        <button type="button"
+                                class="min-h-24 min-w-36 rounded-lg border-2 border-tinta bg-chapa px-6 text-xl font-bold hover:bg-banquina noche:border-reflectivo noche:bg-asfalto">
+                            Anular
+                        </button>
+                    </li>
+                </ul>
+            </section>
+            <aside aria-labelledby="titulo-paradas"
+                   class="rounded-lg border border-linea bg-chapa p-5 noche:border-asfalto-claro noche:bg-asfalto-claro">
+                <h2 id="titulo-paradas" class="text-lg font-bold">Paradas</h2>
+                <ol class="relative mt-4 flex flex-col gap-6 before:absolute before:top-4 before:bottom-4 before:left-[2.1rem] before:w-1.5 before:bg-ruta">
+                    <li class="relative flex items-start gap-4 text-tinta-suave noche:text-ruta-filete">
+                        <span class="mojon text-lg">07:30</span>
+                        <div>
+                            <p class="flex items-center gap-2 font-bold">
+                                <svg aria-hidden="true"
+                                     width="22"
+                                     height="22"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="3"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+                                    <path d="m4 12 5 5L20 6" />
+                                </svg>
+                                Hotel Bahía Lenga
+                            </p>
+                            <p class="text-lg">Llegada 07:34 <span class="separador">·</span> <span class="whitespace-nowrap">2 reservas a bordo</span></p>
+                        </div>
+                    </li>
+                    <li class="relative flex items-start gap-4" aria-current="step">
+                        <span class="mojon text-lg !border-ruta !bg-ruta !text-chapa">07:50</span>
+                        <div>
+                            <p class="text-2xl font-extrabold">Hostal Los Ñires</p>
+                            <p class="text-lg font-bold">Acá estás <span class="separador">·</span> falta 1 reserva</p>
+                        </div>
+                    </li>
+                    <li class="relative flex items-start gap-4">
+                        <span class="mojon text-lg">08:15</span>
+                        <div>
+                            <p class="font-bold">Puerto, terminal de cruceros</p>
+                            <p class="text-lg text-tinta-suave noche:text-ruta-filete">Bajan 4 reservas</p>
+                        </div>
+                    </li>
+                </ol>
+                <div class="mt-8 border-t border-linea pt-4 noche:border-asfalto">
+                    <h2 class="text-lg font-bold">Falta registrar</h2>
+                    <ul class="mt-2 flex flex-col gap-1 text-lg">
+                        <li>A bordo o ausente de Familia Benítez</li>
+                        <li>Llegada al puerto</li>
+                        <li>Entrega de 4 reservas en el puerto</li>
+                    </ul>
+                </div>
+            </aside>
+        </main>
+        <div role="group"
+             aria-label="Tema del muestrario"
+             class="fixed bottom-4 left-4 flex items-center gap-2 rounded-md border-2 border-tinta bg-chapa p-1 pl-3 text-sm text-tinta">
+            <span class="font-bold">Muestrario con datos inventados</span>
+            <button type="button"
+                    class="rounded px-3 pt-1.5 pb-1"
+                    :class="{ 'bg-tinta text-chapa font-bold': !noche }"
+                    :aria-pressed="!noche"
+                    @click="noche = false">Día</button>
+            <button type="button"
+                    class="rounded px-3 pt-1.5 pb-1"
+                    :class="{ 'bg-tinta text-chapa font-bold': noche }"
+                    :aria-pressed="noche"
+                    @click="noche = true">Noche</button>
+        </div>
+    </div>
+{% endblock contenido %}

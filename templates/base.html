@@ -5,7 +5,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block titulo %}Transferer{% endblock titulo %}</title>
-        <meta name="theme-color" content="#0f172a">
+        <meta name="theme-color" content="#0b6b45">
         <link rel="manifest" href="{% url 'manifiesto' %}">
         <link rel="icon"
               href="{% static 'iconos/icono.svg' %}"
@@ -18,7 +18,7 @@
         {% block cabecera %}
         {% endblock cabecera %}
     </head>
-    <body class="min-h-screen bg-white text-slate-900"
+    <body class="{% block clase_cuerpo %}min-h-screen bg-banquina text-tinta{% endblock clase_cuerpo %}"
           hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
         {% block contenido %}
         {% endblock contenido %}
