@@ -34,7 +34,7 @@ sí:
 
 **Parte.** La ida o la vuelta de una reserva. Una reserva de ida o de vuelta tiene una
 parte, y una de ida y vuelta, dos. Cada parte tiene su fecha y hora, su vuelo, si lo
-lleva, y su cancelación.
+lleva, y su cancelación. En una de ida y vuelta, la vuelta va del destino al origen.
 
 **Estado de la reserva.** Se deriva de los servicios que la cubren y de su cancelación.
 Los estados y sus reglas se definen en los diagramas de estados.

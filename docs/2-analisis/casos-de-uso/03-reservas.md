@@ -206,10 +206,10 @@ bajar a la tablet (5H).
      hasta que la manager lo resuelve. No lleva la marca de revisión.
   5. En los demás servicios que toca el cambio, sigue en 5C o 7A.
 - **6A. Un servicio dejaría de cubrir la reserva o de cumplir RF4.10.**
-  1. Pasa cuando un cambio de fecha, hora o cantidad de pasajeros deja a la reserva fuera
-     de lo que cubre el servicio. También cuando el servicio supera la capacidad del
-     vehículo. En un servicio tercerizado no se controla la capacidad (CU-04.04, 5C). Las
-     paradas de la reserva, cuando cambia su origen, su destino o su hora, siguen en 6E.
+  1. Pasa cuando un cambio de fecha u hora deja a la reserva fuera de lo que cubre el
+     servicio. También cuando el servicio supera la capacidad del vehículo. En un servicio
+     tercerizado no se controla la capacidad (CU-04.04, 5C). Las paradas de la reserva,
+     cuando cambia su origen, su destino o su hora, siguen en 6E.
   2. El sistema no guarda el cambio e indica la regla y el servicio que choca (RF4.10).
   3. La manager primero mueve la reserva: la saca del servicio (CU-04.04) o la reparte
      (CU-04.05). Después vuelve a cambiarla desde el paso 3.
