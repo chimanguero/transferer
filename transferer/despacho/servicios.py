@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from transferer.catalogos.models import PeriodoNoDisponible, Vehiculo
 from transferer.cuentas.models import Chofer
-from transferer.reservas.models import ParteReserva
+from transferer.reservas.models import Parte, ParteReserva, QuienCobra, Sentido
 
 from .models import Parada, ReservaEnServicio, Servicio
 
@@ -63,6 +63,16 @@ class ParadaPropuesta:
 def _cantidad(parte):
     # Sin reparto (1a), la parte va entera en un servicio (decisión 408)
     return parte.reserva.cantidad_pasajeros
+
+
+def monto_a_cobrar(parte):
+    """Cuando cobra el chofer, el monto entero va en el servicio de la ida; el de la
+    vuelta va sin monto (decisión 412). El reparto llega con CU-04.05."""
+    reserva = parte.reserva
+    vuelta = reserva.sentido == Sentido.IDA_Y_VUELTA and parte.parte == Parte.VUELTA
+    if reserva.quien_cobra != QuienCobra.CHOFER or vuelta:
+        return None, ""
+    return reserva.monto, reserva.moneda
 
 
 def itinerario_actual(servicio):
@@ -329,11 +339,14 @@ def guardar_itinerario(servicio, propuestas):
         if reserva_en_servicio.parte_reserva_id not in partes:
             reserva_en_servicio.delete()
     for parte, subida, bajada in partes.values():
+        monto, moneda = monto_a_cobrar(parte)
         ReservaEnServicio.objects.update_or_create(
             servicio=servicio,
             parte_reserva=parte,
             defaults={
                 "cantidad_pasajeros": _cantidad(parte),
+                "monto_a_cobrar": monto,
+                "moneda_a_cobrar": moneda,
                 "parada_subida": subida,
                 "parada_bajada": bajada,
             },

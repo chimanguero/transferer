@@ -50,6 +50,7 @@
                                     {% endif %}
                                     <span class="separador">·</span> <span class="numeros">{{ s.pasajeros }}</span> pax
                                 </span>
+                                {% if s.pendiente %}<span class="block truncate font-bold">Cambios pendientes</span>{% endif %}
                             </a>
                         {% endwith %}
                     {% empty %}

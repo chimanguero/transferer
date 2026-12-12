@@ -1,0 +1,25 @@
+{# CU-04.01, 2C: la última versión y los cambios pendientes del día #}
+<div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-linea px-6 py-3 text-sm {% if pendientes and not terminado %}bg-rombo-claro{% else %}bg-banquina/40{% endif %}">
+    {% if version %}
+        <span><strong>Versión <span class="numeros">{{ version.numero }}</span></strong>, publicada por {{ version.publicada_por.get_full_name }} el <span class="numeros">{{ version.publicada|date:"d/m H:i" }}</span>.</span>
+        {% if terminado %}
+            <span class="text-tinta-suave">El día terminó.</span>
+        {% elif pendientes %}
+            <span class="font-bold"><span class="rombo" aria-hidden="true"></span><span class="numeros">{{ pendientes }}</span> servicio{{ pendientes|pluralize }} con cambios pendientes de publicar.</span>
+            {% if perms.despacho.add_version %}
+                <a href="{% url 'despacho:cambios' %}?dia={{ dia|date:'Y-m-d' }}"
+                   class="rounded-md bg-ruta px-4 pt-2 pb-1.5 font-bold text-chapa no-underline hover:bg-ruta-oscuro">Publicar los cambios</a>
+            {% endif %}
+        {% else %}
+            <span class="text-tinta-suave">Sin cambios pendientes.</span>
+        {% endif %}
+    {% elif terminado %}
+        <span class="text-tinta-suave">El día terminó sin publicarse.</span>
+    {% else %}
+        <span class="font-bold">Sin publicar.</span>
+        {% if servicios and perms.despacho.add_version %}
+            <a href="{% url 'despacho:publicar' %}?dia={{ dia|date:'Y-m-d' }}"
+               class="rounded-md bg-ruta px-4 pt-2 pb-1.5 font-bold text-chapa no-underline hover:bg-ruta-oscuro">Publicar el día</a>
+        {% endif %}
+    {% endif %}
+</div>

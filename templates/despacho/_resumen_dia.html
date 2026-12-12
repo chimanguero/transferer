@@ -1,0 +1,31 @@
+{# Los destacados de un día en la semana y el mes (CU-04.01, 5) #}
+<ul class="flex flex-col gap-0.5 text-xs">
+    {% if c.version %}
+        <li>
+            Versión <span class="numeros">{{ c.version.numero }}</span>
+        </li>
+    {% elif c.servicios and not c.terminado %}
+        <li class="font-bold">Sin publicar</li>
+    {% endif %}
+    {% if c.pendientes %}
+        <li class="font-bold">
+            <span class="numeros">{{ c.pendientes }}</span> con cambios pendientes
+        </li>
+    {% endif %}
+    {% if c.en_conflicto %}
+        <li class="flex items-center font-bold">
+            <span class="rombo"
+                  aria-hidden="true"></span><span class="numeros">{{ c.en_conflicto }}</span>&nbsp;en conflicto
+        </li>
+    {% endif %}
+    {% if c.incompletos %}
+        <li class="font-bold">
+            <span class="numeros">{{ c.incompletos }}</span> sin vehículo o chofer
+        </li>
+    {% endif %}
+    {% if c.sin_cubrir %}
+        <li class="flex items-center font-bold">
+            <span class="rombo" aria-hidden="true"></span><span class="numeros">{{ c.sin_cubrir }}</span>&nbsp;reserva{{ c.sin_cubrir|pluralize }} sin cubrir
+        </li>
+    {% endif %}
+</ul>

@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
+from django.utils.functional import cached_property
 
 from transferer.catalogos.models import Lugar, Proveedor, Vehiculo
 from transferer.cuentas.models import Chofer
@@ -11,10 +12,12 @@ from transferer.reservas.models import ParteReserva
 
 
 class EstadoServicio(models.TextChoices):
-    """Estado derivado del servicio (estados.md). Los demás llegan al publicar."""
+    """Estado derivado del servicio (estados.md). Iniciado y finalizado llegan con los
+    hechos (entrega 3)."""
 
     BORRADOR = "borrador", "Borrador"
     PLANIFICADO = "planificado", "Planificado"
+    PUBLICADO = "publicado", "Publicado"
     CANCELADO = "cancelado", "Cancelado"
 
 
@@ -100,11 +103,19 @@ class Servicio(models.Model):
             kwargs["update_fields"] = {*kwargs["update_fields"], "dia"}
         super().save(*args, **kwargs)
 
+    @cached_property
+    def publicada(self):
+        """Su foto en la última versión del día, o None si no está publicado."""
+        version = Version.objects.ultima(self.dia)
+        return version.foto(self) if version else None
+
     @property
     def estado(self):
         if self.cancelado:
             return EstadoServicio.CANCELADO
-        if self.proveedor_id or (self.vehiculo_id and self.chofer_id):
+        if self.publicada is not None:
+            return EstadoServicio.PUBLICADO
+        if self.completo:
             return EstadoServicio.PLANIFICADO
         return EstadoServicio.BORRADOR
 
@@ -114,7 +125,7 @@ class Servicio(models.Model):
     @property
     def completo(self):
         """Tiene vehículo y chofer, o está tercerizado: se puede publicar (2F)."""
-        return self.estado == EstadoServicio.PLANIFICADO
+        return bool(self.proveedor_id or (self.vehiculo_id and self.chofer_id))
 
 
 class ParadaQuerySet(models.QuerySet):
@@ -189,3 +200,43 @@ class ReservaEnServicio(models.Model):
 
     def __str__(self):
         return str(self.parte_reserva)
+
+
+class VersionQuerySet(models.QuerySet):
+    def ultima(self, dia):
+        return self.filter(dia=dia).order_by("-numero").first()
+
+
+class Version(models.Model):
+    """La hoja de ruta publicada de un día, numerada (RF4.11).
+
+    Guarda la foto de cada servicio publicado y cuáles cambió esta versión. Solo
+    agregado: un trigger de la base impide modificarla y borrarla (ADR 0014).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    dia = models.DateField("día")
+    numero = models.PositiveSmallIntegerField("número")
+    hoja_de_ruta = models.JSONField("hoja de ruta")
+    publicada = models.DateTimeField(default=timezone.now)
+    publicada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+
+    objects = VersionQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["dia", "numero"]
+        verbose_name = "versión"
+        verbose_name_plural = "versiones"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["dia", "numero"], name="version_unica_por_dia"
+            ),
+        ]
+
+    def __str__(self):
+        return f"Versión {self.numero} del {self.dia:%d/%m/%Y}"
+
+    def foto(self, servicio):
+        return self.hoja_de_ruta["servicios"].get(str(servicio.pk))

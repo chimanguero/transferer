@@ -1,0 +1,13 @@
+<div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-linea bg-chapa px-6 py-4">
+    <h1 class="text-2xl font-extrabold tracking-tight first-letter:uppercase">{{ titulo }}</h1>
+    <nav aria-label="Período"
+         class="flex flex-wrap items-center gap-2 text-sm">
+        <a href="?dia={{ anterior|date:'Y-m-d' }}"
+           class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold text-tinta no-underline hover:bg-banquina">Anterior</a>
+        <a href="?dia={{ hoy|date:'Y-m-d' }}"
+           class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold text-tinta no-underline hover:bg-banquina">Hoy</a>
+        <a href="?dia={{ siguiente|date:'Y-m-d' }}"
+           class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold text-tinta no-underline hover:bg-banquina">Siguiente</a>
+    </nav>
+    {% include "despacho/_periodo.html" %}
+</div>
