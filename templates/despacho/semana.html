@@ -1,0 +1,53 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Semana del {{ desde|date:"d/m/Y" }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    {% include "despacho/_cabecera_periodo.html" %}
+    <div class="grid gap-3 p-6 md:grid-cols-2 xl:grid-cols-7">
+        {% for c in semanas.0 %}
+            <section aria-labelledby="dia-{{ forloop.counter }}"
+                     class="flex min-w-0 flex-col rounded-lg border {% if c.dia == hoy %}border-2 border-ruta{% else %}border-linea{% endif %} bg-chapa">
+                <h2 id="dia-{{ forloop.counter }}"
+                    class="border-b border-linea px-3 pt-2.5 pb-2">
+                    <a href="{% url 'despacho:dia' %}?dia={{ c.dia|date:'Y-m-d' }}"
+                       class="block font-extrabold text-tinta no-underline first-letter:uppercase hover:underline">{{ c.dia|date:"l j" }}</a>
+                </h2>
+                {% if c.servicios or c.sin_cubrir %}
+                    <div class="border-b border-linea px-3 py-2">
+                        {% include "despacho/_resumen_dia.html" %}
+                    </div>
+                {% endif %}
+                <ul class="flex flex-col gap-1.5 p-2">
+                    {% for s in c.servicios %}
+                        <li>
+                            <a href="{% url 'despacho:servicio' s.pk %}"
+                               class="block rounded-md border-2 px-2 pt-1 pb-0.5 text-xs leading-tight text-tinta no-underline {% if s.cancelado %}border-linea text-tinta-suave line-through{% elif s.motivos_conflicto %}border-tinta bg-rombo-claro{% elif s.completo %}border-ruta bg-ruta-claro{% else %}border-dashed border-tinta bg-chapa{% endif %}">
+                                <span class="numeros block font-bold">
+                                    {% if s.motivos_conflicto and not s.cancelado %}
+                                        <span class="rombo" aria-label="En conflicto"></span>
+                                    {% endif %}
+                                    {{ s.inicio_estimado|time:"H:i" }}-{{ s.fin_estimado|time:"H:i" }}
+                                </span>
+                                <span class="block truncate">
+                                    {% if s.proveedor %}
+                                        {{ s.proveedor }}
+                                    {% else %}
+                                        {{ s.chofer|default:"Sin chofer" }}
+                                    {% endif %}
+                                </span>
+                                <span class="block truncate text-tinta-suave">
+                                    {% if not s.proveedor %}{{ s.vehiculo|default:"Sin vehículo" }} <span class="separador">·</span>{% endif %}
+                                    <span class="numeros">{{ s.pasajeros }}</span> pax
+                                </span>
+                                {% if s.pendiente %}<span class="block font-bold">Cambios pendientes</span>{% endif %}
+                            </a>
+                        </li>
+                    {% empty %}
+                        <li class="px-1 text-xs text-tinta-suave">Sin servicios</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endfor %}
+    </div>
+{% endblock pagina %}

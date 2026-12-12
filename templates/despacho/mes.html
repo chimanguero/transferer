@@ -1,0 +1,44 @@
+{% extends "app.html" %}
+{% block titulo %}
+    {{ titulo|capfirst }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    {% include "despacho/_cabecera_periodo.html" %}
+    <div class="p-6">
+        <div class="overflow-x-auto rounded-lg border border-linea bg-chapa">
+            <table class="w-full min-w-[48rem] table-fixed border-collapse text-left">
+                <thead class="bg-banquina/60 text-xs font-bold text-tinta-suave">
+                    <tr>
+                        <th scope="col" class="px-3 pt-2.5 pb-2">Lunes</th>
+                        <th scope="col" class="px-3 pt-2.5 pb-2">Martes</th>
+                        <th scope="col" class="px-3 pt-2.5 pb-2">Miércoles</th>
+                        <th scope="col" class="px-3 pt-2.5 pb-2">Jueves</th>
+                        <th scope="col" class="px-3 pt-2.5 pb-2">Viernes</th>
+                        <th scope="col" class="px-3 pt-2.5 pb-2">Sábado</th>
+                        <th scope="col" class="px-3 pt-2.5 pb-2">Domingo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for semana in semanas %}
+                        <tr class="border-t border-linea">
+                            {% for c in semana %}
+                                <td class="h-28 border-l border-linea px-3 py-2 align-top first:border-l-0 {% if c.dia == hoy %}bg-ruta-claro{% endif %}">
+                                    {% if c.en_periodo %}
+                                        <a href="{% url 'despacho:dia' %}?dia={{ c.dia|date:'Y-m-d' }}"
+                                           class="numeros block font-extrabold text-tinta no-underline hover:underline">{{ c.dia|date:"j" }}</a>
+                                        {% if c.servicios %}
+                                            <span class="block text-xs text-tinta-suave"><span class="numeros">{{ c.servicios|length }}</span> servicio{{ c.servicios|length|pluralize }}</span>
+                                        {% endif %}
+                                        {% include "despacho/_resumen_dia.html" %}
+                                    {% else %}
+                                        <span class="numeros block text-tinta-suave/60">{{ c.dia|date:"j" }}</span>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock pagina %}

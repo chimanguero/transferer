@@ -1,0 +1,8 @@
+<div role="group"
+     aria-label="Período"
+     class="flex rounded-md border border-linea p-0.5 text-sm">
+    {% for nombre, url in periodos %}
+        <a href="{% url url %}?dia={{ dia|date:'Y-m-d' }}"
+           {% if request.resolver_match.view_name == url %}aria-current="page" class="rounded bg-tinta px-3 pt-1.5 pb-1 font-bold text-chapa no-underline"{% else %}class="rounded px-3 pt-1.5 pb-1 text-tinta no-underline hover:bg-banquina"{% endif %}>{{ nombre }}</a>
+    {% endfor %}
+</div>

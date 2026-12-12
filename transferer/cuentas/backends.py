@@ -39,6 +39,7 @@ PERMISOS = {
         "reservas.change_reserva",
         "despacho.add_servicio",
         "despacho.change_servicio",
+        "despacho.add_version",
     },
     Rol.CHOFER: set(),
 }

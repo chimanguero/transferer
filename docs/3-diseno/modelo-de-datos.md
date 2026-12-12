@@ -27,8 +27,8 @@ exactos y los índices se fijan al programar cada entrega.
 - **Doble hora.** Los hechos, los cobros, las confirmaciones, las posiciones y los turnos
   guardan la hora en que pasó y la hora de llegada al servidor (RNF3).
 - **Versiones como foto.** Cada versión publicada guarda la hoja de ruta completa del día
-  en JSON, la misma que baja a las tablets, con los datos actuales de todos los
-  servicios. Contra la última se calculan los cambios pendientes y se revierten. La
+  en JSON, la misma que baja a las tablets, con los servicios publicados, cada uno como se
+  publicó por última vez. Contra la última se calculan los cambios pendientes y se revierten. La
   comparación entre versiones, que define la notificación, la confirmación y los cambios
   pendientes, cuenta solo los servicios publicados de un día que no terminó. El servidor
   entrega a cada tablet el detalle de todos los servicios (R13).

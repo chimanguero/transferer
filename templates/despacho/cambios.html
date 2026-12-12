@@ -1,0 +1,145 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Cambios del {{ dia|date:"d/m/Y" }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-5xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'despacho:dia' %}?dia={{ dia|date:'Y-m-d' }}"
+               class="text-tinta-suave">Despacho del {{ dia|date:"d/m/Y" }}</a>
+        </p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">Cambios pendientes de publicar</h1>
+        <p class="mt-1 text-sm text-tinta-suave">
+            Última versión: <span class="numeros font-bold text-tinta">{{ version.numero }}</span>, publicada por {{ version.publicada_por.get_full_name }} el <span class="numeros">{{ version.publicada|date:"d/m H:i" }}</span>.
+        </p>
+        {% if terminado %}
+            <p class="mt-4 rounded-lg border border-linea bg-chapa p-4 text-tinta-suave">
+                El día terminó. Sus cambios quedan guardados como están y no se publican.
+            </p>
+        {% elif not pendientes %}
+            <p class="mt-4 rounded-lg border border-linea bg-chapa p-4 text-tinta-suave">No hay cambios pendientes.</p>
+        {% elif resumen %}
+            <form method="post" class="mt-2">
+                {% csrf_token %}
+                {% for s in elegidos %}
+                    <input type="hidden" name="servicios" value="{{ s.pk }}">
+                {% endfor %}
+                {% if listos %}
+                    <section aria-labelledby="titulo-listos" class="mt-4">
+                        <h2 id="titulo-listos" class="text-lg font-extrabold">
+                            Se actualiza{{ listos|length|pluralize:',n' }} <span class="numeros">{{ listos|length }}</span> servicio{{ listos|length|pluralize }}
+                        </h2>
+                        <ul class="mt-2 divide-y divide-linea rounded-lg border border-linea bg-chapa">
+                            {% for s in listos %}
+                                <li class="px-4 py-3">
+                                    {% include "despacho/_servicio_corto.html" %}
+                                    {% if s.notificados %}
+                                        <span class="mt-1 block text-sm">Recibe{{ s.notificados|length|pluralize:",n" }} la notificación: {{ s.notificados|join:", " }}.</span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% else %}
+                    <p class="mt-4 flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+                        <span class="rombo"
+                              aria-hidden="true"></span>Ningún servicio elegido se puede publicar.
+                    </p>
+                {% endif %}
+                {% if por_grupo %}
+                    <section aria-labelledby="titulo-por-grupo" class="mt-6">
+                        <h2 id="titulo-por-grupo" class="text-lg font-extrabold">
+                            Quedan afuera por compartir una reserva con un servicio que no se puede publicar
+                        </h2>
+                        <ul class="mt-2 divide-y divide-linea rounded-lg border-2 border-dashed border-tinta bg-chapa">
+                            {% for s in por_grupo %}
+                                <li class="px-4 py-3">
+                                    {% include "despacho/_servicio_corto.html" %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+                {% include "despacho/_afuera.html" %}
+                <div class="mt-6 flex gap-2">
+                    {% if listos %}
+                        <button type="submit"
+                                name="accion"
+                                value="publicar"
+                                class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                            Publicar
+                        </button>
+                    {% endif %}
+                    <a href="{% url 'despacho:cambios' %}?dia={{ dia|date:'Y-m-d' }}"
+                       class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Volver a elegir</a>
+                </div>
+            </form>
+        {% else %}
+            <form method="post" class="mt-4 flex flex-col gap-4">
+                {% csrf_token %}
+                <ul class="flex flex-col gap-3">
+                    {% for s in pendientes %}
+                        <li class="rounded-lg border {% if s.motivos_conflicto %}border-2 border-tinta{% elif not s.completo %}border-2 border-dashed border-tinta{% else %}border-linea{% endif %} bg-chapa">
+                            <label class="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-banquina/50">
+                                <input type="checkbox"
+                                       name="servicios"
+                                       value="{{ s.pk }}"
+                                       checked
+                                       class="mt-1 size-5 accent-ruta">
+                                <span class="min-w-0 flex-1">
+                                    {% include "despacho/_servicio_corto.html" %}
+                                    {% for motivo in s.motivos_conflicto %}
+                                        <span class="mt-1 flex items-center text-sm font-bold"><span class="rombo" aria-hidden="true"></span>En conflicto: {{ motivo }}</span>
+                                    {% endfor %}
+                                    {% if not s.completo %}
+                                        <span class="mt-1 block text-sm font-bold">Le falta vehículo o chofer: queda afuera hasta tener los dos.</span>
+                                    {% endif %}
+                                    {% for otro in s.junto_con %}
+                                        <span class="mt-1 block text-sm">Comparte una reserva con el de <span class="numeros">{{ otro.inicio_estimado|time:"H:i" }}</span> a <span class="numeros">{{ otro.fin_estimado|time:"H:i" }}</span>: se publican juntos.</span>
+                                    {% endfor %}
+                                </span>
+                            </label>
+                            <div class="border-t border-linea px-4 py-3">
+                                {% if s.diferencias %}
+                                    <table class="w-full border-collapse text-left text-sm">
+                                        <thead class="text-xs font-bold text-tinta-suave">
+                                            <tr>
+                                                <th scope="col" class="w-1/4 pb-1">Qué cambia</th>
+                                                <th scope="col" class="pb-1">Publicado</th>
+                                                <th scope="col" class="pb-1">Nuevo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-linea">
+                                            {% for que, antes, ahora in s.diferencias %}
+                                                <tr>
+                                                    <th scope="row"
+                                                        class="py-1.5 pr-3 align-top font-bold">{{ que }}</th>
+                                                    <td class="py-1.5 pr-3 align-top text-tinta-suave">{{ antes }}</td>
+                                                    <td class="py-1.5 align-top font-bold">{{ ahora }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                {% elif s.publicada %}
+                                    <p class="text-sm text-tinta-suave">Cambió un dato que la tablet muestra.</p>
+                                {% else %}
+                                    <p class="text-sm font-bold">Servicio nuevo: no estaba publicado.</p>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <div class="flex gap-2">
+                    <button type="submit"
+                            name="accion"
+                            value="resumen"
+                            class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                        Ver el resumen
+                    </button>
+                    <a href="{% url 'despacho:dia' %}?dia={{ dia|date:'Y-m-d' }}"
+                       class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Volver</a>
+                </div>
+            </form>
+        {% endif %}
+    </main>
+{% endblock pagina %}

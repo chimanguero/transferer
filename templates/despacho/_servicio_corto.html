@@ -1,0 +1,17 @@
+<span class="numeros font-bold">{{ s.inicio_estimado|time:"H:i" }} a {{ s.fin_estimado|time:"H:i" }}</span>
+<span class="block text-sm">
+    {% for parada, carga in s.paradas_en_orden %}
+        {{ parada.lugar }}
+        {% if not forloop.last %}<span class="separador">·</span>{% endif %}
+    {% empty %}
+        Sin paradas
+    {% endfor %}
+</span>
+<span class="block text-sm text-tinta-suave">
+    {% if s.proveedor %}
+        Tercerizado a {{ s.proveedor }}
+    {% else %}
+        {{ s.vehiculo|default:"Sin vehículo" }} <span class="separador">·</span> {{ s.chofer|default:"Sin chofer" }}
+    {% endif %}
+    <span class="separador">·</span> <span class="numeros">{{ s.pasajeros }}</span> pax
+</span>

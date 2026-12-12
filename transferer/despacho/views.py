@@ -1,9 +1,10 @@
-"""Vistas de CU-04: el despacho del día, armar, modificar y asignar servicios.
+"""Vistas de CU-04: el calendario, armar, modificar, asignar y publicar servicios.
 
 También extiende las vistas de reservas con el estado completo y con lo que un cambio de
 reserva provoca en sus servicios (ADR 0003, orquestación desde arriba).
 """
 
+import calendar
 from datetime import datetime, timedelta
 
 from django.contrib import messages
@@ -12,7 +13,9 @@ from django.db import transaction
 from django.db.models import Exists, F, OuterRef, Q
 from django.forms.utils import ErrorDict
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateformat import format as formato
 from django.utils.dateparse import parse_date, parse_datetime
 from django.views.generic import CreateView, DetailView, TemplateView, UpdateView
 
@@ -21,11 +24,16 @@ from transferer.cuentas.models import Chofer
 from transferer.reservas import views as reservas
 from transferer.reservas.models import PARTES, ParteReserva
 
-from . import servicios
+from . import publicacion, servicios
 from .forms import AsignarForm, ItinerarioForm
-from .models import ReservaEnServicio, Servicio
+from .models import ReservaEnServicio, Servicio, Version
 
 VISTAS = {"agenda": "Por chofer", "lista": "Lista"}
+PERIODOS = [
+    ("Día", "despacho:dia"),
+    ("Semana", "despacho:semana"),
+    ("Mes", "despacho:mes"),
+]
 # La agenda muestra al menos este rango de horas (decisión 402)
 DESDE, HASTA = 6, 22
 # Columnas de cinco minutos
@@ -34,6 +42,23 @@ POR_HORA = 12
 
 def dia_pedido(request):
     return parse_date(request.GET.get("dia", "")) or timezone.localdate()
+
+
+def al_dia(nombre, dia):
+    return redirect(f"{reverse(nombre)}?dia={dia:%Y-%m-%d}")
+
+
+def del_dia(dia):
+    """Los servicios del día con su itinerario y su publicación (CU-04.01, 2)."""
+    lista = [
+        con_itinerario(s)
+        for s in Servicio.objects.filter(dia=dia).select_related(
+            "vehiculo", "chofer__usuario", "proveedor"
+        )
+    ]
+    version = Version.objects.ultima(dia)
+    terminado = publicacion.dia_terminado(dia)
+    return publicacion.marcar(lista, version, terminado), version, terminado
 
 
 def con_itinerario(servicio):
@@ -68,6 +93,7 @@ class Dia(ServicioMixin, TemplateView):
 
     permission_required = "despacho.view_servicio"
     template_name = "despacho/dia.html"
+    extra_context = {"periodos": PERIODOS}
 
     def get_context_data(self, **kwargs):
         dia = dia_pedido(self.request)
@@ -75,23 +101,21 @@ class Dia(ServicioMixin, TemplateView):
         if vista in VISTAS:
             self.request.session["vista_despacho"] = vista
         vista = self.request.session.get("vista_despacho", "agenda")
-        del_dia = [
-            con_itinerario(s)
-            for s in Servicio.objects.filter(dia=dia).select_related(
-                "vehiculo", "chofer__usuario", "proveedor"
-            )
-        ]
+        lista, version, terminado = del_dia(dia)
         sin_cubrir = list(servicios.sin_cubrir(dia))
         return super().get_context_data(
             dia=dia,
+            version=version,
+            terminado=terminado,
+            pendientes=sum(s.pendiente for s in lista),
             anterior=dia - timedelta(days=1),
             siguiente=dia + timedelta(days=1),
             hoy=timezone.localdate(),
             vista=vista,
             vistas=VISTAS,
-            servicios=del_dia,
+            servicios=lista,
             sin_cubrir=sin_cubrir,
-            agenda=agenda(dia, del_dia) if vista == "agenda" else None,
+            agenda=agenda(dia, lista) if vista == "agenda" else None,
             **kwargs,
         )
 
@@ -155,7 +179,10 @@ class Detalle(ServicioMixin, DetailView):
     )
 
     def get_object(self, queryset=None):
-        return con_itinerario(super().get_object(queryset))
+        servicio = con_itinerario(super().get_object(queryset))
+        version = Version.objects.ultima(servicio.dia)
+        terminado = publicacion.dia_terminado(servicio.dia)
+        return publicacion.marcar([servicio], version, terminado)[0]
 
 
 class Itinerario(ServicioMixin):
@@ -182,6 +209,7 @@ class Itinerario(ServicioMixin):
 
     def form_valid(self, form):
         self.object = form.save()
+        publicacion.actualizar_revision(self.object)
         messages.success(self.request, "Guardado.")
         return redirect("despacho:servicio", self.object.pk)
 
@@ -235,6 +263,7 @@ class Asignar(NoCanceladoMixin, ServicioMixin, UpdateView):
 
     def form_valid(self, form):
         self.object = form.save()
+        publicacion.actualizar_revision(self.object)
         messages.success(self.request, "Guardado.")
         return redirect("despacho:servicio", self.object.pk)
 
@@ -267,6 +296,218 @@ class Disponibilidad(ServicioMixin, TemplateView):
                 hay_chofer_libre=any(not choques for _, choques in choferes),
             )
         return super().get_context_data(**contexto, **kwargs)
+
+
+class Periodo(ServicioMixin, TemplateView):
+    """CU-04.01, 4 y 5: los días de una semana o de un mes, con los destacados."""
+
+    permission_required = "despacho.view_servicio"
+    extra_context = {"periodos": PERIODOS}
+
+    def get_context_data(self, **kwargs):
+        dia = dia_pedido(self.request)
+        semanas = self.semanas(dia)
+        dias = [d for semana in semanas for d in semana if self.incluye(dia, d)]
+        por_dia = {d: [] for d in dias}
+        for s in Servicio.objects.filter(dia__in=dias).select_related(
+            "vehiculo", "chofer__usuario", "proveedor"
+        ):
+            por_dia[s.dia].append(con_itinerario(s))
+        versiones = {
+            v.dia: v for v in Version.objects.filter(dia__in=dias).order_by("numero")
+        }
+        celdas = {}
+        for d, lista in por_dia.items():
+            terminado = publicacion.dia_terminado(d)
+            publicacion.marcar(lista, versiones.get(d), terminado)
+            vigentes = [s for s in lista if not s.cancelado]
+            celdas[d] = {
+                "dia": d,
+                "en_periodo": True,
+                "servicios": lista,
+                "version": versiones.get(d),
+                "terminado": terminado,
+                "sin_cubrir": len(servicios.sin_cubrir(d)),
+                "en_conflicto": sum(bool(s.motivos_conflicto) for s in vigentes),
+                "incompletos": sum(not s.completo for s in vigentes),
+                "pendientes": sum(s.pendiente for s in lista),
+            }
+        return super().get_context_data(
+            dia=dia,
+            hoy=timezone.localdate(),
+            semanas=[[celdas.get(d, {"dia": d}) for d in s] for s in semanas],
+            **self.navegacion(dia),
+            **kwargs,
+        )
+
+
+class Semana(Periodo):
+    template_name = "despacho/semana.html"
+
+    def semanas(self, dia):
+        lunes = dia - timedelta(days=dia.weekday())
+        return [[lunes + timedelta(days=i) for i in range(7)]]
+
+    def incluye(self, dia, otro):
+        return True
+
+    def navegacion(self, dia):
+        lunes = dia - timedelta(days=dia.weekday())
+        domingo = lunes + timedelta(days=6)
+        return {
+            "titulo": f"Semana del {formato(lunes, 'j/n')} "
+            f"al {formato(domingo, 'j/n')}",
+            "desde": lunes,
+            "anterior": lunes - timedelta(days=7),
+            "siguiente": lunes + timedelta(days=7),
+        }
+
+
+class Mes(Periodo):
+    template_name = "despacho/mes.html"
+
+    def semanas(self, dia):
+        return calendar.Calendar().monthdatescalendar(dia.year, dia.month)
+
+    def incluye(self, dia, otro):
+        return otro.month == dia.month
+
+    def navegacion(self, dia):
+        primero = dia.replace(day=1)
+        return {
+            "titulo": formato(primero, "F \\d\\e Y"),
+            "anterior": (primero - timedelta(days=1)).replace(day=1),
+            "siguiente": (primero + timedelta(days=31)).replace(day=1),
+        }
+
+
+def separar(lista):
+    """Los que se publican, los que quedan afuera en conflicto y los incompletos."""
+    vigentes = [s for s in lista if not s.cancelado]
+    return {
+        "listos": [s for s in vigentes if s.completo and not s.motivos_conflicto],
+        "en_conflicto": [s for s in vigentes if s.motivos_conflicto],
+        "incompletos": [
+            s for s in vigentes if not s.completo and not s.motivos_conflicto
+        ],
+    }
+
+
+class Publicar(ServicioMixin, TemplateView):
+    """CU-04.09. El resumen y la primera versión del día."""
+
+    permission_required = "despacho.add_version"
+    template_name = "despacho/publicar.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.has_perm(self.permission_required):
+            return super().dispatch(request, *args, **kwargs)
+        self.dia = dia_pedido(request)
+        self.lista, version, terminado = del_dia(self.dia)
+        if version:
+            messages.info(request, "El día ya está publicado.")
+            return al_dia("despacho:cambios", self.dia)
+        if terminado:
+            messages.error(request, "El día terminó y ya no se publica.")
+            return al_dia("despacho:dia", self.dia)
+        if not [s for s in self.lista if not s.cancelado]:
+            messages.info(request, "El día no tiene servicios y no se publica.")
+            return al_dia("despacho:dia", self.dia)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            dia=self.dia,
+            advertencias=publicacion.advertencias_del_dia(self.dia),
+            **separar(self.lista),
+            **kwargs,
+        )
+
+    def post(self, request, *args, **kwargs):
+        listos = separar(self.lista)["listos"]
+        version = publicacion.publicar(self.dia, listos, request.user)
+        if version is None:
+            messages.error(request, "Ningún servicio del día se puede publicar.")
+            return self.get(request, *args, **kwargs)
+        messages.success(request, f"Publicada la versión {version.numero}.")
+        return al_dia("despacho:dia", self.dia)
+
+
+class Cambios(ServicioMixin, TemplateView):
+    """CU-04.10, camino principal: elegir, ver el resumen y publicar los cambios.
+    Revertir llega con la 1b (decisión 408)."""
+
+    permission_required = "despacho.add_version"
+    template_name = "despacho/cambios.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.has_perm(self.permission_required):
+            return super().dispatch(request, *args, **kwargs)
+        self.dia = dia_pedido(request)
+        lista, self.version, self.terminado = del_dia(self.dia)
+        if self.version is None:
+            return al_dia("despacho:publicar", self.dia)
+        self.pendientes = [s for s in lista if s.pendiente]
+        self.grupos = publicacion.grupos(self.pendientes)
+        for grupo in self.grupos:
+            for s in grupo:
+                s.junto_con = [otro for otro in grupo if otro != s]
+        for s in self.pendientes:
+            s.diferencias = publicacion.diferencias(
+                s.publicada, publicacion.foto(s, s.itinerario)
+            )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            dia=self.dia,
+            version=self.version,
+            terminado=self.terminado,
+            pendientes=self.pendientes,
+            **kwargs,
+        )
+
+    def post(self, request, *args, **kwargs):
+        pedidos = set(request.POST.getlist("servicios"))
+        # Se suman los otros servicios que toca el mismo cambio de una reserva (3E)
+        elegidos = [
+            s
+            for grupo in self.grupos
+            if any(str(s.pk) in pedidos for s in grupo)
+            for s in grupo
+        ]
+        if not elegidos:
+            messages.error(request, "Elegí al menos un servicio.")
+            return self.get(request, *args, **kwargs)
+        if request.POST.get("accion") != "publicar":
+            grupos = separar(elegidos)
+            juntos = publicacion.juntos(elegidos)
+            grupos["por_grupo"] = [s for s in grupos["listos"] if s not in juntos]
+            grupos["listos"] = juntos
+            for s in grupos["listos"]:
+                s.notificados = publicacion.choferes_notificados(s, s.publicada)
+            reservas = {
+                parte.reserva.pk: parte.reserva
+                for s in grupos["listos"]
+                for parada in s.itinerario
+                for parte in parada.suben
+            }
+            return self.render_to_response(
+                self.get_context_data(
+                    resumen=True,
+                    elegidos=elegidos,
+                    advertencias=[
+                        (r, a) for r in reservas.values() for a in r.advertencias
+                    ],
+                    **grupos,
+                )
+            )
+        version = publicacion.publicar(self.dia, elegidos, request.user)
+        if version is None:
+            messages.error(request, "Ningún servicio elegido se puede publicar.")
+            return al_dia("despacho:cambios", self.dia)
+        messages.success(request, f"Publicada la versión {version.numero}.")
+        return al_dia("despacho:dia", self.dia)
 
 
 # Reservas con el estado completo y sus servicios (CU-03.02, CU-03.04, CU-03.08)
@@ -398,6 +639,8 @@ class AjusteDeServicios:
                         [f"{servicios.nombre(servicio)}: {e}" for e in errores]
                     )
                 servicios.guardar_itinerario(servicio, propuestas)
+            for servicio in afectados:
+                publicacion.actualizar_revision(servicio)
             return resultado
 
 

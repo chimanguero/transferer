@@ -1,0 +1,52 @@
+{# Los servicios que quedan afuera de la publicación, con el motivo (CU-04.09, 2C y 2D) #}
+{% if en_conflicto %}
+    <section aria-labelledby="titulo-conflicto" class="mt-6">
+        <h2 id="titulo-conflicto"
+            class="flex items-center text-lg font-extrabold">
+            <span class="rombo" aria-hidden="true"></span>Quedan afuera por estar en conflicto
+        </h2>
+        <ul class="mt-2 divide-y divide-linea rounded-lg border-2 border-tinta bg-rombo-claro">
+            {% for s in en_conflicto %}
+                <li class="px-4 py-3">
+                    <a href="{% url 'despacho:servicio' s.pk %}"
+                       class="text-tinta no-underline hover:underline">
+                        {% include "despacho/_servicio_corto.html" %}
+                    </a>
+                    {% for motivo in s.motivos_conflicto %}<span class="mt-1 block text-sm font-bold">{{ motivo }}</span>{% endfor %}
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+{% if incompletos %}
+    <section aria-labelledby="titulo-incompletos" class="mt-6">
+        <h2 id="titulo-incompletos"
+            class="text-lg font-extrabold">Quedan afuera por no tener vehículo y chofer</h2>
+        <ul class="mt-2 divide-y divide-linea rounded-lg border-2 border-dashed border-tinta bg-chapa">
+            {% for s in incompletos %}
+                <li class="px-4 py-3">
+                    <a href="{% url 'despacho:servicio' s.pk %}"
+                       class="text-tinta no-underline hover:underline">
+                        {% include "despacho/_servicio_corto.html" %}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+{% if advertencias %}
+    <section aria-labelledby="titulo-advertencias" class="mt-6">
+        <h2 id="titulo-advertencias" class="text-lg font-extrabold">Advertencias pendientes</h2>
+        <p class="text-sm text-tinta-suave">No impiden publicar.</p>
+        <ul class="mt-2 divide-y divide-linea rounded-lg border border-linea bg-chapa">
+            {% for reserva, advertencia in advertencias %}
+                <li class="flex items-center px-4 py-3 text-sm">
+                    <span class="rombo" aria-hidden="true"></span>
+                    <span><a href="{% url 'reservas:detalle' reserva.pk %}">{{ reserva }}</a>: {{ advertencia }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% else %}
+    <p class="mt-6 text-sm text-tinta-suave">No hay advertencias pendientes.</p>
+{% endif %}
