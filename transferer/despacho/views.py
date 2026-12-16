@@ -31,7 +31,12 @@ from transferer.reservas import views as reservas
 from transferer.reservas.models import PARTES, ParteReserva
 
 from . import publicacion, servicios
-from .forms import AsignarForm, CancelarServicioForm, ItinerarioForm
+from .forms import (
+    AsignarForm,
+    CancelarServicioForm,
+    ItinerarioForm,
+    TercerizarForm,
+)
 from .models import ReservaEnServicio, Servicio, Version
 
 VISTAS = {"agenda": "Por chofer", "lista": "Lista"}
@@ -186,9 +191,14 @@ def agenda(dia, del_dia):
         }
         for chofer in choferes
     ]
-    sueltos = [bloque(s) for s in vigentes if s.chofer_id is None]
+    sueltos = [
+        bloque(s) for s in vigentes if s.chofer_id is None and not s.proveedor_id
+    ]
     if sueltos:
         filas.append({"titulo": "Sin chofer", "detalle": "", "bloques": sueltos})
+    tercerizados = [bloque(s) for s in vigentes if s.proveedor_id]
+    if tercerizados:
+        filas.append({"titulo": "Tercerizados", "detalle": "", "bloques": tercerizados})
     return {
         "columnas": (hasta - desde) * POR_HORA,
         "horas": [
@@ -293,9 +303,49 @@ class Asignar(NoCanceladoMixin, ServicioMixin, UpdateView):
     context_object_name = "servicio"
 
     def form_valid(self, form):
-        self.object = form.save()
+        estaba_tercerizado = Servicio.objects.filter(
+            pk=self.object.pk, proveedor__isnull=False
+        ).exists()
+        with transaction.atomic():
+            self.object = form.save()
+            cambiaron = servicios.actualizar_montos(self.object)
         publicacion.actualizar_revision(self.object)
         messages.success(self.request, "Guardado.")
+        if estaba_tercerizado and cambiaron:
+            # Vuelve a cobrar el chofer: que la manager lo revise (CU-04.06, 3B)
+            messages.warning(
+                self.request,
+                "Vuelve a cobrar el chofer en: "
+                + ", ".join(str(r) for r in cambiaron)
+                + ". Revisá quién cobra cada reserva.",
+            )
+        return redirect("despacho:servicio", self.object.pk)
+
+
+class Tercerizar(NoCanceladoMixin, ServicioMixin, UpdateView):
+    """CU-04.07: camino principal, 3A, 3B, 5A, 5B y 6B. Afuera: iniciado o finalizado
+    (2B, entrega 3), exportar al proveedor (6A, CU-09.04) y sus hechos (6C)."""
+
+    permission_required = "despacho.change_servicio"
+    model = Servicio
+    form_class = TercerizarForm
+    template_name = "despacho/tercerizar.html"
+    context_object_name = "servicio"
+
+    def get_context_data(self, **kwargs):
+        cobra_el_chofer = [
+            r.parte_reserva.reserva
+            for r in self.object.reservas.select_related("parte_reserva__reserva")
+            if r.monto_a_cobrar is not None
+        ]
+        return super().get_context_data(cobra_el_chofer=cobra_el_chofer, **kwargs)
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            self.object = form.save()
+            servicios.actualizar_montos(self.object)
+        publicacion.actualizar_revision(self.object)
+        messages.success(self.request, f"Tercerizado a {self.object.proveedor}.")
         return redirect("despacho:servicio", self.object.pk)
 
 

@@ -65,14 +65,31 @@ def _cantidad(parte):
     return parte.reserva.cantidad_pasajeros
 
 
-def monto_a_cobrar(parte):
+def monto_a_cobrar(parte, servicio=None):
     """Cuando cobra el chofer, el monto entero va en el servicio de la ida; el de la
-    vuelta va sin monto (decisión 412). El reparto llega con CU-04.05."""
+    vuelta va sin monto (decisión 412). El reparto llega con CU-04.05. En un servicio
+    tercerizado cobra la oficina (CU-04.07, 3B)."""
     reserva = parte.reserva
     vuelta = reserva.sentido == Sentido.IDA_Y_VUELTA and parte.parte == Parte.VUELTA
-    if reserva.quien_cobra != QuienCobra.CHOFER or vuelta:
+    tercerizado = servicio is not None and servicio.proveedor_id
+    if reserva.quien_cobra != QuienCobra.CHOFER or vuelta or tercerizado:
         return None, ""
     return reserva.monto, reserva.moneda
+
+
+def actualizar_montos(servicio):
+    """Vuelve a calcular lo que cobra el chofer en cada reserva del servicio, al
+    tercerizarlo o al volver a la flota propia (CU-04.07, 3B; CU-04.06, 3B). Devuelve
+    las reservas que cambiaron."""
+    cambiaron = []
+    for en_servicio in servicio.reservas.select_related("parte_reserva__reserva"):
+        monto, moneda = monto_a_cobrar(en_servicio.parte_reserva, servicio)
+        if (en_servicio.monto_a_cobrar, en_servicio.moneda_a_cobrar) != (monto, moneda):
+            en_servicio.monto_a_cobrar = monto
+            en_servicio.moneda_a_cobrar = moneda
+            en_servicio.save()
+            cambiaron.append(en_servicio.parte_reserva.reserva)
+    return cambiaron
 
 
 def itinerario_actual(servicio):
@@ -339,7 +356,7 @@ def guardar_itinerario(servicio, propuestas):
         if reserva_en_servicio.parte_reserva_id not in partes:
             reserva_en_servicio.delete()
     for parte, subida, bajada in partes.values():
-        monto, moneda = monto_a_cobrar(parte)
+        monto, moneda = monto_a_cobrar(parte, servicio)
         ReservaEnServicio.objects.update_or_create(
             servicio=servicio,
             parte_reserva=parte,

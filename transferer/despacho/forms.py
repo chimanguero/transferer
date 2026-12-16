@@ -1,7 +1,8 @@
 from django import forms
 from django.utils import timezone
 
-from transferer.catalogos.models import Vehiculo
+from transferer.catalogos.forms import activos_mas_actual
+from transferer.catalogos.models import Proveedor, Vehiculo
 from transferer.cuentas.models import Chofer
 from transferer.reservas.models import ParteReserva
 
@@ -158,7 +159,9 @@ class AsignarForm(forms.ModelForm):
         antes = servicios.problemas(guardado, self.itinerario)
         self.instance.chofer = datos.get("chofer")
         self.instance.vehiculo = datos.get("vehiculo")
-        self.instance.proveedor = None
+        # Reemplaza al proveedor solo si se elige vehículo o chofer (CU-04.06, 3B)
+        if self.instance.chofer or self.instance.vehiculo:
+            self.instance.proveedor = None
         for mensaje in servicios.nuevos(
             antes, servicios.problemas(self.instance, self.itinerario)
         ):
@@ -170,3 +173,24 @@ class CancelarServicioForm(forms.Form):
     """CU-04.08. El motivo es optativo."""
 
     motivo = forms.CharField(label="Motivo", max_length=200, required=False)
+
+
+class TercerizarForm(forms.ModelForm):
+    """CU-04.07. El proveedor reemplaza al vehículo y al chofer, que quedan libres."""
+
+    class Meta:
+        model = Servicio
+        fields = ["proveedor"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        proveedor = self.fields["proveedor"]
+        proveedor.required = True
+        proveedor.queryset = activos_mas_actual(Proveedor, self.instance.proveedor_id)
+        proveedor.error_messages["required"] = "Elegí el proveedor."
+
+    def clean(self):
+        datos = super().clean()
+        self.instance.vehiculo = None
+        self.instance.chofer = None
+        return datos
