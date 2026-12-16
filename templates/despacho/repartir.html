@@ -1,0 +1,111 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Repartir {{ reserva }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-4xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'reservas:detalle' reserva.pk %}"
+               class="text-tinta-suave">{{ reserva }}</a>
+        </p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">
+            Repartir
+            {% if reserva.sentido == "ida_y_vuelta" %}la {{ parte.get_parte_display|lower }}{% endif %}
+            entre servicios
+        </h1>
+        <dl class="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 rounded-lg border border-linea bg-chapa p-5">
+            <dt class="text-sm font-bold text-tinta-suave">{{ parte.get_parte_display }}</dt>
+            <dd>
+                <span class="numeros">{{ parte.fecha_hora|date:"d/m/Y H:i" }}</span>, {{ parte.subida }} a {{ parte.bajada }}
+            </dd>
+            <dt class="text-sm font-bold text-tinta-suave">Pasajeros</dt>
+            <dd>
+                <span class="numeros">{{ reserva.cantidad_pasajeros }}</span>
+                {% if sin_ubicar %}
+                    <span class="separador">·</span> <strong>sin ubicar <span class="numeros">{{ sin_ubicar }}</span></strong>
+                {% endif %}
+            </dd>
+            <dt class="text-sm font-bold text-tinta-suave">Quién cobra</dt>
+            <dd>
+                {{ reserva.get_quien_cobra_display }}
+                {% if form.lleva_monto %}
+                    <span class="numeros">{{ reserva.moneda }} {{ reserva.monto|floatformat:"-2g" }}</span>
+                {% endif %}
+            </dd>
+        </dl>
+        <form method="post" class="mt-5 flex flex-col gap-4" novalidate>
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+                <p class="flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
+                    <span class="rombo" aria-hidden="true"></span>{{ error }}
+                </p>
+            {% endfor %}
+            {% if form.filas %}
+                <table class="w-full border-collapse rounded-lg border border-linea bg-chapa text-left text-sm">
+                    <thead class="text-xs font-bold text-tinta-suave">
+                        <tr class="border-b border-linea">
+                            <th scope="col" class="px-4 py-2">Servicio del día</th>
+                            <th scope="col" class="px-4 py-2">Pasajeros</th>
+                            {% if form.lleva_monto %}
+                                <th scope="col"
+                                    class="px-4 py-2">Cobra el chofer ({{ reserva.moneda }})</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-linea">
+                        {% for fila in form.filas %}
+                            <tr>
+                                <th scope="row" class="px-4 py-3 align-top font-normal">
+                                    {% with s=fila.servicio %}
+                                        <a href="{% url 'despacho:servicio' s.pk %}" class="numeros font-bold">{{ s.inicio_estimado|time:"H:i" }} a {{ s.fin_estimado|time:"H:i" }}</a>
+                                        <span class="block text-tinta-suave">
+                                            {% if s.proveedor %}
+                                                Tercerizado a {{ s.proveedor }}
+                                            {% else %}
+                                                {{ s.vehiculo|default:"Sin vehículo" }} <span class="separador">·</span> {{ s.chofer|default:"Sin chofer" }}
+                                            {% endif %}
+                                        </span>
+                                    {% endwith %}
+                                </th>
+                                <td class="px-4 py-3 align-top">
+                                    {% with campo=fila.cantidad sin_optativo=True %}
+                                        {% include "campo.html" %}
+                                    {% endwith %}
+                                </td>
+                                {% if form.lleva_monto %}
+                                    <td class="px-4 py-3 align-top">
+                                        {% if fila.monto %}
+                                            {% with campo=fila.monto sin_optativo=True %}
+                                                {% include "campo.html" %}
+                                            {% endwith %}
+                                        {% else %}
+                                            <span class="text-tinta-suave">Cobra la oficina</span>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <p class="text-sm text-tinta-suave">
+                    Cero saca la reserva del servicio. Las paradas se arman solas y se ordenan después desde el servicio.
+                </p>
+            {% else %}
+                <p class="rounded-lg border border-linea bg-chapa p-4 text-tinta-suave">El día no tiene servicios.</p>
+            {% endif %}
+            <p class="text-sm">
+                ¿Ninguno sirve? <a href="{% url 'despacho:armar' %}?dia={{ dia|date:'Y-m-d' }}">Armá un servicio nuevo</a>.
+            </p>
+            <div class="flex gap-2">
+                {% if form.filas %}
+                    <button type="submit"
+                            class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                        Guardar el reparto
+                    </button>
+                {% endif %}
+                <a href="{% url 'reservas:detalle' reserva.pk %}"
+                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Volver</a>
+            </div>
+        </form>
+    </main>
+{% endblock pagina %}

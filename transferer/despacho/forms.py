@@ -46,15 +46,20 @@ class ItinerarioForm(forms.ModelForm):
             campo.error_messages["required"] = "Falta este dato."
             campo.error_messages["invalid"] = "Revisá la fecha y la hora."
         self.actual = servicios.itinerario_actual(self.instance)
-        propias = [p for parada in self.actual for p in parada.suben]
-        candidatas = {p.pk for p in servicios.sin_cubrir(dia)} | {p.pk for p in propias}
+        propias = {p.pk for parada in self.actual for p in parada.suben}
+        sin_cubrir = list(servicios.sin_cubrir(dia))
+        # Las cubiertas en parte, con los pasajeros sin ubicar (decisión 451)
+        self.sin_ubicar = {
+            p.pk: p.faltan for p in sin_cubrir if p.cubiertos and p.pk not in propias
+        }
+        candidatas = {p.pk for p in sin_cubrir} | propias
         self.fields["partes"].queryset = (
             ParteReserva.objects.filter(pk__in=candidatas)
             .select_related("reserva__cliente", "reserva__origen", "reserva__destino")
             .order_by("fecha_hora")
         )
         if not self.is_bound:
-            self.initial["partes"] = [p.pk for p in propias]
+            self.initial["partes"] = list(propias)
         self.propuestas = self._proponer()
         if self.is_bound and not self.data.get("inicio_estimado"):
             # Para el primer armado, la hora de la primera reserva elegida
@@ -65,12 +70,23 @@ class ItinerarioForm(forms.ModelForm):
                     "%Y-%m-%dT%H:%M"
                 )
 
+    @property
+    def candidatas(self):
+        partes = list(self.fields["partes"].queryset)
+        for parte in partes:
+            parte.sin_ubicar = self.sin_ubicar.get(parte.pk)
+        return partes
+
     def _elegidas(self):
         if self.is_bound:
             elegidas = set(self.data.getlist(self.add_prefix("partes")))
         else:
             elegidas = {str(pk) for pk in self.initial.get("partes", [])}
-        return [p for p in self.fields["partes"].queryset if str(p.pk) in elegidas]
+        return [
+            servicios.en_servicio(p, self.instance)
+            for p in self.fields["partes"].queryset
+            if str(p.pk) in elegidas
+        ]
 
     def _ordenes(self):
         ordenes = {}
@@ -193,4 +209,90 @@ class TercerizarForm(forms.ModelForm):
         datos = super().clean()
         self.instance.vehiculo = None
         self.instance.chofer = None
+        return datos
+
+
+class RepartirForm(forms.Form):
+    """CU-04.05. Pasajeros y, si cobra el chofer, monto de la parte en cada servicio del
+    día. Cero saca la parte del servicio (4B)."""
+
+    def __init__(self, *args, parte, servicios_del_dia, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.parte = parte
+        self.reserva = parte.reserva
+        self.lleva_monto = servicios.lleva_monto(parte)
+        actuales = servicios.reparto(parte)
+        self.filas = []
+        for servicio in servicios_del_dia:
+            fila = actuales.get(servicio)
+            cantidad = forms.IntegerField(
+                label="Pasajeros",
+                min_value=0,
+                max_value=self.reserva.cantidad_pasajeros,
+                required=False,
+                initial=fila.cantidad_pasajeros if fila else 0,
+            )
+            self.fields[f"cantidad_{servicio.pk}"] = cantidad
+            con_monto = self.lleva_monto and not servicio.proveedor_id
+            if con_monto:
+                self.fields[f"monto_{servicio.pk}"] = forms.DecimalField(
+                    label=f"Cobra el chofer ({self.reserva.moneda})",
+                    min_value=0,
+                    max_digits=12,
+                    decimal_places=2,
+                    required=False,
+                    initial=fila.monto_a_cobrar if fila else None,
+                )
+            self.filas.append(
+                {
+                    "servicio": servicio,
+                    "cantidad": self[f"cantidad_{servicio.pk}"],
+                    "monto": self[f"monto_{servicio.pk}"] if con_monto else None,
+                }
+            )
+
+    def cantidades(self):
+        return {
+            f["servicio"]: self.cleaned_data.get(f"cantidad_{f['servicio'].pk}") or 0
+            for f in self.filas
+        }
+
+    def montos(self):
+        return {
+            f["servicio"]: self.cleaned_data.get(f"monto_{f['servicio'].pk}")
+            if self.cantidades()[f["servicio"]] and f["monto"] is not None
+            else None
+            for f in self.filas
+        }
+
+    def clean(self):
+        datos = super().clean()
+        if self.errors:
+            return datos
+        cantidades = self.cantidades()
+        total = sum(cantidades.values())
+        pedida = self.reserva.cantidad_pasajeros
+        if total > pedida:
+            # 7A
+            raise forms.ValidationError(
+                f"El reparto suma {total} pasajeros y la reserva tiene {pedida}: "
+                f"sobran {total - pedida}."
+            )
+        elegidos = [f for f in self.filas if cantidades[f["servicio"]]]
+        if not self.lleva_monto or any(f["monto"] is None for f in elegidos):
+            # Cobra la oficina, es sin cargo o hay un tercerizado (5B, decisión 450)
+            return datos
+        for f in elegidos:
+            if datos.get(f"monto_{f['servicio'].pk}") is None:
+                self.add_error(f"monto_{f['servicio'].pk}", "Falta el monto.")
+        if self.errors:
+            return datos
+        suma = sum(datos[f"monto_{f['servicio'].pk}"] for f in elegidos)
+        if elegidos and suma != self.reserva.monto:
+            # 7B
+            raise forms.ValidationError(
+                f"Los montos suman {suma:g} y la reserva tiene {self.reserva.monto:g} "
+                f"{self.reserva.moneda}: la diferencia es "
+                f"{abs(self.reserva.monto - suma):g}."
+            )
         return datos

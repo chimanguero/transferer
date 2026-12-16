@@ -1,4 +1,13 @@
 {% extends "reservas/detalle.html" %}
 {% block servicios %}
     {% include "despacho/_servicios_de_reserva.html" %}
+    {% if perms.despacho.change_servicio and not reserva.cancelada %}
+        <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {% for parte in reserva.partes.all %}
+                {% if not parte.cancelada %}
+                    <a href="{% url 'despacho:repartir' parte.pk %}">Repartir {% if reserva.partes.all|length > 1 %}la {{ parte.get_parte_display|lower }}{% else %}entre servicios{% endif %}</a>
+                {% endif %}
+            {% endfor %}
+        </p>
+    {% endif %}
 {% endblock servicios %}
