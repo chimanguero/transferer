@@ -130,6 +130,17 @@ USERSESSIONS_TRACK_ACTIVITY = True
 # La sesión dura 30 días o hasta que se cierra (CU-01.01)
 SESSION_COOKIE_AGE = 30 * 24 * 60 * 60
 
+# Avisos (CU-10.01). Notificaciones Web Push a la manager (ADR 0011): sin las claves
+# VAPID no salen, y los avisos se ven igual en el despacho.
+VAPID_PUBLICA = env("VAPID_PUBLICA", "")
+VAPID_PRIVADA = env("VAPID_PRIVADA", "")
+VAPID_CONTACTO = env("VAPID_CONTACTO", "mailto:administrador@example.com")
+# Avisos al administrador por correo, con msmtp (ADR 0019). La cuenta y su contraseña
+# están en la configuración de msmtp del servidor. Destinos separados por comas.
+AVISOS_ADMINISTRADOR = [c for c in env("AVISOS_ADMINISTRADOR", "").split(",") if c]
+MAILERS = {"default": {"BACKEND": "transferer.transversales.correo.MsmtpBackend"}}
+DEFAULT_FROM_EMAIL = env("EMAIL_REMITENTE", "transferer@example.com")
+
 # Red privada: panel de administración y administrador (R25, R26). Los proxies
 # confiables (Caddy) son los únicos cuyo X-Forwarded-For se tiene en cuenta.
 RED_PRIVADA = env("RED_PRIVADA", "10.8.0.0/24").split(",")
