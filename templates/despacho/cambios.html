@@ -18,6 +18,62 @@
             </p>
         {% elif not pendientes %}
             <p class="mt-4 rounded-lg border border-linea bg-chapa p-4 text-tinta-suave">No hay cambios pendientes.</p>
+        {% elif reversion %}
+            <form method="post" class="mt-4 flex flex-col gap-4">
+                {% csrf_token %}
+                {% for s in elegidos %}
+                    <input type="hidden" name="servicios" value="{{ s.pk }}">
+                {% endfor %}
+                <h2 class="text-lg font-extrabold">
+                    Vuelve{{ elegidos|length|pluralize:",n" }} a la versión publicada
+                </h2>
+                <p class="text-sm">
+                    Se deshacen todos sus cambios, también los de sus reservas. No hay versión nueva ni notificación. La cancelación de una reserva no se revierte.
+                </p>
+                <ul class="flex flex-col gap-3">
+                    {% for s in elegidos %}
+                        <li class="rounded-lg border border-linea bg-chapa px-4 py-3">
+                            {% include "despacho/_servicio_corto.html" %}
+                            {% if s.diferencias %}
+                                <table class="mt-2 w-full border-collapse text-left text-sm">
+                                    <thead class="text-xs font-bold text-tinta-suave">
+                                        <tr>
+                                            <th scope="col" class="w-1/4 pb-1">Qué vuelve</th>
+                                            <th scope="col" class="pb-1">Ahora</th>
+                                            <th scope="col" class="pb-1">Vuelve a</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-linea">
+                                        {% for que, antes, ahora in s.diferencias %}
+                                            <tr>
+                                                <th scope="row"
+                                                    class="py-1.5 pr-3 align-top font-bold">{{ que }}</th>
+                                                <td class="py-1.5 pr-3 align-top text-tinta-suave">{{ ahora }}</td>
+                                                <td class="py-1.5 align-top font-bold">{{ antes }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if nuevos %}
+                    <p class="text-sm">
+                        Los servicios armados después de publicar no tienen nada que revertir: se publican o se cancelan.
+                    </p>
+                {% endif %}
+                <div class="flex gap-2">
+                    <button type="submit"
+                            name="accion"
+                            value="revertir"
+                            class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                        Revertir
+                    </button>
+                    <a href="{% url 'despacho:cambios' %}?dia={{ dia|date:'Y-m-d' }}"
+                       class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Volver a elegir</a>
+                </div>
+            </form>
         {% elif resumen %}
             <form method="post" class="mt-2">
                 {% csrf_token %}
@@ -135,6 +191,12 @@
                             value="resumen"
                             class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
                         Ver el resumen
+                    </button>
+                    <button type="submit"
+                            name="accion"
+                            value="ver_reversion"
+                            class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta hover:bg-banquina">
+                        Revertir los elegidos
                     </button>
                     <a href="{% url 'despacho:dia' %}?dia={{ dia|date:'Y-m-d' }}"
                        class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Volver</a>

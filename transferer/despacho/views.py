@@ -30,7 +30,7 @@ from transferer.cuentas.models import Chofer
 from transferer.reservas import views as reservas
 from transferer.reservas.models import PARTES, ParteReserva
 
-from . import publicacion, servicios
+from . import publicacion, reversion, servicios
 from .forms import (
     AsignarForm,
     CancelarServicioForm,
@@ -564,6 +564,49 @@ class Mes(Periodo):
         }
 
 
+def _revertir_en(cambios, elegidos, confirmado):
+    """CU-04.10, 3A: muestra cómo vuelve cada servicio y, confirmado, lo revierte. El
+    servicio que nunca se publicó no tiene nada que revertir (3D)."""
+    request = cambios.request
+    revertibles = [s for s in elegidos if s.publicada]
+    if not revertibles:
+        messages.error(request, "Ningún servicio elegido estaba publicado.")
+        return al_dia("despacho:cambios", cambios.dia)
+    if not confirmado:
+        return cambios.render_to_response(
+            cambios.get_context_data(
+                reversion=True,
+                elegidos=revertibles,
+                nuevos=[s for s in elegidos if not s.publicada],
+            )
+        )
+    try:
+        revertidos = reversion.revertir(cambios.version, revertibles)
+    except reversion.NoSeRevierte as error:
+        messages.error(request, f"No se revirtió nada. {error}")
+        return al_dia("despacho:cambios", cambios.dia)
+    en_conflicto = []
+    for servicio in revertidos:
+        # Con los datos revertidos: la marca sale o queda (3C, 3F.2)
+        publicacion.actualizar_revision(servicio, cambios.version)
+        if servicios.conflictos(servicio):
+            en_conflicto.append(servicio)
+    messages.success(
+        request,
+        "Revertido a la versión publicada: "
+        + ", ".join(servicios.texto(s) for s in revertibles)
+        + ".",
+    )
+    for servicio in en_conflicto:
+        motivos = " ".join(servicios.conflictos(servicio))
+        messages.error(
+            request,
+            f"{servicios.nombre(servicio)} quedó en conflicto: {motivos} "
+            "No se publica hasta resolverlo.",
+        )
+    return al_dia("despacho:dia", cambios.dia)
+
+
 def separar(lista):
     """Los que se publican, los que quedan afuera en conflicto y los incompletos."""
     vigentes = [s for s in lista if not s.cancelado]
@@ -617,8 +660,7 @@ class Publicar(ServicioMixin, TemplateView):
 
 
 class Cambios(ServicioMixin, TemplateView):
-    """CU-04.10, camino principal: elegir, ver el resumen y publicar los cambios.
-    Revertir llega con la 1b (decisión 408)."""
+    """CU-04.10: elegir, ver el resumen y publicar los cambios, o revertirlos (3A)."""
 
     permission_required = "despacho.add_version"
     template_name = "despacho/cambios.html"
@@ -650,6 +692,9 @@ class Cambios(ServicioMixin, TemplateView):
             **kwargs,
         )
 
+    def revertir(self, elegidos, confirmado):
+        return _revertir_en(self, elegidos, confirmado)
+
     def post(self, request, *args, **kwargs):
         pedidos = set(request.POST.getlist("servicios"))
         # Se suman los otros servicios que toca el mismo cambio de una reserva (3E)
@@ -662,7 +707,10 @@ class Cambios(ServicioMixin, TemplateView):
         if not elegidos:
             messages.error(request, "Elegí al menos un servicio.")
             return self.get(request, *args, **kwargs)
-        if request.POST.get("accion") != "publicar":
+        accion = request.POST.get("accion")
+        if accion in ("ver_reversion", "revertir"):
+            return self.revertir(elegidos, accion == "revertir")
+        if accion != "publicar":
             grupos = separar(elegidos)
             juntos = publicacion.juntos(elegidos)
             # Con las cancelaciones pendientes, que separar() no cuenta (CU-04.08, 5A)
