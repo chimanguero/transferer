@@ -718,7 +718,7 @@ class ReservaLista(EstadoCompletoMixin, reservas.Lista):
             super()
             .get_queryset()
             .prefetch_related(None)
-            .prefetch_related(servicios.PARTES_CON_SERVICIOS)
+            .prefetch_related(servicios.PARTES_CON_SERVICIOS, "pasajeros")
         )
         for campo in ["vehiculo", "chofer"]:
             valor = self.request.GET.get(campo)
@@ -770,7 +770,7 @@ class ReservaLista(EstadoCompletoMixin, reservas.Lista):
 class ReservaDetalle(EstadoCompletoMixin, reservas.Detalle):
     template_name = "despacho/reserva_detalle.html"
     queryset = reservas.Detalle.queryset.prefetch_related(None).prefetch_related(
-        servicios.PARTES_CON_SERVICIOS
+        servicios.PARTES_CON_SERVICIOS, "pasajeros"
     )
 
     def get_context_data(self, **kwargs):
@@ -868,6 +868,26 @@ class ReservaModificacion(AjusteDeServicios, reservas.Modificacion):
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(servicios=servicios_de(self.object), **kwargs)
+
+
+class ReservaPasajeros(reservas.Pasajeros):
+    """La lista entra en la hoja de ruta: en un servicio publicado queda pendiente de
+    publicar (CU-03.03, 5D)."""
+
+    def guardada(self):
+        pendientes = []
+        for servicio in servicios_de(self.reserva):
+            version = Version.objects.ultima(servicio.dia)
+            if publicacion.pendiente(
+                servicio, version, publicacion.dia_terminado(servicio.dia)
+            ) and version.foto(servicio):
+                pendientes.append(servicios.nombre(servicio))
+            publicacion.actualizar_revision(servicio, version)
+        if pendientes:
+            messages.info(
+                self.request,
+                "Queda pendiente de publicar en: " + ", ".join(pendientes) + ".",
+            )
 
 
 class ReservaCancelar(AjusteDeServicios, reservas.Cancelar):

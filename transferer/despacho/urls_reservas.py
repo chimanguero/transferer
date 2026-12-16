@@ -15,5 +15,6 @@ urlpatterns = [
     path("<uuid:pk>/", views.ReservaDetalle.as_view(), name="detalle"),
     path("<uuid:pk>/copiar/", reservas.Copiar.as_view(), name="copiar"),
     path("<uuid:pk>/editar/", views.ReservaModificacion.as_view(), name="editar"),
+    path("<uuid:pk>/pasajeros/", views.ReservaPasajeros.as_view(), name="pasajeros"),
     path("<uuid:pk>/cancelar/", views.ReservaCancelar.as_view(), name="cancelar"),
 ]

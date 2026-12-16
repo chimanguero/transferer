@@ -24,6 +24,7 @@ CAMBIO_OCULTO = "Sin mostrar (cambió)"
 REGISTRADOS = {
     "reservas.reserva": ((), ()),
     "reservas.partereserva": ((), ()),
+    "reservas.pasajero": (("orden",), ()),
     # La marca de revisión y el día se derivan; las paradas se ven en las versiones
     "despacho.servicio": (("en_revision_desde", "dia"), ()),
     "despacho.reservaenservicio": (("parada_subida", "parada_bajada"), ()),

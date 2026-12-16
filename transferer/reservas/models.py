@@ -172,9 +172,16 @@ class Reserva(models.Model):
     def advertencias(self):
         """Advertencias que nunca impiden guardar ni publicar (RF3.8, RF3.18)."""
         lista = []
-        if self.cruza_frontera:
-            # La lista de pasajeros llega con CU-03.03; hasta entonces siempre falta
+        pasajeros = list(self.pasajeros.all())
+        completos = [p for p in pasajeros if p.completo]
+        if self.cruza_frontera and len(completos) < self.cantidad_pasajeros:
             lista.append("Cruza a Chile y la lista de pasajeros está incompleta.")
+        if len(pasajeros) > self.cantidad_pasajeros:
+            # CU-03.03, 5C
+            lista.append(
+                f"La lista tiene {len(pasajeros)} pasajeros y la reserva, "
+                f"{self.cantidad_pasajeros}."
+            )
         if self.quien_cobra == QuienCobra.OFICINA and self.monto is None:
             lista.append("Cobra la oficina y falta el monto.")
         return lista
@@ -256,3 +263,36 @@ class ParteReserva(models.Model):
         if self.parte == Parte.VUELTA and self.reserva.sentido == Sentido.IDA_Y_VUELTA:
             return self.reserva.origen
         return self.reserva.destino
+
+
+class Pasajero(models.Model):
+    """Un pasajero de la lista de la reserva (CU-03.03). Todos los datos son
+    opcionales."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    reserva = models.ForeignKey(
+        Reserva, on_delete=models.PROTECT, related_name="pasajeros"
+    )
+    # El orden en que la manager los cargó o en que venían en la planilla
+    orden = models.PositiveSmallIntegerField(default=0)
+    nombre = models.CharField(max_length=80, blank=True)
+    apellido = models.CharField(max_length=80, blank=True)
+    nacionalidad = models.CharField(max_length=60, blank=True)
+    documento = models.CharField(max_length=40, blank=True)
+    telefono = models.CharField("teléfono", max_length=40, blank=True)
+    observacion = models.CharField("observación", max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["orden", "apellido", "nombre"]
+
+    def __str__(self):
+        return self.nombre_completo or "Sin nombre"
+
+    @property
+    def nombre_completo(self):
+        return " ".join(p for p in [self.nombre, self.apellido] if p)
+
+    @property
+    def completo(self):
+        """Con los datos que pide cruzar a Chile (CU-03.03, 5A)."""
+        return all([self.nombre, self.apellido, self.nacionalidad, self.documento])

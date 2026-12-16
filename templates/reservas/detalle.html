@@ -101,6 +101,40 @@
                 {{ reserva.observaciones|default:"-"|linebreaksbr }}
             </dd>
         </dl>
+        <section aria-labelledby="titulo-pasajeros" class="mt-6">
+            <h2 id="titulo-pasajeros" class="text-lg font-extrabold">Lista de pasajeros</h2>
+            {% with pasajeros=reserva.pasajeros.all %}
+                {% if pasajeros %}
+                    <div class="mt-2 overflow-x-auto rounded-lg border border-linea bg-chapa">
+                        <table class="w-full border-collapse text-left text-sm">
+                            <thead class="text-xs font-bold text-tinta-suave">
+                                <tr class="border-b border-linea">
+                                    <th scope="col" class="px-3 py-2">Nombre</th>
+                                    <th scope="col" class="px-3 py-2">Nacionalidad</th>
+                                    <th scope="col" class="px-3 py-2">Documento</th>
+                                    <th scope="col" class="px-3 py-2">Teléfono</th>
+                                    <th scope="col" class="px-3 py-2">Observación</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-linea">
+                                {% for p in pasajeros %}
+                                    <tr>
+                                        <th scope="row"
+                                            class="px-3 py-2 font-normal">{{ p.nombre_completo|default:"-" }}</th>
+                                        <td class="px-3 py-2">{{ p.nacionalidad|default:"-" }}</td>
+                                        <td class="numeros px-3 py-2">{{ p.documento|default:"-" }}</td>
+                                        <td class="numeros px-3 py-2">{{ p.telefono|default:"-" }}</td>
+                                        <td class="px-3 py-2">{{ p.observacion|default:"-" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="mt-2 text-tinta-suave">Sin pasajeros cargados.</p>
+                {% endif %}
+            {% endwith %}
+        </section>
         {% block servicios %}
         {% endblock servicios %}
         {% if perms.transversales.view_registrocambio %}
@@ -113,6 +147,8 @@
                 {% if perms.reservas.change_reserva and not reserva.cancelada %}
                     <a href="{% url 'reservas:editar' reserva.pk %}"
                        class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Modificar</a>
+                    <a href="{% url 'reservas:pasajeros' reserva.pk %}"
+                       class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Cargar la lista de pasajeros</a>
                 {% endif %}
                 {% if perms.reservas.add_reserva %}
                     <a href="{% url 'reservas:copiar' reserva.pk %}"

@@ -76,7 +76,10 @@ def filas(registro):
 
 # Lo que cuelga de cada registro y figura en su historial: (tipo, dato que lo une)
 HIJOS = {
-    "reservas.reserva": [("reservas.partereserva", "reserva")],
+    "reservas.reserva": [
+        ("reservas.partereserva", "reserva"),
+        ("reservas.pasajero", "reserva"),
+    ],
     "despacho.servicio": [("despacho.reservaenservicio", "servicio")],
     "catalogos.cliente": [("catalogos.contacto", "cliente")],
     "catalogos.vehiculo": [("catalogos.periodonodisponible", "vehiculo")],
@@ -84,8 +87,9 @@ HIJOS = {
 
 
 def historial(etiqueta, pk):
-    """El registro y lo que cuelga de él: las partes de una reserva, las reservas de un
-    servicio, los contactos de un cliente, los períodos de un vehículo."""
+    """El registro y lo que cuelga de él: las partes y los pasajeros de una reserva,
+    las reservas de un servicio, los contactos de un cliente, los períodos de un
+    vehículo."""
     condicion = Q(entidad=etiqueta, entidad_id=pk)
     for hijo, campo in HIJOS.get(etiqueta, []):
         referencia = {"_ids": {campo: str(pk)}}

@@ -18,7 +18,16 @@ from django.views.generic import (
 
 from transferer.catalogos.models import Cliente, Lugar
 
-from .forms import CancelarForm, ReservaForm, contactos_para
+from . import planilla
+from .forms import (
+    DATOS_PASAJERO,
+    CancelarForm,
+    ImportarForm,
+    PasajerosFormSet,
+    ReservaForm,
+    contactos_para,
+    guardar_pasajeros,
+)
 from .models import Parte, ParteReserva, Reserva
 
 
@@ -57,7 +66,7 @@ class Lista(EstadoMixin, ReservaMixin, ListView):
         reservas = (
             Reserva.objects.con_inicio()
             .select_related("cliente", "origen", "destino")
-            .prefetch_related("partes")
+            .prefetch_related("partes", "pasajeros")
             .order_by("inicio")
         )
         fecha = parse_date(pedido.get("fecha", ""))
@@ -121,7 +130,7 @@ class Detalle(EstadoMixin, ReservaMixin, DetailView):
     context_object_name = "reserva"
     queryset = Reserva.objects.select_related(
         "cliente", "origen", "destino", "contacto"
-    ).prefetch_related("partes__cancelada_por")
+    ).prefetch_related("partes__cancelada_por", "pasajeros")
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(estado=self.estado(self.object), **kwargs)
@@ -163,7 +172,23 @@ class Copiar(Alta):
         return inicial
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(original=self.original, **kwargs)
+        return super().get_context_data(
+            original=self.original,
+            pasajeros_originales=self.original.pasajeros.count(),
+            **kwargs,
+        )
+
+    def form_valid(self, form):
+        respuesta = super().form_valid(form)
+        # Lleva la lista de pasajeros de la original (CU-03.07)
+        guardar_pasajeros(
+            self.object,
+            [
+                {d: getattr(p, d) for d in DATOS_PASAJERO}
+                for p in self.original.pasajeros.all()
+            ],
+        )
+        return respuesta
 
 
 class NoCanceladaMixin:
@@ -210,6 +235,94 @@ def cancelado(partes):
     if partes is None:
         return "Reserva cancelada."
     return f"{Parte(partes[0]).label} cancelada. La otra parte sigue vigente."
+
+
+class Pasajeros(NoCanceladaMixin, ReservaMixin, TemplateView):
+    """CU-03.03. La lista se edita entera y se guarda de una vez. Importar una planilla
+    muestra sus pasajeros en lugar de la lista, sin guardar (3B)."""
+
+    permission_required = "reservas.change_reserva"
+    template_name = "reservas/pasajeros.html"
+    prefijo = "pasajeros"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.reserva = get_object_or_404(Reserva, pk=kwargs["pk"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def formset(self, data=None, initial=None):
+        return PasajerosFormSet(
+            data, initial=initial, reserva=self.reserva, prefix=self.prefijo
+        )
+
+    def inicial(self):
+        cargados = [
+            {"id": p.pk, **{d: getattr(p, d) for d in DATOS_PASAJERO}}
+            for p in self.reserva.pasajeros.all()
+        ]
+        # Filas vacías hasta la cantidad de la reserva, y al menos una
+        vacias = max(self.reserva.cantidad_pasajeros - len(cargados), 1)
+        return cargados + [{} for _ in range(vacias)]
+
+    def get(self, request, *args, **kwargs):
+        return self.render_to_response(
+            self.get_context_data(formset=self.formset(initial=self.inicial()))
+        )
+
+    def post(self, request, *args, **kwargs):
+        if "importar" in request.POST:
+            return self.importar()
+        if "sumar" in request.POST:
+            # Una fila más, sin guardar ni perder lo escrito
+            datos = request.POST.copy()
+            total = f"{self.prefijo}-TOTAL_FORMS"
+            try:
+                filas = int(datos.get(total) or 0)
+            except ValueError:
+                filas = 0
+            datos[total] = str(min(filas, 199) + 1)
+            return self.render_to_response(
+                self.get_context_data(formset=self.formset(datos))
+            )
+        formset = self.formset(request.POST)
+        if not formset.is_valid():
+            return self.render_to_response(self.get_context_data(formset=formset))
+        guardar_pasajeros(self.reserva, formset.filas())
+        messages.success(self.request, "Lista de pasajeros guardada.")
+        self.guardada()
+        return redirect("reservas:detalle", self.reserva.pk)
+
+    def guardada(self):
+        """Lo que despacho avisa de los servicios que cubren la reserva (5D)."""
+
+    def importar(self):
+        form = ImportarForm(self.request.POST, self.request.FILES)
+        if form.is_valid():
+            try:
+                filas = planilla.leer(form.cleaned_data["planilla"])
+            except planilla.PlanillaIlegible as error:
+                # 3C: la lista no cambia
+                form.add_error("planilla", str(error))
+            else:
+                return self.render_to_response(
+                    self.get_context_data(
+                        formset=self.formset(initial=filas), importada=len(filas)
+                    )
+                )
+        return self.render_to_response(
+            self.get_context_data(
+                formset=self.formset(initial=self.inicial()), importar=form
+            )
+        )
+
+    def get_context_data(self, **kwargs):
+        pasajeros = list(self.reserva.pasajeros.all())
+        kwargs.setdefault("importar", ImportarForm())
+        return super().get_context_data(
+            reserva=self.reserva,
+            cargados=len(pasajeros),
+            completos=sum(p.completo for p in pasajeros),
+            **kwargs,
+        )
 
 
 class Contactos(ReservaMixin, TemplateView):

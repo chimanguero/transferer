@@ -303,6 +303,7 @@ erDiagram
     Pasajero {
         uuid id PK
         uuid reserva_id FK
+        entero orden
         texto nombre
         texto apellido
         texto nacionalidad
