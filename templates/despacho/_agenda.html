@@ -71,7 +71,7 @@
     {% if s.cancelado %}
         <p class="mt-2 text-sm text-tinta-suave">
             <a href="{% url 'despacho:servicio' s.pk %}"
-               class="text-tinta-suave line-through">{{ s }}</a>, cancelado
+               class="text-tinta-suave line-through">{{ s }}</a>, cancelado{% if s.cancelacion_pendiente %}, con la cancelación pendiente de publicar{% endif %}
         </p>
     {% endif %}
 {% endfor %}

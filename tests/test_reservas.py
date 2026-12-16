@@ -403,7 +403,8 @@ def test_cancela_con_motivo_quien_y_cuando(manager, catalogo):
         vuelta_hora_vuelo="19:40",
     )
     respuesta = manager.post(
-        reverse("reservas:cancelar", args=[reserva.pk]), {"motivo": "El cliente avisó"}
+        reverse("reservas:cancelar", args=[reserva.pk]),
+        {"que": "entera", "motivo": "El cliente avisó"},
     )
     assert respuesta.status_code == 302
     assert reserva.cancelada

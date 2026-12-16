@@ -111,6 +111,8 @@ class Servicio(models.Model):
 
     @property
     def estado(self):
+        # Con la cancelación pendiente sigue publicado para las tablets hasta publicarla
+        # (CU-04.08, 5A): eso lo marca publicacion.marcar() en cancelacion_pendiente
         if self.cancelado:
             return EstadoServicio.CANCELADO
         if self.publicada is not None:

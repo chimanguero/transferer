@@ -68,9 +68,12 @@ class ReservaForm(Formulario):
             self.fields[campo].queryset = activos_mas_actual(
                 Lugar, getattr(reserva, f"{campo}_id")
             )
-        self.fields["contacto"].queryset = contactos_para(
-            self.data.get("cliente") or reserva.cliente_id, reserva.contacto_id
+        cliente = (
+            self.data.get("cliente")
+            or reserva.cliente_id
+            or self.initial.get("cliente")
         )
+        self.fields["contacto"].queryset = contactos_para(cliente, reserva.contacto_id)
         cantidad = self.fields["cantidad_pasajeros"]
         cantidad.min_value = 1
         cantidad.widget.attrs["min"] = 1
@@ -84,6 +87,10 @@ class ReservaForm(Formulario):
             for parte in reserva.partes.all():
                 for dato in ["fecha_hora", "vuelo", "hora_vuelo"]:
                     self.initial[f"{parte.parte}_{dato}"] = getattr(parte, dato)
+                    # La parte cancelada no cambia (R9) y fija el sentido
+                    if parte.cancelada:
+                        self.fields[f"{parte.parte}_{dato}"].disabled = True
+                        self.fields["sentido"].disabled = True
 
     def clean_moneda(self):
         return self.cleaned_data["moneda"] or Reserva.Moneda.ARS
@@ -133,7 +140,12 @@ class ReservaForm(Formulario):
         partes = PARTES[reserva.sentido]
         # Sin servicios todavía, la parte que deja de corresponder se borra
         reserva.partes.exclude(parte__in=partes).delete()
-        for parte in partes:
+        canceladas = set(
+            reserva.partes.filter(cancelada__isnull=False).values_list(
+                "parte", flat=True
+            )
+        )
+        for parte in [p for p in partes if p not in canceladas]:
             ParteReserva.objects.update_or_create(
                 reserva=reserva,
                 parte=parte,
@@ -155,9 +167,35 @@ def contactos_para(cliente_id, actual_id=None):
         return contactos
 
 
+ENTERA = "entera"
+
+
 class CancelarForm(forms.Form):
+    """CU-03.04. En una ida y vuelta con las dos partes vigentes, pide qué se cancela
+    (2A)."""
+
+    que = forms.ChoiceField(
+        label="Qué se cancela",
+        choices=[
+            (ENTERA, "La reserva entera"),
+            (Parte.IDA, "Solo la ida"),
+            (Parte.VUELTA, "Solo la vuelta"),
+        ],
+        widget=forms.RadioSelect,
+        error_messages={"required": "Elegí qué se cancela."},
+    )
     motivo = forms.CharField(
         label="Motivo",
         max_length=200,
         error_messages={"required": "El motivo es obligatorio."},
     )
+
+    def __init__(self, *args, reserva, **kwargs):
+        super().__init__(*args, **kwargs)
+        if len(reserva.partes_vigentes) < 2:
+            del self.fields["que"]
+
+    def partes(self):
+        """Las partes que se cancelan, o None si es la reserva entera."""
+        que = self.cleaned_data.get("que", ENTERA)
+        return None if que == ENTERA else [que]

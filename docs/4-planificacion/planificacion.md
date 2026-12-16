@@ -127,6 +127,13 @@ Si hay atraso, se recorta el despliegue automático del ADR 0017. En enero se de
 mano por la VPN y se automatiza en febrero. Las copias, los roles de la base y CrowdSec
 no se recortan.
 
+## Tajada 1a+
+
+Antes de la puesta en marcha entra una tajada corta con tres operaciones de todos los días
+durante el período en paralelo: cancelar un servicio (CU-04.08), cancelar una parte de una
+reserva (CU-03.04, 2A) y copiar una reserva (CU-03.07). Se hace en su propio worktree, en
+paralelo con el paso 2.5, porque no toca el servidor.
+
 ## Puesta en marcha de la 1a
 
 La 1a se usa en paralelo con la planilla desde mediados de enero de 2027. La planilla se

@@ -29,10 +29,11 @@ desactualizados, que se corrigieron en el mismo cierre.
 
 - **Para la 1b**, en este orden: tercerización (CU-04.07), reparto (CU-04.05), registro de
   cambios (CU-10.03), lista de pasajeros (CU-03.03), revertir cambios y avisos.
-- **También para la 1b:** reservas recurrentes (CU-03.05 y 03.06), copiar una reserva
-  (CU-03.07), cancelar un servicio (CU-04.08), cancelar una parte de una reserva, la
-  exportación de tercerizados y de la lista de pasajeros (CU-09.04 y 09.05), parámetros y
-  tareas automáticas (CU-10.04 y 10.05), y las extensiones de los casos de la 1a.
+- **Para la tajada 1a+, antes de la puesta en marcha:** cancelar un servicio (CU-04.08),
+  cancelar una parte de una reserva (CU-03.04, 2A) y copiar una reserva (CU-03.07).
+- **También para la 1b:** reservas recurrentes (CU-03.05 y 03.06), la exportación de
+  tercerizados y de la lista de pasajeros (CU-09.04 y 09.05), parámetros y tareas
+  automáticas (CU-10.04 y 10.05), y las extensiones de los casos de la 1a.
 - **En los archivos exportados:** los nombres de los pasajeros, el proveedor de un
   servicio tercerizado y el reparto. Llegan con sus casos.
 - **Para la entrega 3:** servicios iniciados y finalizados, hechos, y la recepción y la

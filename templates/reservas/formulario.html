@@ -19,6 +19,11 @@
                 Nueva reserva
             {% endif %}
         </h1>
+        {% if original %}
+            <p class="mt-1">
+                Copia de <a href="{% url 'reservas:detalle' original.pk %}">{{ original }}</a>. Falta cargar las fechas.
+            </p>
+        {% endif %}
         <p class="mt-1 text-sm text-tinta-suave">Fechas y horas en la hora de la operación.</p>
         {% block servicios %}
         {% endblock servicios %}

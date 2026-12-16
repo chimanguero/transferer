@@ -19,7 +19,7 @@ from django.views.generic import (
 from transferer.catalogos.models import Cliente, Lugar
 
 from .forms import CancelarForm, ReservaForm, contactos_para
-from .models import ParteReserva, Reserva
+from .models import Parte, ParteReserva, Reserva
 
 
 def con_parte(**filtro):
@@ -144,6 +144,28 @@ class Alta(GuardarMixin, CreateView):
     permission_required = "reservas.add_reserva"
 
 
+class Copiar(Alta):
+    """CU-03.07. El alta con los datos de la original, salvo las fechas. Sin vínculo
+    con la original."""
+
+    def dispatch(self, request, *args, **kwargs):
+        self.original = get_object_or_404(Reserva, pk=kwargs["pk"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_initial(self):
+        inicial = {
+            campo: self.original.serializable_value(campo)
+            for campo in ReservaForm.Meta.fields
+        }
+        for parte in self.original.partes.all():
+            inicial[f"{parte.parte}_vuelo"] = parte.vuelo
+            inicial[f"{parte.parte}_hora_vuelo"] = parte.hora_vuelo
+        return inicial
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(original=self.original, **kwargs)
+
+
 class NoCanceladaMixin:
     """La reserva cancelada no se modifica ni se vuelve a cancelar (CU-03.02, 03.04)."""
 
@@ -171,13 +193,23 @@ class Cancelar(NoCanceladaMixin, ReservaMixin, FormView):
         self.reserva = get_object_or_404(Reserva, pk=kwargs["pk"])
         return super().dispatch(request, *args, **kwargs)
 
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "reserva": self.reserva}
+
     def get_context_data(self, **kwargs):
         return super().get_context_data(reserva=self.reserva, **kwargs)
 
     def form_valid(self, form):
-        self.reserva.cancelar(self.request.user, form.cleaned_data["motivo"])
-        messages.success(self.request, "Reserva cancelada.")
+        partes = form.partes()
+        self.reserva.cancelar(self.request.user, form.cleaned_data["motivo"], partes)
+        messages.success(self.request, cancelado(partes))
         return redirect("reservas:detalle", self.reserva.pk)
+
+
+def cancelado(partes):
+    if partes is None:
+        return "Reserva cancelada."
+    return f"{Parte(partes[0]).label} cancelada. La otra parte sigue vigente."
 
 
 class Contactos(ReservaMixin, TemplateView):

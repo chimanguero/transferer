@@ -156,6 +156,8 @@ bajar a la tablet (5H).
   1. El sistema pide los que pasan a corresponder (CU-03.01, paso 4, 5A y 5C). En una ida
      y vuelta, el vuelo va en cada parte.
   2. Los que dejan de corresponder salen de la reserva.
+- **3D. La reserva tiene una parte cancelada (CU-03.04, 2A).**
+  1. El sentido y los datos de la parte cancelada no cambian (R9).
 - **5A. Falta un dato obligatorio o un dato no es válido.**
   1. El sistema indica el dato y no guarda.
   2. Vuelve al paso 3.
