@@ -280,7 +280,8 @@ def a_bordo(propuestas):
 
 # Reglas (RF4.10) y conflictos (RF4.19)
 
-CONFLICTOS = {"capacidad", "no_disponible"}
+# RF4.10 impide guardar los demás; solo una reversión los deja (CU-04.10, 3F.2)
+CONFLICTOS = {"capacidad", "no_disponible", "superpuesto", "fuera", "orden", "horario"}
 
 
 def problemas(servicio, propuestas):

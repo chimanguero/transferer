@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from transferer.reservas.models import ParteReserva
 
-from . import servicios
+from . import reversion, servicios
 from .models import Version
 
 
@@ -249,18 +249,21 @@ def publicar(dia, elegidos, usuario):
         Version.objects.select_for_update().filter(dia=dia).order_by("-numero").first()
     )
     fotos = dict(anterior.hoja_de_ruta["servicios"]) if anterior else {}
+    # Los datos para revertir (decisión 456); las versiones anteriores no los tienen
+    restaurar = dict(anterior.hoja_de_ruta.get("restaurar", {})) if anterior else {}
     cambia = False
     for servicio in juntos(elegidos):
         nueva = foto(servicio)
         if fotos.get(str(servicio.pk)) != nueva:
             fotos[str(servicio.pk)] = nueva
             cambia = True
+        restaurar[str(servicio.pk)] = reversion.datos(servicio)
     if not cambia:
         return None
     version = Version.objects.create(
         dia=dia,
         numero=anterior.numero + 1 if anterior else 1,
-        hoja_de_ruta={"servicios": fotos},
+        hoja_de_ruta={"servicios": fotos, "restaurar": restaurar},
         publicada_por=usuario,
     )
     for servicio in elegidos:
