@@ -427,8 +427,9 @@ def test_el_registro_guarda_altas_cambios_y_bajas_de_pasajeros(manager, datos):
     assert acciones == ["alta", "alta", "cambio", "borrado"]
     cambio = RegistroCambio.objects.get(entidad="reservas.pasajero", accion="cambio")
     assert cambio.usuario.username == "manager"
-    assert cambio.antes["telefono"] == "0000 15 100001"
-    assert cambio.despues["telefono"] == "0000 15 100009"
+    # Datos personales sin el valor (Ley 25.326)
+    assert cambio.antes["telefono"] == "Sin mostrar"
+    assert cambio.despues["telefono"] == "Sin mostrar (cambió)"
     historial = manager.get(
         reverse("transversales:registro"),
         {"entidad": "reservas.reserva", "id": r.pk},

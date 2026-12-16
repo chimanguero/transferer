@@ -6,6 +6,7 @@ Datos inventados.
 from datetime import timedelta
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.db import DatabaseError, transaction
 from django.test import Client
 from django.urls import reverse
@@ -17,8 +18,9 @@ from tests.test_despacho import armado, asignar, parte, reserva
 from tests.test_publicacion import listo, publicar_dia
 from tests.test_reservas import catalogo as _catalogo
 from tests.test_reservas import crear
-from transferer.catalogos.models import Proveedor
+from transferer.catalogos.models import Contacto, Proveedor
 from transferer.cuentas.models import Chofer, Rol
+from transferer.reservas.models import Pasajero
 from transferer.transversales.models import RegistroCambio
 from transferer.transversales.registro import usuario_actual
 
@@ -298,3 +300,50 @@ def test_el_momento_se_ve_en_la_hora_de_la_operacion(manager, catalogo):
     cambio = respuesta.context["cambios"][0]
     esperado = timezone.localtime(cambio.momento).strftime("%d/%m/%Y %H:%M")
     assert esperado in respuesta.content.decode()
+
+
+# Datos personales: figura que cambiaron y quién, sin el valor (Ley 25.326)
+
+
+def test_los_datos_personales_figuran_sin_valor(manager, catalogo):
+    r = crear(manager, catalogo)
+    token = usuario_actual.set(get_user_model().objects.get(username="manager"))
+    try:
+        pasajero = Pasajero.objects.create(
+            reserva=r, nombre="Ana", documento="00000001", telefono="0000 15 100001"
+        )
+        pasajero.telefono = "0000 15 100009"
+        pasajero.save()
+        contacto = Contacto.objects.create(
+            nombre="Guía Paula", telefono="0000 15 999999", cliente=r.cliente
+        )
+        contacto.telefono = "0000 15 999990"
+        contacto.save()
+        Proveedor.objects.create(
+            nombre="Remises del Sur", telefono="0000 15 888888", email="x@example.com"
+        )
+    finally:
+        usuario_actual.reset(token)
+    alta, cambio = de("reservas.pasajero")
+    assert alta.despues["documento"] == "Sin mostrar"
+    assert alta.despues["nombre"] == "Ana"
+    assert cambio.usuario.username == "manager"
+    assert cambio.antes["telefono"] == "Sin mostrar"
+    assert cambio.despues["telefono"] == "Sin mostrar (cambió)"
+    assert cambio.despues["documento"] == "Sin mostrar"
+    assert de("catalogos.contacto").last().despues["telefono"] == (
+        "Sin mostrar (cambió)"
+    )
+    (prov,) = de("catalogos.proveedor")
+    assert prov.despues["email"] == "Sin mostrar"
+    guardado = " ".join(str((c.antes, c.despues)) for c in RegistroCambio.objects.all())
+    for valor in (
+        "00000001",
+        "0000 15 100001",
+        "0000 15 100009",
+        "0000 15 999999",
+        "0000 15 999990",
+        "0000 15 888888",
+        "x@example.com",
+    ):
+        assert valor not in guardado
