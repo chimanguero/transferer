@@ -88,7 +88,7 @@ def foto(servicio, itinerario=None):
                 }
             )
             # Sin lista, sin la clave: lo publicado antes de la lista sigue igual
-            lista = pasajeros(en.parte_reserva.reserva)
+            lista = pasajeros(en.parte_reserva.reserva, parte)
             if lista:
                 reservas[-1]["pasajeros"] = lista
     return {
@@ -101,30 +101,49 @@ def foto(servicio, itinerario=None):
         "proveedor": _texto(servicio.proveedor),
         "proveedor_id": _id(servicio.proveedor),
         "cancelado": servicio.cancelado is not None,
-        "paradas": [
-            {
-                "lugar": str(parada.lugar),
-                "hora": _momento(parada.hora),
-                "suben": [str(p.pk) for p in parada.suben],
-                "bajan": [str(p.pk) for p in parada.bajan],
-            }
-            for parada in itinerario
-        ],
+        "paradas": [_parada(parada) for parada in itinerario],
         "reservas": reservas,
     }
 
 
-def pasajeros(reserva):
-    """Lo que ve de cada pasajero cualquier chofer (CU-03.03, R13)."""
-    return [
-        {
+def _parada(parada):
+    datos = {
+        "lugar": str(parada.lugar),
+        "hora": _momento(parada.hora),
+        "suben": [str(p.pk) for p in parada.suben],
+        "bajan": [str(p.pk) for p in parada.bajan],
+    }
+    # Solo con pasajeros de lugar propio: lo publicado antes sigue igual (3D)
+    for clave, lista in [
+        ("suben_propios", parada.suben_propios),
+        ("bajan_propios", parada.bajan_propios),
+    ]:
+        if lista:
+            datos[clave] = [f"{p.parte.pk}:{p.pasajero.pk}" for p in lista]
+    return datos
+
+
+def pasajeros(reserva, parte=None):
+    """Lo que ve de cada pasajero cualquier chofer (CU-03.03, R13), con su lugar y su
+    vuelo propios en la parte, si los tiene (3D)."""
+    propios = {}
+    if parte is not None:
+        propios = {
+            p.pasajero_id: p
+            for p in parte.pasajeros_propios.select_related("lugar_propio")
+        }
+    lista = []
+    for p in reserva.pasajeros.all():
+        datos = {
             "nombre": p.nombre_completo,
             "documento": p.documento,
             "telefono": p.telefono,
             "observacion": p.observacion,
         }
-        for p in reserva.pasajeros.all()
-    ]
+        if p.pk in propios:
+            datos["propio"] = propios[p.pk].texto()
+        lista.append(datos)
+    return lista
 
 
 # Estado de cada servicio

@@ -28,6 +28,7 @@ REGISTRADOS = {
     # Datos personales: el registro es de solo agregado y no se podrían borrar si el
     # titular lo pide (Ley 25.326). Figura que cambiaron y quién, sin el valor.
     "reservas.pasajero": (("orden",), ("documento", "telefono")),
+    "reservas.pasajeroenparte": ((), ()),
     # La marca de revisión y el día se derivan; las paradas se ven en las versiones
     "despacho.servicio": (("en_revision_desde", "dia"), ()),
     "despacho.reservaenservicio": (("parada_subida", "parada_bajada"), ()),

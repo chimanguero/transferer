@@ -933,9 +933,14 @@ class ReservaModificacion(AjusteDeServicios, reservas.Modificacion):
         return super().get_context_data(servicios=servicios_de(self.object), **kwargs)
 
 
-class ReservaPasajeros(reservas.Pasajeros):
+class ReservaPasajeros(AjusteDeServicios, reservas.Pasajeros):
     """La lista entra en la hoja de ruta: en un servicio publicado queda pendiente de
-    publicar (CU-03.03, 5D)."""
+    publicar (CU-03.03, 5D). Un lugar propio reacomoda las paradas de los servicios que
+    cubren la reserva; si uno deja de cumplir RF4.10, no se guarda (3D.2)."""
+
+    def guardar(self, guardar):
+        partes = [p.parte for p in self.reserva.partes_vigentes]
+        self.ajustar(self.reserva, partes, guardar)
 
     def guardada(self):
         pendientes = []

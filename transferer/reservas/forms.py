@@ -12,9 +12,11 @@ from .models import (
     CON_VUELO,
     DIAS_SEMANA,
     PARTES,
+    LugarEs,
     Parte,
     ParteReserva,
     Pasajero,
+    PasajeroEnParte,
     Reserva,
     fechas,
 )
@@ -324,13 +326,17 @@ DATOS_PASAJERO = [
 ]
 
 
+DATOS_PROPIOS = ["lugar", "lugar_es", "vuelo", "hora_vuelo"]
+
+
 class PasajeroForm(forms.Form):
-    """Una fila de la lista. Todos los datos son opcionales; la fila vacía no cuenta."""
+    """Una fila de la lista. Todos los datos son opcionales; la fila vacía no cuenta.
+    Por cada parte vigente, el lugar y el vuelo propios del pasajero (3D)."""
 
     id = forms.UUIDField(required=False, widget=forms.HiddenInput)
     quitar = forms.BooleanField(label="Quitar", required=False)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, partes=(), lugares=None, **kwargs):
         super().__init__(*args, **kwargs)
         for dato in DATOS_PASAJERO:
             modelo = Pasajero._meta.get_field(dato)
@@ -339,17 +345,83 @@ class PasajeroForm(forms.Form):
                 max_length=modelo.max_length,
                 required=False,
             )
-        # El id y quitar, al final
-        self.order_fields([*DATOS_PASAJERO, "id", "quitar"])
+        self.partes = list(partes)
+        for parte in self.partes:
+            nombre = Parte(parte).label.lower()
+            self.fields[f"{parte}_lugar"] = forms.ModelChoiceField(
+                label=f"Lugar propio en la {nombre}",
+                queryset=lugares if lugares is not None else Lugar.objects.none(),
+                required=False,
+            )
+            self.fields[f"{parte}_lugar_es"] = forms.ChoiceField(
+                label=f"El lugar propio de la {nombre} es de",
+                choices=[("", "---------"), *LugarEs.choices],
+                required=False,
+            )
+            self.fields[f"{parte}_vuelo"] = forms.CharField(
+                label=f"Vuelo propio en la {nombre}", max_length=20, required=False
+            )
+            self.fields[f"{parte}_hora_vuelo"] = forms.TimeField(
+                label=f"Hora del vuelo propio en la {nombre}",
+                required=False,
+                widget=HORA,
+            )
+        # Los datos, los propios, el id y quitar, al final
+        self.order_fields(
+            [
+                *DATOS_PASAJERO,
+                *[f"{p}_{d}" for p in self.partes for d in DATOS_PROPIOS],
+                "id",
+                "quitar",
+            ]
+        )
+
+    def clean(self):
+        datos = super().clean()
+        for parte in self.partes:
+            lugar, es = datos.get(f"{parte}_lugar"), datos.get(f"{parte}_lugar_es")
+            if lugar and not es:
+                self.add_error(
+                    f"{parte}_lugar_es", "Elegí si es de subida o de bajada."
+                )
+            if es and not lugar:
+                self.add_error(f"{parte}_lugar", "Falta el lugar.")
+            vuelo, hora = datos.get(f"{parte}_vuelo"), datos.get(f"{parte}_hora_vuelo")
+            if vuelo and not hora:
+                self.add_error(f"{parte}_hora_vuelo", "Falta la hora del vuelo.")
+            if hora and not vuelo:
+                self.add_error(f"{parte}_vuelo", "Falta el número del vuelo.")
+        return datos
+
+    def campos_del_pasajero(self):
+        return [self[d] for d in DATOS_PASAJERO]
+
+    def propios(self):
+        """Por parte, sus cuatro campos, para la plantilla."""
+        return [
+            (Parte(p).label, [self[f"{p}_{d}"] for d in DATOS_PROPIOS])
+            for p in self.partes
+        ]
+
+    def con_propios(self):
+        datos = getattr(self, "cleaned_data", None)
+        if datos is None:
+            return any(
+                self.initial.get(f"{p}_{d}") for p in self.partes for d in DATOS_PROPIOS
+            )
+        return any(datos.get(f"{p}_{d}") for p in self.partes for d in DATOS_PROPIOS)
 
     def vacia(self):
         datos = getattr(self, "cleaned_data", {})
-        return not any(datos.get(d) for d in DATOS_PASAJERO)
+        return not any(datos.get(d) for d in DATOS_PASAJERO) and not self.con_propios()
 
 
 class BasePasajerosFormSet(forms.BaseFormSet):
     def __init__(self, *args, reserva, **kwargs):
         self.reserva = reserva
+        partes = [p.parte for p in reserva.partes_vigentes]
+        lugares = activos_mas_actual(Lugar, None)
+        kwargs["form_kwargs"] = {"partes": partes, "lugares": lugares}
         super().__init__(*args, **kwargs)
 
     def clean(self):
@@ -383,23 +455,54 @@ def guardar_pasajeros(reserva, filas):
     cambios lo vea (RF10.3). Las filas sin id son pasajeros nuevos; los cargados que no
     vienen, se quitan (3A, o la importación que reemplaza la lista, 3B)."""
     actuales = {p.pk: p for p in reserva.pasajeros.select_for_update()}
-    quedan = set()
+    quedan = {}
     for orden, fila in enumerate(filas, start=1):
         pasajero = actuales.get(fila.get("id")) or Pasajero(reserva=reserva)
         datos = {d: fila.get(d) or "" for d in DATOS_PASAJERO}
         datos["orden"] = orden
-        if pasajero.pk in actuales and all(
-            getattr(pasajero, c) == v for c, v in datos.items()
+        if pasajero.pk not in actuales or any(
+            getattr(pasajero, c) != v for c, v in datos.items()
         ):
-            quedan.add(pasajero.pk)
-            continue
-        for campo, valor in datos.items():
-            setattr(pasajero, campo, valor)
-        pasajero.save()
-        quedan.add(pasajero.pk)
+            for campo, valor in datos.items():
+                setattr(pasajero, campo, valor)
+            pasajero.save()
+        quedan[pasajero.pk] = (pasajero, fila)
     for pk, pasajero in actuales.items():
         if pk not in quedan:
             pasajero.delete()
+    for pasajero, fila in quedan.values():
+        _guardar_propios(reserva, pasajero, fila)
+
+
+def _guardar_propios(reserva, pasajero, fila):
+    """Sincroniza el lugar y el vuelo propios de cada parte que trae la fila. Una parte
+    que la fila no trae, no cambia."""
+    actuales = {
+        p.parte_reserva.parte: p
+        for p in pasajero.propios.select_related("parte_reserva")
+    }
+    for parte in reserva.partes_vigentes:
+        claves = [f"{parte.parte}_{d}" for d in DATOS_PROPIOS]
+        if not any(c in fila for c in claves):
+            continue
+        lugar = fila.get(f"{parte.parte}_lugar")
+        datos = {
+            "lugar_propio": lugar,
+            "lugar_es": fila.get(f"{parte.parte}_lugar_es") or "" if lugar else "",
+            "vuelo": fila.get(f"{parte.parte}_vuelo") or "",
+            "hora_vuelo": fila.get(f"{parte.parte}_hora_vuelo"),
+        }
+        actual = actuales.get(parte.parte)
+        if not (lugar or datos["vuelo"]):
+            if actual:
+                actual.delete()
+            continue
+        if actual and all(getattr(actual, c) == v for c, v in datos.items()):
+            continue
+        actual = actual or PasajeroEnParte(pasajero=pasajero, parte_reserva=parte)
+        for campo, valor in datos.items():
+            setattr(actual, campo, valor)
+        actual.save()
 
 
 class ImportarForm(forms.Form):

@@ -313,6 +313,64 @@ class Pasajero(models.Model):
         return all([self.nombre, self.apellido, self.nacionalidad, self.documento])
 
 
+class LugarEs(models.TextChoices):
+    SUBIDA = "subida", "Subida"
+    BAJADA = "bajada", "Bajada"
+
+
+class PasajeroEnParte(models.Model):
+    """El lugar y el vuelo propios de un pasajero en una parte, si difieren de los de
+    la reserva (CU-03.03, 3D). Un lugar propio por parte, de subida o de bajada."""
+
+    LugarEs = LugarEs
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    pasajero = models.ForeignKey(
+        Pasajero, on_delete=models.CASCADE, related_name="propios"
+    )
+    parte_reserva = models.ForeignKey(
+        ParteReserva, on_delete=models.PROTECT, related_name="pasajeros_propios"
+    )
+    lugar_propio = models.ForeignKey(
+        Lugar, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    lugar_es = models.CharField(
+        "el lugar es de", max_length=10, choices=LugarEs, blank=True
+    )
+    vuelo = models.CharField(max_length=20, blank=True)
+    hora_vuelo = models.TimeField("hora del vuelo", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "lugar y vuelo propios"
+        verbose_name_plural = "lugares y vuelos propios"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["pasajero", "parte_reserva"], name="propio_unico_por_parte"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(lugar_propio__isnull=True, lugar_es="")
+                    | Q(lugar_propio__isnull=False, lugar_es__in=LugarEs.values)
+                ),
+                name="propio_lugar_es_valido",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.pasajero} en {self.parte_reserva.get_parte_display().lower()}"
+
+    def texto(self):
+        """Para la hoja de ruta y las agendas."""
+        partes = []
+        if self.lugar_propio_id:
+            verbo = "sube" if self.lugar_es == LugarEs.SUBIDA else "baja"
+            partes.append(f"{verbo} en {self.lugar_propio}")
+        if self.vuelo:
+            hora = f" {self.hora_vuelo:%H:%M}" if self.hora_vuelo else ""
+            partes.append(f"vuelo {self.vuelo}{hora}")
+        return ", ".join(partes)
+
+
 DIAS_SEMANA = [
     (0, "Lunes"),
     (1, "Martes"),

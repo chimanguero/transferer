@@ -168,6 +168,7 @@ def _lista(r, completa=True):
                 f"doc. {p['documento']}" if completa and p["documento"] else "",
                 f"tel. {p['telefono']}" if completa and p["telefono"] else "",
                 p["observacion"],
+                p.get("propio", ""),
             ]
             if dato
         )

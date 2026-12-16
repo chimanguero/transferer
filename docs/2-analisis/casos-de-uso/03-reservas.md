@@ -333,6 +333,9 @@ cambios guarda quién la cambió y cuándo (RF10.3).
      lugar y el vuelo de cada parte.
   2. El pasajero sube o baja en la parada de su lugar. Si un servicio cubre la reserva,
      el sistema arma sus paradas como en CU-04.03, paso 4, y sigue como en CU-03.02, 6E.
+     Una parada propia nueva va después de la de su reserva. Si el pasajero queda
+     bajando antes de subir, no se guarda. En una reserva repartida, el lugar propio no
+     arma paradas.
   3. El vuelo propio no cambia la hora de la reserva ni las paradas.
 - **5A. La reserva cruza a Chile y la lista queda incompleta.**
   1. La lista está completa cuando tiene tantos pasajeros como la cantidad de la reserva,

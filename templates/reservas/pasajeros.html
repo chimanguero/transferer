@@ -54,21 +54,19 @@
                                     {{ forloop.counter }}
                                     {{ form.id }}
                                 </th>
-                                {% for campo in form.visible_fields %}
-                                    {% if campo.name != "quitar" %}
-                                        <td class="px-2 py-2 align-top">
-                                            <div class="campo">
-                                                <label for="{{ campo.id_for_label }}" class="sr-only">{{ campo.label }} del pasajero {{ forloop.parentloop.counter }}</label>
-                                                {{ campo }}
-                                                {% for error in campo.errors %}
-                                                    <p class="mt-1 flex items-center text-sm font-bold">
-                                                        <span class="rombo"
-                                                              aria-hidden="true"></span>{{ error }}
-                                                    </p>
-                                                {% endfor %}
-                                            </div>
-                                        </td>
-                                    {% endif %}
+                                {% for campo in form.campos_del_pasajero %}
+                                    <td class="px-2 py-2 align-top">
+                                        <div class="campo">
+                                            <label for="{{ campo.id_for_label }}" class="sr-only">{{ campo.label }} del pasajero {{ forloop.parentloop.counter }}</label>
+                                            {{ campo }}
+                                            {% for error in campo.errors %}
+                                                <p class="mt-1 flex items-center text-sm font-bold">
+                                                    <span class="rombo"
+                                                          aria-hidden="true"></span>{{ error }}
+                                                </p>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
                                 {% endfor %}
                                 <td class="px-2 py-2 text-center align-top">
                                     {% if form.initial.id %}
@@ -78,6 +76,27 @@
                                     {% endif %}
                                 </td>
                             </tr>
+                            {% if form.partes %}
+                                {# Lugar y vuelo propios (3D): plegado salvo que tenga o falle #}
+                                <tr>
+                                    <td></td>
+                                    <td colspan="7" class="px-2 pb-3">
+                                        <details {% if form.con_propios or form.errors %}open{% endif %}>
+                                            <summary class="cursor-pointer text-sm text-tinta-suave">
+                                                Lugar o vuelo propio del pasajero {{ forloop.counter }}
+                                            </summary>
+                                            {% for nombre, campos in form.propios %}
+                                                <fieldset class="mt-2 grid gap-3 sm:grid-cols-4">
+                                                    <legend class="mb-1 text-sm font-bold">{{ nombre }}</legend>
+                                                    {% for campo in campos %}
+                                                        {% include "campo.html" with sin_optativo=True %}
+                                                    {% endfor %}
+                                                </fieldset>
+                                            {% endfor %}
+                                        </details>
+                                    </td>
+                                </tr>
+                            {% endif %}
                         {% endfor %}
                     </tbody>
                 </table>

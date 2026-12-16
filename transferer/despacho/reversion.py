@@ -8,10 +8,10 @@ versión guarda también los datos crudos de cada servicio publicado y de sus re
 from django.db import transaction
 from django.utils import timezone
 
-from transferer.reservas.models import Pasajero, Reserva
+from transferer.reservas.models import Pasajero, PasajeroEnParte, Reserva
 
 from . import servicios
-from .models import Parada, ReservaEnServicio, Servicio
+from .models import Parada, PasajeroEnServicio, ReservaEnServicio, Servicio
 
 CAMPOS_SERVICIO = ["inicio_estimado", "fin_estimado", "vehiculo", "chofer", "proveedor"]
 CAMPOS_PARTE = ["fecha_hora", "vuelo", "hora_vuelo"]
@@ -50,6 +50,10 @@ def _reserva(reserva):
         "reserva": _crudo(reserva),
         "partes": {str(p.pk): _crudo(p, CAMPOS_PARTE) for p in reserva.partes.all()},
         "pasajeros": [{"id": str(p.pk), **_crudo(p)} for p in reserva.pasajeros.all()],
+        "propios": [
+            {"id": str(p.pk), **_crudo(p)}
+            for p in PasajeroEnParte.objects.filter(pasajero__reserva=reserva)
+        ],
     }
 
 
@@ -58,7 +62,9 @@ def datos(servicio):
     paradas = list(servicio.paradas.en_itinerario().order_by("orden"))
     indice = {p.pk: i for i, p in enumerate(paradas)}
     filas, reservas = [], {}
-    for fila in servicio.reservas.select_related("parte_reserva__reserva"):
+    for fila in servicio.reservas.select_related(
+        "parte_reserva__reserva"
+    ).prefetch_related("pasajeros_propios"):
         reserva = fila.parte_reserva.reserva
         filas.append(
             {
@@ -69,6 +75,13 @@ def datos(servicio):
                 ),
                 "subida": indice.get(fila.parada_subida_id),
                 "bajada": indice.get(fila.parada_bajada_id),
+                "propios": [
+                    {
+                        "pasajero": str(p.pasajero_id),
+                        "parada": indice.get(p.parada_propia_id),
+                    }
+                    for p in fila.pasajeros_propios.all()
+                ],
             }
         )
         if str(reserva.pk) not in reservas:
@@ -92,6 +105,23 @@ def _pasajeros(reserva, guardados):
         campos = {k: v for k, v in guardado.items() if k != "id"}
         if _aplicar(pasajero, campos) or pasajero._state.adding:
             pasajero.save()
+
+
+def _propios(reserva, guardados):
+    """El lugar y el vuelo propios como estaban (CU-03.03, 3D). Una versión de antes
+    no los tiene: no había ninguno."""
+    actuales = {
+        str(p.pk): p for p in PasajeroEnParte.objects.filter(pasajero__reserva=reserva)
+    }
+    ids = {g["id"] for g in guardados}
+    for pk, propio in actuales.items():
+        if pk not in ids:
+            propio.delete()
+    for guardado in guardados:
+        propio = actuales.get(guardado["id"]) or PasajeroEnParte(id=guardado["id"])
+        campos = {k: v for k, v in guardado.items() if k != "id"}
+        if _aplicar(propio, campos) or propio._state.adding:
+            propio.save()
 
 
 def _controlar(elegidos, restaurar):
@@ -161,9 +191,16 @@ def _servicio(servicio, datos_, ahora):
         )
         _aplicar(nueva, fila)
         nueva.save()
+        for propio in fila.get("propios", []):
+            if propio["parada"] is not None:
+                PasajeroEnServicio.objects.create(
+                    reserva_en_servicio=nueva,
+                    pasajero_id=propio["pasajero"],
+                    parada_propia=paradas[propio["parada"]],
+                )
     # Las paradas que quedaron sin reservas por una parte cancelada salen
     for parada in paradas:
-        if not (parada.suben.exists() or parada.bajan.exists()):
+        if not servicios.en_uso(parada):
             parada.retirada = ahora
             parada.save()
     return servicio
@@ -192,4 +229,5 @@ def revertir(version, elegidos):
                 if datos_parte and not parte.cancelada and _aplicar(parte, datos_parte):
                     parte.save()
             _pasajeros(reserva, guardada["pasajeros"])
+            _propios(reserva, guardada.get("propios", []))
     return [_servicio(s, restaurar[str(s.pk)], ahora) for s in elegidos]

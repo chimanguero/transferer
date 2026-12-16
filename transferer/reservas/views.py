@@ -242,6 +242,18 @@ def cancelado(partes):
     return f"{Parte(partes[0]).label} cancelada. La otra parte sigue vigente."
 
 
+def propios(pasajero):
+    """El lugar y el vuelo propios de cada parte, como los muestra el formulario."""
+    datos = {}
+    for propio in pasajero.propios.all():
+        parte = propio.parte_reserva.parte
+        datos[f"{parte}_lugar"] = propio.lugar_propio_id
+        datos[f"{parte}_lugar_es"] = propio.lugar_es
+        datos[f"{parte}_vuelo"] = propio.vuelo
+        datos[f"{parte}_hora_vuelo"] = propio.hora_vuelo
+    return datos
+
+
 class Pasajeros(NoCanceladaMixin, ReservaMixin, TemplateView):
     """CU-03.03. La lista se edita entera y se guarda de una vez. Importar una planilla
     muestra sus pasajeros en lugar de la lista, sin guardar (3B)."""
@@ -261,8 +273,8 @@ class Pasajeros(NoCanceladaMixin, ReservaMixin, TemplateView):
 
     def inicial(self):
         cargados = [
-            {"id": p.pk, **{d: getattr(p, d) for d in DATOS_PASAJERO}}
-            for p in self.reserva.pasajeros.all()
+            {"id": p.pk, **{d: getattr(p, d) for d in DATOS_PASAJERO}, **propios(p)}
+            for p in self.reserva.pasajeros.prefetch_related("propios__parte_reserva")
         ]
         # Filas vacías hasta la cantidad de la reserva, y al menos una
         vacias = max(self.reserva.cantidad_pasajeros - len(cargados), 1)
@@ -291,10 +303,18 @@ class Pasajeros(NoCanceladaMixin, ReservaMixin, TemplateView):
         formset = self.formset(request.POST)
         if not formset.is_valid():
             return self.render_to_response(self.get_context_data(formset=formset))
-        guardar_pasajeros(self.reserva, formset.filas())
+        try:
+            self.guardar(lambda: guardar_pasajeros(self.reserva, formset.filas()))
+        except ValidationError as error:
+            formset.non_form_errors().extend(error.messages)
+            return self.render_to_response(self.get_context_data(formset=formset))
         messages.success(self.request, "Lista de pasajeros guardada.")
         self.guardada()
         return redirect("reservas:detalle", self.reserva.pk)
+
+    def guardar(self, guardar):
+        """Despacho reacomoda los servicios que cubren la reserva (3D.2)."""
+        guardar()
 
     def guardada(self):
         """Lo que despacho avisa de los servicios que cubren la reserva (5D)."""
