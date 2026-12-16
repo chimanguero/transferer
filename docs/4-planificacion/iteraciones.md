@@ -85,9 +85,17 @@ con pruebas desde el caso, el contrastador y un guardián al final.
 | Lista de pasajeros | CU-03.03, salvo 3D y 5E | 6 | #19 |
 | Revertir cambios | CU-04.10 3A a 3G, CU-04.08 5A.4 | - | #20 |
 | Avisos, sin tablets | CU-10.01 y 10.02, sin casos que den avisos | 7 | #21 |
+| Exportar tercerizados y frontera | CU-09.04 y 09.05 | 6 | #22 |
+| Reservas recurrentes | CU-03.05 y 03.06 | 10 | #23 |
+| Prueba de solo agregado | ADR 0014 | - | #25 |
+| Parámetros | CU-10.04 | 4 | #26 |
+| Tareas automáticas | CU-10.05, ADR 0023 | 3 | #27 |
+| Lugar y vuelo propios | CU-03.03 3D | - | #28 |
 
 La 2A de CU-03.04 no suma puntos: es una extensión de un caso de la 1a. Revertir
-tampoco: sus puntos están en los 12 de CU-04.10, contados en la 1a.
+tampoco: sus puntos están en los 12 de CU-04.10, contados en la 1a. La 3D tampoco: sus
+puntos están en los 6 de CU-03.03. Los PR #20 a #23 se integraron en la rama de #19 y
+llegan a `main` con el #24.
 
 ### Horas reales
 
@@ -99,6 +107,10 @@ Medidas con los commits y el registro de la sesión de trabajo, en la hora de la
   unos 45 minutos de trabajo de agentes para 24 puntos.
 - **Revertir y avisos:** de las 15:04 a las 15:20, unos 16 minutos de trabajo de agentes,
   con su revisión de seguridad y del contrastador.
+- **Exportaciones:** de las 15:20 a las 15:23, más un arreglo del contrastador.
+- **Reservas recurrentes:** de las 18:12 a las 18:24, unos 12 minutos para 10 puntos.
+- **Parámetros, tareas y lugar propio:** de las 19:16 a las 20:32, una hora y cuarto, con
+  dos preguntas a Chimango, un ADR y la revisión de seguridad de las tareas.
 - **Revisión de una persona:** sin medir. Se suma al mergear cada PR.
 
 ### Velocidad
@@ -110,7 +122,7 @@ para fechar el resto de la 1b es la del ciclo completo, de la primera prueba al 
 
 ### Qué falta de la 1b
 
-Configurar en el servidor las notificaciones y el correo de los avisos (T4), reservas
-recurrentes (CU-03.05 y 03.06), la exportación de tercerizados y de la lista de pasajeros
-(CU-09.04 y 09.05), parámetros y tareas automáticas (CU-10.04 y 10.05), el lugar y el
-vuelo propios de un pasajero (CU-03.03 3D) y las extensiones de los casos de la 1a.
+En el servidor: las notificaciones y el correo de los avisos, el contenedor de cron, la
+señal de vida y el timer de la copia nocturna (T4; los pasos están en el repositorio de la
+instalación). En el código: el reparto de pasajeros (CU-04.05 4C) y las extensiones de
+CU-04.02, CU-04.04 y CU-04.10, que en la 1a se hicieron en su camino principal.
