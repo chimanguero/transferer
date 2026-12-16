@@ -86,6 +86,65 @@ Algunos casos se reparten entre entregas. Sus puntos quedan en la entrega donde 
 Los datos de demostración crecen con cada entrega. Ese trabajo va en la estimación de
 cada caso.
 
+## Despliegue en tajadas (paso 2.5)
+
+El paso 2.5 se hace primero entero dentro de la VPN. Caddy y la web escuchan solo en la
+dirección del servidor en la VPN hasta la T5. El SSH y el firewall del servidor no se
+tocan hasta la T5. Cada tajada se ejecuta con una sesión de reserva abierta (R26) y queda
+en la bitácora del repositorio de la instalación. Las migraciones de la base se aplican
+siempre a mano.
+
+- **T1. Base y web en la VPN.** Docker en el servidor. La base con los tres roles del
+  ADR 0014: dueño para las migraciones, aplicación sin UPDATE ni DELETE en las tablas de
+  solo agregado, y reducción de recorridos. La web con Gunicorn de 3 workers, publicada
+  solo en la dirección de la VPN. Se verifica:
+  - la web responde desde la VPN y no desde internet;
+  - el rol de la aplicación no puede modificar ni borrar una versión publicada, y el
+    trigger también lo rechaza;
+  - las migraciones corren con el rol dueño.
+- **T2. Caddy en la VPN.** Certificado por DNS-01 con un token de Cloudflare limitado a
+  editar el DNS. `PROXIES_CONFIABLES` es solo Caddy y `RED_PRIVADA` es solo la subred de
+  la VPN. Se verifica:
+  - HTTPS con certificado válido;
+  - Django ve la IP real del cliente, con un pedido real;
+  - el administrador entra desde la VPN;
+  - Gunicorn ya no se publica fuera de la red de Docker.
+- **T3. Copias.** Copia nocturna de la base con restic, con una retención máxima de 12
+  meses (ADR 0013). Se verifica con una restauración sobre una base aparte, antes del
+  primer dato real.
+- **T4. Tareas y avisos.** Contenedor de tareas programadas (ADR 0015), correo saliente
+  con msmtp y control de latidos (ADR 0019). Se verifica con un aviso de prueba que
+  llega por correo y con un latido que falta a propósito.
+- **T5. Dominio público.** CrowdSec y el dominio público van juntos. Antes de abrir se
+  verifica:
+  - el administrador entra desde la VPN y es rechazado desde internet;
+  - el puerto de Django no se publica;
+  - la manager entra con su llave.
+
+  Después de abrir, se prueban los accesos desde internet.
+
+Si hay atraso, se recorta el despliegue automático del ADR 0017. En enero se despliega a
+mano por la VPN y se automatiza en febrero. Las copias, los roles de la base y CrowdSec
+no se recortan.
+
+## Puesta en marcha de la 1a
+
+La 1a se usa en paralelo con la planilla desde mediados de enero de 2027. La planilla se
+deja a principios de febrero.
+
+- **Catálogos.** Se importan con un comando de gestión desde un CSV que se sube por la
+  VPN. El CSV nunca entra al repositorio y se borra después de importarlo (R24). De los
+  lugares, se cargan con mapa los 30 a 50 más usados.
+- **Capacitación.** Dos sesiones presenciales de una hora, con una hoja de una página.
+  Las llaves se registran en persona y los códigos de recuperación se imprimen.
+- **Período en paralelo.** Dura dos semanas. La planilla se deja después de 5 días
+  hábiles seguidos sin diferencias. En temporada alta, con presencia los tres primeros
+  días y un paralelo liviano que se puede pausar.
+
+Después de la 1a, la 1b sigue este orden: tercerización (CU-04.07), reparto (CU-04.05),
+registro de cambios (CU-10.03), lista de pasajeros (CU-03.03), revertir cambios y
+avisos.
+
 ## Entrega 1, oficina
 
 | Caso de uso | Prioridad | Puntos |
@@ -114,15 +173,15 @@ cada caso.
 | CU-03.07 Copiar una reserva | baja | 3 |
 | CU-03.08 Consultar las reservas (1a) | alta | 4 |
 | CU-04.01 Consultar el calendario de reservas y servicios (1a) | alta | 6 |
-| CU-04.02 Consultar la disponibilidad de vehículos y choferes | alta | 4 |
+| CU-04.02 Consultar la disponibilidad de vehículos y choferes (1a, camino principal) | alta | 4 |
 | CU-04.03 Armar un servicio (1a) | alta | 6 |
-| CU-04.04 Modificar un servicio | alta | 9 |
+| CU-04.04 Modificar un servicio (1a, camino principal) | alta | 9 |
 | CU-04.05 Repartir una reserva entre servicios | alta | 8 |
 | CU-04.06 Asignar vehículo y chofer a un servicio (1a) | alta | 8 |
 | CU-04.07 Tercerizar un servicio | alta | 7 |
 | CU-04.08 Cancelar un servicio | alta | 6 |
 | CU-04.09 Publicar el día (1a) | alta | 7 |
-| CU-04.10 Publicar o revertir los cambios | alta | 12 |
+| CU-04.10 Publicar o revertir los cambios (1a, camino principal) | alta | 12 |
 | CU-09.01 Exportar la hoja de ruta (1a) | alta | 3 |
 | CU-09.02 Exportar la agenda del día (1a) | alta | 3 |
 | CU-09.03 Exportar la agenda de un chofer (1a) | alta | 4 |

@@ -192,6 +192,7 @@ en parte. El registro de cambios guarda quién lo armó y cuándo (RF10.3).
 - **3A. La reserva es de ida y vuelta.**
   1. La manager elige la ida, la vuelta o las dos. Cada una es una reserva más del
      servicio.
+  2. Si cobra el chofer, el monto entero va con la ida. La vuelta va sin monto.
 - **3B. La reserva tiene más pasajeros de los que van en este servicio.**
   1. La manager reparte la reserva entre varios servicios (CU-04.05).
 - **4A. Dos reservas suben en el mismo lugar a horas distintas.**
