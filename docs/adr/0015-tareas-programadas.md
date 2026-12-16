@@ -1,6 +1,6 @@
 # ADR 0015 - Tareas programadas con cron y comandos de Django
 
-Estado: aceptado
+Estado: Reemplazado por ADR 0023
 Fecha: 2026-12-08
 
 ## Contexto

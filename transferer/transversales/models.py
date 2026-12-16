@@ -160,3 +160,34 @@ class SuscripcionNotificaciones(models.Model):
 
     def __str__(self):
         return f"{self.usuario} ({self.creada:%d/%m/%Y})"
+
+
+class EjecucionTarea(models.Model):
+    """Cada corrida de una tarea automática, del cron o del servidor (CU-10.05, ADR
+    0015). La última copia nocturna correcta es la que se confirma a la tablet."""
+
+    class Resultado(models.TextChoices):
+        CORRECTA = "correcta", "Correcta"
+        FALLA = "falla", "Falla"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tarea = models.CharField(max_length=80)
+    inicio = models.DateTimeField()
+    fin = models.DateTimeField()
+    resultado = models.CharField(max_length=10, choices=Resultado)
+    error = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-inicio"]
+        verbose_name = "ejecución de una tarea"
+        verbose_name_plural = "ejecuciones de tareas"
+        indexes = [models.Index(fields=["tarea", "-inicio"])]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(resultado__in=["correcta", "falla"]),
+                name="ejecucion_resultado_valido",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.tarea} {self.inicio:%Y-%m-%d %H:%M} {self.resultado}"
