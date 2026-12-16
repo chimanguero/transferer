@@ -135,6 +135,10 @@ VAPID_CONTACTO = env("VAPID_CONTACTO", "mailto:administrador@example.com")
 # Avisos al administrador por correo, con msmtp (ADR 0019). La cuenta y su contraseña
 # están en la configuración de msmtp del servidor. Destinos separados por comas.
 AVISOS_ADMINISTRADOR = [c for c in env("AVISOS_ADMINISTRADOR", "").split(",") if c]
+# Señal de vida al control externo (ADR 0019), cada LATIDO_MINUTOS. Sin dirección,
+# no sale
+LATIDO_URL = env("LATIDO_URL", "")
+LATIDO_MINUTOS = int(env("LATIDO_MINUTOS", "5"))
 MAILERS = {"default": {"BACKEND": "transferer.transversales.correo.MsmtpBackend"}}
 DEFAULT_FROM_EMAIL = env("EMAIL_REMITENTE", "transferer@example.com")
 

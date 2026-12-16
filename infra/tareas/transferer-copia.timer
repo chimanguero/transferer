@@ -1,0 +1,13 @@
+# La hora es de cada instalación: fuera de la operación, sin chocar con el cierre de
+# turnos ni con la ventana del despliegue (ADR 0017). Se cambia con
+# `systemctl edit transferer-copia.timer`. Persistent corre la copia perdida al encender.
+[Unit]
+Description=Copia nocturna de Transferer, una vez por noche
+
+[Timer]
+OnCalendar=*-*-* 02:30
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

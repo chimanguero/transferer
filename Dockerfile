@@ -3,9 +3,12 @@ FROM python:3.14-slim-trixie
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# GDAL, GEOS y PROJ para GeoDjango (ADR 0009); Pango y fuentes para WeasyPrint (ADR 0022)
+# GDAL, GEOS y PROJ para GeoDjango (ADR 0009); Pango y fuentes para WeasyPrint (ADR 0022);
+# msmtp para los avisos al administrador (ADR 0019): su configuración, con la
+# contraseña, se monta desde el servidor y no va en la imagen
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gdal-bin curl \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        gdal-bin curl msmtp \
         libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
