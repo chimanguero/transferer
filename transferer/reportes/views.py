@@ -6,13 +6,12 @@ from django.core.exceptions import ValidationError
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.utils import timezone
-from django.utils.dateparse import parse_date
 from django.utils.text import slugify
 from django.views import View
 
 from transferer.cuentas.models import Chofer
 from transferer.despacho.models import Version
+from transferer.despacho.views import dia_pedido
 from transferer.reservas.views import ReservaMixin
 
 from . import exportacion, formatos
@@ -29,7 +28,7 @@ class Exportar(ReservaMixin, View):
         return redirect(f"{reverse('despacho:dia')}?dia={dia:%Y-%m-%d}")
 
     def get(self, request, *args, **kwargs):
-        dia = parse_date(request.GET.get("dia", "")) or timezone.localdate()
+        dia = dia_pedido(request)
         generar, tipo = FORMATOS.get(request.GET.get("formato"), FORMATOS["pdf"])
         version = Version.objects.ultima(dia)
         if version is None:

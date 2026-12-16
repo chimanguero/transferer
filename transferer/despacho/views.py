@@ -41,7 +41,11 @@ POR_HORA = 12
 
 
 def dia_pedido(request):
-    return parse_date(request.GET.get("dia", "")) or timezone.localdate()
+    """El día del pedido, u hoy si falta, está mal escrito o no existe (2026-02-30)."""
+    try:
+        return parse_date(request.GET.get("dia", "")) or timezone.localdate()
+    except ValueError:
+        return timezone.localdate()
 
 
 def al_dia(nombre, dia):

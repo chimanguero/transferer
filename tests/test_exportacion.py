@@ -346,3 +346,12 @@ def test_el_chofer_con_solo_servicios_cancelados_figura_en_la_lista(
     assert str(flota["ruben"].pk) in dict(pagina.context["choferes_publicados"])
     texto = textos(exportar(manager, "agenda_chofer", chofer=flota["ruben"].pk))
     assert "Cancelado" in texto
+
+
+def test_una_fecha_que_no_existe_no_rompe(manager, datos, flota):
+    """Va a hoy, como un día mal escrito (revisión de guardian-seguridad)."""
+    assert (
+        manager.get(reverse("despacho:dia"), {"dia": "2026-02-30"}).status_code == 200
+    )
+    respuesta = manager.get(reverse("reportes:hoja_de_ruta"), {"dia": "2026-02-30"})
+    assert respuesta.status_code == 302
