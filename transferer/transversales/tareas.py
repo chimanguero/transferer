@@ -22,6 +22,7 @@ registro = logging.getLogger(__name__)
 Resultado = EjecucionTarea.Resultado
 
 COPIA = "copia_nocturna"
+VIGILAR = "vigilar_la_copia"
 # Una copia por noche: sin una correcta en este lapso, no corrió a su hora
 LAPSO_DE_LA_COPIA = timedelta(hours=26)
 NO_CORRIO = "No corrió a su hora."
@@ -70,9 +71,12 @@ def registrar(tarea, resultado, error="", inicio=None, fin=None):
 
 
 def vigilar_la_copia():
-    """Sin una copia correcta en el lapso, avisa una vez por lapso. Una instalación
-    que todavía no registró ninguna copia no avisa."""
+    """Sin una copia correcta en el lapso, avisa una vez por lapso. Sin ninguna copia
+    registrada, cuenta desde que el cron empezó a vigilar: un timer que nunca se
+    instaló también avisa."""
     ultima = EjecucionTarea.objects.filter(tarea=COPIA).order_by("-inicio").first()
+    if ultima is None:
+        ultima = EjecucionTarea.objects.filter(tarea=VIGILAR).order_by("inicio").first()
     if ultima is None:
         return
     correcta = (
@@ -105,7 +109,7 @@ class Programada:
 # Las tareas del cron. La vigilancia de los servicios (CU-06.04) y la reducción de los
 # recorridos (CU-06.05) se suman con sus casos.
 PROGRAMADAS = [
-    Programada("vigilar_la_copia", vigilar_la_copia, timedelta(hours=1)),
+    Programada(VIGILAR, vigilar_la_copia, timedelta(hours=1)),
 ]
 
 
@@ -128,6 +132,10 @@ def latido():
     """La señal de vida al control externo (ADR 0019). Sin dirección, no hace nada."""
     url = settings.LATIDO_URL
     if not url:
+        return False
+    if not url.startswith("https://"):
+        # La dirección lleva un token: nunca en claro
+        registro.warning("La señal de vida necesita una dirección https")
         return False
     try:
         requests.get(url, timeout=10, allow_redirects=False)

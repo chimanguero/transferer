@@ -107,9 +107,19 @@ def copia(hace, resultado=Resultado.CORRECTA):
     )
 
 
-def test_sin_copias_registradas_no_avisa():
+def test_sin_copias_registradas_no_avisa_al_empezar():
     tareas.vigilar_la_copia()
     assert not avisos_de_falla().exists()
+
+
+def test_un_timer_que_nunca_corrio_avisa():
+    """Sin ninguna copia, cuenta desde que el cron empezó a vigilar."""
+    hace = timezone.now() - timedelta(hours=27)
+    EjecucionTarea.objects.create(
+        tarea=tareas.VIGILAR, inicio=hace, fin=hace, resultado=Resultado.CORRECTA
+    )
+    tareas.vigilar_la_copia()
+    assert avisos_de_falla().get().error == tareas.NO_CORRIO
 
 
 def test_una_copia_reciente_no_avisa():
@@ -146,6 +156,13 @@ def test_el_latido_llama_al_control_externo(settings):
     with mock.patch.object(tareas.requests, "get") as get:
         assert tareas.latido() is True
     get.assert_called_once_with(settings.LATIDO_URL, timeout=10, allow_redirects=False)
+
+
+def test_el_latido_no_sale_en_claro(settings):
+    settings.LATIDO_URL = "http://latidos.example.com/ping/prueba"
+    with mock.patch.object(tareas.requests, "get") as get:
+        assert tareas.latido() is False
+    get.assert_not_called()
 
 
 def test_un_latido_que_no_sale_no_corta_el_cron(settings):

@@ -7,7 +7,10 @@
 #
 # Variables (en el archivo de entorno de la unidad, sin secretos en el repositorio):
 #   PRODUCCION   carpeta del compose de producción, por ejemplo /srv/transferer/produccion
-#   RESTIC_ENV   archivo con RESTIC_REPOSITORY y RESTIC_PASSWORD_FILE
+#   RESTIC_ENV   archivo con RESTIC_REPOSITORY y RESTIC_PASSWORD_FILE; nunca una
+#                contraseña en línea: se exporta al entorno de docker compose
+#
+# El script y el compose son root:root y nadie más los escribe: los corre root.
 set -Eeuo pipefail
 
 TAREA=copia_nocturna
@@ -27,14 +30,21 @@ fallo() {
 }
 trap 'fallo $LINENO $?' ERR
 
+# El volcado lleva datos personales: archivo de root, borrado al salir
+VOLCADO=$(mktemp --tmpdir transferer-copia.XXXXXX)
+trap 'rm -f "$VOLCADO"' EXIT
+
 set -a
 # shellcheck source=/dev/null
 . "${RESTIC_ENV:?Falta RESTIC_ENV}"
 set +a
 
-# Volcado con el superusuario de la base, por el socket local del contenedor
-docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' |
-    restic backup --stdin --stdin-filename transferer.dump --tag base --quiet
+# Volcado con el superusuario de la base, por el socket local del contenedor. Se
+# verifica antes de subirlo: un volcado cortado nunca entra a la retención
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
+    >"$VOLCADO"
+docker compose exec -T db pg_restore -l <"$VOLCADO" >/dev/null
+restic backup --stdin --stdin-filename transferer.dump --tag base --quiet <"$VOLCADO"
 restic forget --tag base --keep-daily 7 --keep-weekly 4 --keep-monthly 3 --prune --quiet
 
 registrar correcta

@@ -173,7 +173,7 @@ class EjecucionTarea(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     tarea = models.CharField(max_length=80)
     inicio = models.DateTimeField()
-    fin = models.DateTimeField(null=True, blank=True)
+    fin = models.DateTimeField()
     resultado = models.CharField(max_length=10, choices=Resultado)
     error = models.TextField(blank=True)
 
