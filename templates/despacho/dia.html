@@ -55,6 +55,11 @@
             {% endif %}
         </section>
         <aside class="flex flex-col gap-6">
+            {% if perms.transversales.view_aviso %}
+                <div hx-get="{% url 'transversales:avisos' %}?parcial=1&amp;dia={{ dia|date:'Y-m-d' }}"
+                     hx-trigger="load"
+                     hx-swap="outerHTML"></div>
+            {% endif %}
             {% if version %}
                 {% include "despacho/_exportar.html" %}
             {% endif %}

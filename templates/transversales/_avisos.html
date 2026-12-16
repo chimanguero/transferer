@@ -1,0 +1,29 @@
+<section id="avisos"
+         aria-labelledby="titulo-avisos"
+         aria-live="polite"
+         class="rounded-lg border border-linea bg-chapa"
+         hx-get="{% url 'transversales:avisos' %}?parcial=1&amp;dia={{ dia|date:'Y-m-d' }}"
+         hx-trigger="every 15s"
+         hx-swap="outerHTML">
+    <h2 id="titulo-avisos"
+        class="border-b border-linea px-4 pt-3 pb-2 text-lg font-extrabold">
+        <a href="{% url 'transversales:avisos' %}?dia={{ dia|date:'Y-m-d' }}"
+           class="text-tinta no-underline">Avisos</a>
+    </h2>
+    {% if avisos %}
+        <ul class="divide-y divide-linea">
+            {% for aviso in avisos %}
+                <li id="aviso-{{ aviso.pk }}"
+                    class="px-4 py-2.5 text-sm {% if aviso.pk|stringformat:'s' == elegido %}bg-rombo-claro{% endif %}">
+                    <span class="flex items-start font-bold"><span class="rombo mt-1"
+                                                                   aria-hidden="true"></span>{{ aviso.texto }}</span>
+                    {% if aviso.servicio %}
+                        <a href="{% url 'despacho:servicio' aviso.servicio.pk %}">Ver el servicio</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="px-4 py-3 text-sm text-tinta-suave">Sin avisos.</p>
+    {% endif %}
+</section>

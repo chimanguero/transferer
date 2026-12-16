@@ -141,7 +141,6 @@ erDiagram
         uuid usuario_id FK
         texto equipo
         texto navegador
-        texto suscripcion_notificaciones "nula si no las activó"
         fechahora inicio
         fechahora ultimo_uso
         fechahora cierre
@@ -580,7 +579,17 @@ erDiagram
     Parada |o--o{ Aviso : "sobre"
     Vehiculo |o--o{ Aviso : "sobre"
     Chofer |o--o{ Aviso : "sobre"
+    Usuario ||--o{ SuscripcionNotificaciones : "en cada celular"
 
+    SuscripcionNotificaciones {
+        uuid id PK
+        uuid usuario_id FK
+        texto sesion "la sesión que la activó"
+        texto endpoint
+        texto p256dh
+        texto auth
+        fechahora creada
+    }
     Aviso {
         uuid id PK
         texto tipo
@@ -630,7 +639,8 @@ erDiagram
 
 | Entidad | Reglas en la base | Notas |
 |---|---|---|
-| **Aviso** | CHECK: `destinatario` en la lista. | Nunca cambia reservas, asignaciones ni servicios. La parada evita repetir el aviso de llegada (CU-06.04). |
+| **Aviso** | CHECK: `destinatario` y `tipo` en la lista. | Nunca cambia reservas, asignaciones ni servicios. La parada evita repetir el aviso de llegada (CU-06.04). |
+| **SuscripcionNotificaciones** | `endpoint` único. | La suscripción a Web Push de un celular, atada a la sesión que la activó (ADR 0011). Se borra al cerrar esa sesión, cuando la sesión vence o se cierra desde otro lado, cuando el usuario se desactiva o cuando el navegador la da de baja. |
 | **RegistroCambio** | Solo agregado. CHECK: `accion` en la lista. | La entidad se guarda por nombre, sin clave foránea, para registrar cualquier tabla. `antes` y `despues` guardan los datos como se muestran, el nombre del registro y las claves de sus relaciones, para el historial. Los secretos figuran sin valor (R23). |
 | **Parametro** | CHECK por parámetro: valores mayores que cero (CU-10.04). | |
 | **ElementoLista** | Único por `lista` y `nombre`. | Las listas configurables de CU-10.04. Un elemento se desactiva y nunca se borra. |

@@ -23,3 +23,20 @@ self.addEventListener("fetch", (evento) => {
   if (evento.request.mode !== "navigate") return;
   evento.respondWith(fetch(evento.request).catch(() => caches.match(SIN_CONEXION)));
 });
+
+// Notificación de un aviso (ADR 0011). Al tocarla, abre el aviso en la webapp.
+self.addEventListener("push", (evento) => {
+  const datos = evento.data ? evento.data.json() : {};
+  evento.waitUntil(
+    self.registration.showNotification(datos.titulo || "Transferer", {
+      body: datos.texto || "",
+      icon: "{% static 'iconos/icono-192.png' %}",
+      data: { url: datos.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (evento) => {
+  evento.notification.close();
+  evento.waitUntil(self.clients.openWindow(evento.notification.data.url));
+});
