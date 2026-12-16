@@ -55,7 +55,7 @@ def foto(servicio, itinerario=None):
         r.parte_reserva_id: r
         for r in servicio.reservas.select_related(
             "parte_reserva__reserva__cliente", "parte_reserva__reserva__contacto"
-        )
+        ).prefetch_related("parte_reserva__reserva__pasajeros")
     }
     reservas = []
     for parada in itinerario:
@@ -87,6 +87,10 @@ def foto(servicio, itinerario=None):
                     "moneda_a_cobrar": en.moneda_a_cobrar,
                 }
             )
+            # Sin lista, sin la clave: lo publicado antes de la lista sigue igual
+            lista = pasajeros(en.parte_reserva.reserva)
+            if lista:
+                reservas[-1]["pasajeros"] = lista
     return {
         "inicio": _momento(servicio.inicio_estimado),
         "fin": _momento(servicio.fin_estimado),
@@ -108,6 +112,19 @@ def foto(servicio, itinerario=None):
         ],
         "reservas": reservas,
     }
+
+
+def pasajeros(reserva):
+    """Lo que ve de cada pasajero cualquier chofer (CU-03.03, R13)."""
+    return [
+        {
+            "nombre": p.nombre_completo,
+            "documento": p.documento,
+            "telefono": p.telefono,
+            "observacion": p.observacion,
+        }
+        for p in reserva.pasajeros.all()
+    ]
 
 
 # Estado de cada servicio
@@ -309,6 +326,11 @@ def _valor(campo, valor):
     return "" if valor is None else str(valor)
 
 
+def _cargados(lista, cambio=False):
+    texto = f"{len(lista)} cargados" if lista else "Sin cargar"
+    return f"{texto}, con cambios" if cambio else texto
+
+
 def diferencias(antes, ahora):
     """Filas (qué, lo publicado, lo nuevo). Sin `antes`, el servicio es nuevo."""
     if antes is None:
@@ -339,6 +361,16 @@ def diferencias(antes, ahora):
         if previa is None:
             filas.append((nombre, "-", "Entra"))
             continue
+        lista = [r.get("pasajeros", []) for r in (previa, reserva)]
+        if lista[0] != lista[1]:
+            # Las versiones publicadas antes de la lista no la tienen
+            filas.append(
+                (
+                    f"{nombre}: lista de pasajeros",
+                    _cargados(lista[0]),
+                    _cargados(lista[1], cambio=len(lista[0]) == len(lista[1])),
+                )
+            )
         for campo, etiqueta in CAMPOS_RESERVA.items():
             if previa.get(campo) != reserva.get(campo):
                 filas.append(

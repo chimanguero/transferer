@@ -6,7 +6,15 @@ from django.db import transaction
 from transferer.catalogos.forms import Formulario, activos_mas_actual
 from transferer.catalogos.models import Cliente, Contacto, Lugar
 
-from .models import CON_BARCO, CON_VUELO, PARTES, Parte, ParteReserva, Reserva
+from .models import (
+    CON_BARCO,
+    CON_VUELO,
+    PARTES,
+    Parte,
+    ParteReserva,
+    Pasajero,
+    Reserva,
+)
 
 FECHA_HORA = forms.DateTimeInput(
     attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"
@@ -199,3 +207,101 @@ class CancelarForm(forms.Form):
         """Las partes que se cancelan, o None si es la reserva entera."""
         que = self.cleaned_data.get("que", ENTERA)
         return None if que == ENTERA else [que]
+
+
+# Lista de pasajeros (CU-03.03)
+
+DATOS_PASAJERO = [
+    "nombre",
+    "apellido",
+    "nacionalidad",
+    "documento",
+    "telefono",
+    "observacion",
+]
+
+
+class PasajeroForm(forms.Form):
+    """Una fila de la lista. Todos los datos son opcionales; la fila vacía no cuenta."""
+
+    id = forms.UUIDField(required=False, widget=forms.HiddenInput)
+    quitar = forms.BooleanField(label="Quitar", required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for dato in DATOS_PASAJERO:
+            modelo = Pasajero._meta.get_field(dato)
+            self.fields[dato] = forms.CharField(
+                label=modelo.verbose_name.capitalize(),
+                max_length=modelo.max_length,
+                required=False,
+            )
+        # El id y quitar, al final
+        self.order_fields([*DATOS_PASAJERO, "id", "quitar"])
+
+    def vacia(self):
+        datos = getattr(self, "cleaned_data", {})
+        return not any(datos.get(d) for d in DATOS_PASAJERO)
+
+
+class BasePasajerosFormSet(forms.BaseFormSet):
+    def __init__(self, *args, reserva, **kwargs):
+        self.reserva = reserva
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        if any(self.errors):
+            return
+        propios = {p.pk for p in self.reserva.pasajeros.all()}
+        for form in self.forms:
+            pk = form.cleaned_data.get("id")
+            if pk and pk not in propios:
+                raise ValidationError(
+                    "La lista cambió mientras la editabas. Recargala."
+                )
+
+    def filas(self):
+        """Los pasajeros que quedan, en orden, sin las filas vacías ni las quitadas."""
+        return [
+            form.cleaned_data
+            for form in self.forms
+            if not form.cleaned_data.get("quitar") and not form.vacia()
+        ]
+
+
+PasajerosFormSet = forms.formset_factory(
+    PasajeroForm, formset=BasePasajerosFormSet, extra=0, max_num=200
+)
+
+
+@transaction.atomic
+def guardar_pasajeros(reserva, filas):
+    """Guarda la lista, uno por uno con save() y delete() para que el registro de
+    cambios lo vea (RF10.3). Las filas sin id son pasajeros nuevos; los cargados que no
+    vienen, se quitan (3A, o la importación que reemplaza la lista, 3B)."""
+    actuales = {p.pk: p for p in reserva.pasajeros.select_for_update()}
+    quedan = set()
+    for orden, fila in enumerate(filas, start=1):
+        pasajero = actuales.get(fila.get("id")) or Pasajero(reserva=reserva)
+        datos = {d: fila.get(d) or "" for d in DATOS_PASAJERO}
+        datos["orden"] = orden
+        if pasajero.pk in actuales and all(
+            getattr(pasajero, c) == v for c, v in datos.items()
+        ):
+            quedan.add(pasajero.pk)
+            continue
+        for campo, valor in datos.items():
+            setattr(pasajero, campo, valor)
+        pasajero.save()
+        quedan.add(pasajero.pk)
+    for pk, pasajero in actuales.items():
+        if pk not in quedan:
+            pasajero.delete()
+
+
+class ImportarForm(forms.Form):
+    planilla = forms.FileField(
+        label="Planilla",
+        error_messages={"required": "Elegí el archivo."},
+        widget=forms.ClearableFileInput(attrs={"accept": ".xlsx,.csv"}),
+    )

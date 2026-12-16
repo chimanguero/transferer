@@ -22,6 +22,9 @@
         {% if original %}
             <p class="mt-1">
                 Copia de <a href="{% url 'reservas:detalle' original.pk %}">{{ original }}</a>. Falta cargar las fechas.
+                {% if pasajeros_originales %}
+                    Lleva su lista de <span class="numeros">{{ pasajeros_originales }}</span> pasajeros.
+                {% endif %}
             </p>
         {% endif %}
         <p class="mt-1 text-sm text-tinta-suave">Fechas y horas en la hora de la operación.</p>

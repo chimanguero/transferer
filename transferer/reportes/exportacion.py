@@ -28,6 +28,7 @@ COLUMNAS_HOJA = [
     "Baja",
     "Vuelo",
     "Observaciones",
+    "Nombres de los pasajeros",
 ]
 # Lo que ve cualquier chofer en la tablet (CU-09.02, CU-09.03, R13)
 COLUMNAS_AGENDA = [
@@ -43,6 +44,7 @@ COLUMNAS_AGENDA = [
     "Teléfono",
     "Observaciones",
     "Monto",
+    "Lista de pasajeros",
 ]
 
 
@@ -131,6 +133,7 @@ def _fila_hoja(r, comun):
         r["bajada"],
         _vuelo(r),
         r["observaciones"] or "",
+        _lista(r, completa=False),
     ]
 
 
@@ -148,7 +151,27 @@ def _fila_agenda(r):
         r["telefono"] or "",
         r["observaciones"] or "",
         monto(r["monto_a_cobrar"], r["moneda_a_cobrar"]),
+        _lista(r),
     ]
+
+
+def _lista(r, completa=True):
+    """Nombre, documento, teléfono y observación de cada pasajero (CU-09.03, R13). La
+    hoja de ruta, solo el nombre y la observación (CU-09.01). Las versiones publicadas
+    antes de la lista no la tienen."""
+    return "\n".join(
+        ", ".join(
+            dato
+            for dato in [
+                p["nombre"] or "Sin nombre",
+                f"doc. {p['documento']}" if completa and p["documento"] else "",
+                f"tel. {p['telefono']}" if completa and p["telefono"] else "",
+                p["observacion"],
+            ]
+            if dato
+        )
+        for p in r.get("pasajeros", [])
+    )
 
 
 def _quien(foto):

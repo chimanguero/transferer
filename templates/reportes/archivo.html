@@ -74,7 +74,7 @@
                             <tr>
                                 {% for valor in fila %}
                                     {% if forloop.counter0 not in servicio.en_encabezado %}
-                                        <td{% if valor|length <= 16 %} class="corto"{% endif %}>{{ valor }}</td>
+                                        <td{% if valor|length <= 16 %} class="corto"{% endif %}>{{ valor|linebreaksbr }}</td>
                                     {% endif %}
                                 {% endfor %}
                             </tr>
