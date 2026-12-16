@@ -20,6 +20,8 @@ FORMATOS = {"pdf": (formatos.pdf, formatos.PDF), "xlsx": (formatos.xlsx, formato
 
 
 class Exportar(ReservaMixin, View):
+    sin_servicios = "El día no tiene servicios publicados para exportar."
+
     def archivo(self, version):
         raise NotImplementedError
 
