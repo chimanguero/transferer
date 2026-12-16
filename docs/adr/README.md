@@ -28,3 +28,4 @@ NNNN".
 | [0019](0019-canal-de-los-avisos-al-administrador.md) | Canal de los avisos al administrador: correo y control de latidos | aceptado | 2026-12-08 |
 | [0020](0020-repositorio-de-cada-instalacion.md) | Repositorio privado de cada instalación | aceptado | 2026-12-10 |
 | [0021](0021-ingreso-con-django-allauth.md) | Ingreso, segundo paso y sesiones con django-allauth | aceptado | 2026-12-11 |
+| [0022](0022-exportacion-pdf-y-excel.md) | Exportación a PDF con WeasyPrint y a Excel con openpyxl | aceptado | 2026-12-16 |

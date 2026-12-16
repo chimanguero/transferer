@@ -41,7 +41,11 @@ POR_HORA = 12
 
 
 def dia_pedido(request):
-    return parse_date(request.GET.get("dia", "")) or timezone.localdate()
+    """El día del pedido, u hoy si falta, está mal escrito o no existe (2026-02-30)."""
+    try:
+        return parse_date(request.GET.get("dia", "")) or timezone.localdate()
+    except ValueError:
+        return timezone.localdate()
 
 
 def al_dia(nombre, dia):
@@ -116,8 +120,29 @@ class Dia(ServicioMixin, TemplateView):
             servicios=lista,
             sin_cubrir=sin_cubrir,
             agenda=agenda(dia, lista) if vista == "agenda" else None,
+            **exportar(lista, version),
             **kwargs,
         )
+
+
+def exportar(lista, version):
+    """Para exportar el día publicado (CU-09.01 a 09.03, decisión 417): los choferes con
+    servicios en la versión y lo que no figura en los archivos."""
+    if version is None:
+        return {}
+    choferes = {
+        foto["chofer_id"]: foto["chofer"]
+        for foto in version.hoja_de_ruta["servicios"].values()
+        if foto["chofer_id"]
+    }
+    return {
+        "choferes_publicados": sorted(choferes.items(), key=lambda c: c[1]),
+        "afuera": sum(
+            1
+            for s in lista
+            if s.publicada is None and not s.cancelado and not s.pendiente
+        ),
+    }
 
 
 def agenda(dia, del_dia):

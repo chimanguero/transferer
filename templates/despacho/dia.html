@@ -55,6 +55,9 @@
             {% endif %}
         </section>
         <aside class="flex flex-col gap-6">
+            {% if version %}
+                {% include "despacho/_exportar.html" %}
+            {% endif %}
             <section aria-labelledby="titulo-sin-cubrir"
                      class="rounded-lg border border-linea bg-chapa">
                 <h2 id="titulo-sin-cubrir"

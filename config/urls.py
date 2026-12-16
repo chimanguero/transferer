@@ -17,6 +17,7 @@ urlpatterns = [
     # En la raíz, para que el service worker abarque toda la webapp
     path("sw.js", views.ServiceWorker.as_view(), name="service_worker"),
     path("despacho/", include("transferer.despacho.urls")),
+    path("reportes/", include("transferer.reportes.urls")),
     # Reservas con el estado que calcula despacho (ADR 0003)
     path("reservas/", include("transferer.despacho.urls_reservas")),
     path("catalogos/", include("transferer.catalogos.urls")),

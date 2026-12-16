@@ -53,9 +53,9 @@ demostraciones usan datos inventados (R24).
 - **Cambios desde la primera versión.** Los servicios agregados o cambiados desde la
   primera versión del día figuran marcados. Los cancelados, con otra marca.
 - **Cambios pendientes y servicios afuera.** Los cambios sin publicar no figuran. Un
-  servicio en conflicto o sin vehículo y chofer que nunca se publicó no figura. Al
-  exportar, el sistema informa los cambios pendientes de publicar (CU-04.10) y los
-  servicios que quedaron afuera de la publicación.
+  servicio en conflicto o sin vehículo y chofer que nunca se publicó no figura. Junto a
+  los botones de exportar, el sistema informa los cambios pendientes de publicar
+  (CU-04.10) y los servicios que quedaron afuera de la publicación.
 - **Servicio iniciado o finalizado con cambios.** Sus cambios bajan a la tablet sin
   publicación (CU-03.02, 5C). Figura con sus datos actuales, marcado como cambiado.
 - **Servicio en revisión.** Un servicio publicado que después entró en conflicto figura

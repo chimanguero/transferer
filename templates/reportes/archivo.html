@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+{# CU-09.01 a 09.03: el mismo contenido que el Excel (ADR 0022). Solo para WeasyPrint. #}
+<html lang="es-AR">
+    <head>
+        <meta charset="utf-8">
+        <title>{{ archivo.titulo }}</title>
+        <style>
+            @page {
+                size: A4 landscape;
+                margin: 12mm;
+                @bottom-right {
+                    content: "Página " counter(page) " de " counter(pages);
+                    font: 8.5pt "DejaVu Sans", sans-serif;
+                    color: #47524d;
+                }
+            }
+            body { font: 9pt/1.35 "DejaVu Sans", sans-serif; color: #111614; }
+            h1 { font-size: 15pt; margin: 0; }
+            .subtitulo { color: #47524d; margin: 2pt 0 10pt; }
+            section { break-inside: avoid; margin-bottom: 9pt; }
+            .encabezado {
+                background: #e9eeec;
+                border-left: 3pt solid #0b6b45;
+                padding: 3pt 5pt;
+                font-weight: bold;
+            }
+            .marca {
+                display: inline-block;
+                margin-left: 4pt;
+                padding: 0 3pt;
+                border: 0.75pt solid #111614;
+                font-size: 8.5pt;
+            }
+            .revision { background: #fff4cc; border-color: #f2b705; }
+            .paradas { margin: 2pt 0 0; padding: 0 5pt; color: #47524d; }
+            table { width: 100%; border-collapse: collapse; margin-top: 2pt; }
+            th {
+                background: #111614;
+                color: #ffffff;
+                text-align: left;
+                font-size: 8.5pt;
+                padding: 2pt 3pt;
+            }
+            td { border-bottom: 0.5pt solid #cdd6d2; padding: 2pt 3pt; vertical-align: top; }
+            /* Montos, teléfonos y nombres cortos, sin partir en dos líneas */
+            .corto { white-space: nowrap; }
+            .pie { margin-top: 10pt; font-weight: bold; }
+        </style>
+    </head>
+    <body>
+        <h1>{{ archivo.titulo }}</h1>
+        <p class="subtitulo">{{ archivo.subtitulo }}</p>
+        {% for servicio in archivo.servicios %}
+            <section>
+                <div class="encabezado">
+                    {{ servicio.encabezado|join:" - " }}
+                    {% for marca in servicio.marcas %}
+                        <span class="marca{% if forloop.last and 'revisión' in marca %} revision{% endif %}">{{ marca }}</span>
+                    {% endfor %}
+                </div>
+                {% if servicio.paradas %}
+                    <p class="paradas">Paradas: {{ servicio.paradas|join:"; " }}</p>
+                {% endif %}
+                <table>
+                    <thead>
+                        <tr>
+                            {% for columna in archivo.columnas %}
+                                {% if forloop.counter0 not in servicio.en_encabezado %}<th>{{ columna }}</th>{% endif %}
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in servicio.filas %}
+                            <tr>
+                                {% for valor in fila %}
+                                    {% if forloop.counter0 not in servicio.en_encabezado %}
+                                        <td{% if valor|length <= 16 %} class="corto"{% endif %}>{{ valor }}</td>
+                                    {% endif %}
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        {% endfor %}
+        {% if archivo.pie %}<p class="pie">{{ archivo.pie }}</p>{% endif %}
+    </body>
+</html>
