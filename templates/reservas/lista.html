@@ -7,8 +7,10 @@
         <div class="mb-4 flex flex-wrap items-center gap-4">
             <h1 class="text-2xl font-extrabold tracking-tight">Reservas</h1>
             {% if perms.reservas.add_reserva %}
+                <a href="{% url 'reservas:nueva_recurrente' %}"
+                   class="ml-auto rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Nueva recurrente</a>
                 <a href="{% url 'reservas:nueva' %}"
-                   class="ml-auto rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Nueva</a>
+                   class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Nueva</a>
             {% endif %}
         </div>
         <form method="get"

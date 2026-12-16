@@ -24,6 +24,7 @@ CAMBIO_OCULTO = "Sin mostrar (cambió)"
 REGISTRADOS = {
     "reservas.reserva": ((), ()),
     "reservas.partereserva": ((), ()),
+    "reservas.reservarecurrente": ((), ()),
     # Datos personales: el registro es de solo agregado y no se podrían borrar si el
     # titular lo pide (Ley 25.326). Figura que cambiaron y quién, sin el valor.
     "reservas.pasajero": (("orden",), ("documento", "telefono")),

@@ -526,7 +526,8 @@ servicio publicado, y todos los choferes ven el monto (R13).
 | Requisitos | RF3.13, RF3.8, RF4.19 |
 | Restricciones | R4, R5, R6, R9, R10, R13, R18 |
 
-**Precondición.** La manager ingresó a la aplicación web. El molde existe.
+**Precondición.** La manager ingresó a la aplicación web. El molde existe y no está
+cancelado.
 
 **Postcondición.** El molde queda con los datos nuevos desde la fecha elegida. Las
 reservas generadas desde esa fecha quedan modificadas o canceladas, incluidas las que se
@@ -574,7 +575,8 @@ hacer quedan en conflicto (7F). El registro de cambios guarda quién cambió qu�
   1. El sistema indica el dato y no guarda.
   2. Vuelve al paso 5.
 - **7B. Una reserva desde la fecha se había modificado por separado (CU-03.02).**
-  1. El cambio del molde pisa solo los datos que cambian en el molde.
+  1. El cambio del molde pisa solo los datos que cambian en el molde. Si cambia el
+     sentido, también las horas de las partes.
   2. Lo demás que se cambió a mano en esa reserva se conserva.
 - **7C. Un servicio dejaría de cubrir una reserva o de cumplir RF4.10.**
   1. El sistema no guarda ningún cambio del molde (todo o nada) e indica la regla y los

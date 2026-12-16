@@ -12,13 +12,15 @@
         <p class="text-sm">
             <a href="{% url 'reservas:lista' %}" class="text-tinta-suave">Reservas</a>
         </p>
-        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">
-            {% if object %}
-                Modificar {{ object }}
-            {% else %}
-                Nueva reserva
-            {% endif %}
-        </h1>
+        {% block encabezado %}
+            <h1 class="mt-1 text-2xl font-extrabold tracking-tight">
+                {% if object %}
+                    Modificar {{ object }}
+                {% else %}
+                    Nueva reserva
+                {% endif %}
+            </h1>
+        {% endblock encabezado %}
         {% if original %}
             <p class="mt-1">
                 Copia de <a href="{% url 'reservas:detalle' original.pk %}">{{ original }}</a>. Falta cargar las fechas.
@@ -37,6 +39,8 @@
               x-data="{ tipo_traslado: '{{ form.tipo_traslado.value|default:''|escapejs }}', sentido: '{{ form.sentido.value|default:''|escapejs }}', quien_cobra: '{{ form.quien_cobra.value|default:''|escapejs }}' }"
               @change="if ($event.target.name in $data) $data[$event.target.name] = $event.target.value">
             {% csrf_token %}
+            {% block desde_cuando %}
+            {% endblock desde_cuando %}
             {% for error in form.non_field_errors %}
                 <p class="flex items-center rounded-md border-2 border-tinta bg-rombo-claro px-4 pt-2.5 pb-2 text-sm font-bold">
                     <span class="rombo" aria-hidden="true"></span>{{ error }}
@@ -140,12 +144,14 @@
                     {% include "campo.html" %}
                 {% endwith %}
             </fieldset>
+            {% block recurrencia %}
+            {% endblock recurrencia %}
             <div class="flex gap-2">
                 <button type="submit"
                         class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
                     Guardar
                 </button>
-                <a href="{% if object %}{% url 'reservas:detalle' object.pk %}{% else %}{% url 'reservas:lista' %}{% endif %}"
+                <a href="{% if volver %}{{ volver }}{% elif object %}{% url 'reservas:detalle' object.pk %}{% else %}{% url 'reservas:lista' %}{% endif %}"
                    class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Volver</a>
             </div>
         </form>

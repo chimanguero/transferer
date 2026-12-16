@@ -896,24 +896,30 @@ class AjusteDeServicios:
             return resultado
 
 
+def reparto_excedido(reserva, nueva):
+    """Con menos pasajeros que los repartidos, primero se ajusta el reparto (CU-03.02,
+    6B)."""
+    anterior = type(reserva).objects.get(pk=reserva.pk).cantidad_pasajeros
+    for parte in reserva.partes.filter(cancelada__isnull=True):
+        filas = servicios.reparto(parte).values()
+        repartidos = sum(f.cantidad_pasajeros for f in filas)
+        if not servicios.entera(parte, anterior) and nueva < repartidos:
+            return (
+                f"La {parte.get_parte_display().lower()} está repartida entre "
+                f"servicios con {repartidos} pasajeros. Primero ajustá el reparto."
+            )
+    return None
+
+
 class ReservaModificacion(AjusteDeServicios, reservas.Modificacion):
     template_name = "despacho/reserva_formulario.html"
 
     def form_valid(self, form):
         sentido = form.cleaned_data["sentido"]
-        nueva = form.cleaned_data["cantidad_pasajeros"]
-        anterior = type(self.object).objects.get(pk=self.object.pk).cantidad_pasajeros
-        for parte in self.object.partes.filter(cancelada__isnull=True):
-            filas = servicios.reparto(parte).values()
-            repartidos = sum(f.cantidad_pasajeros for f in filas)
-            if not servicios.entera(parte, anterior) and nueva < repartidos:
-                # Primero se ajusta el reparto (CU-03.02, 6B)
-                form.add_error(
-                    "cantidad_pasajeros",
-                    f"La {parte.get_parte_display().lower()} está repartida entre "
-                    f"servicios con {repartidos} pasajeros. Primero ajustá el reparto.",
-                )
-                return self.form_invalid(form)
+        error = reparto_excedido(self.object, form.cleaned_data["cantidad_pasajeros"])
+        if error:
+            form.add_error("cantidad_pasajeros", error)
+            return self.form_invalid(form)
         try:
             self.object = self.ajustar(self.object, PARTES[sentido], form.save)
         except ValidationError as error:
@@ -973,3 +979,40 @@ class ReservaCancelar(AjusteDeServicios, reservas.Cancelar):
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(servicios=servicios_de(self.reserva), **kwargs)
+
+
+class CambioDeMoldeEnServicios(AjusteDeServicios, reservas.CambioDeMolde):
+    """El cambio del molde en cada reserva sigue las reglas de CU-03.02 y CU-03.04 en
+    sus servicios (CU-03.06, 7 y 5A)."""
+
+    def guardar_reserva(self, form, fecha):
+        reserva = form.instance
+        error = reparto_excedido(reserva, form.cleaned_data["cantidad_pasajeros"])
+        if error:
+            raise ValidationError(f"{fecha:%d/%m/%Y}: {error}")
+        try:
+            self.ajustar(reserva, PARTES[form.cleaned_data["sentido"]], form.save)
+        except ValidationError as error:
+            raise ValidationError(
+                [f"{fecha:%d/%m/%Y}: {m}" for m in error.messages]
+            ) from error
+
+    def cancelar_reserva(self, reserva, motivo):
+        # Se guarda siempre (CU-03.04, 4)
+        self.ajustar(
+            reserva,
+            [],
+            lambda: reserva.cancelar(self.request.user, motivo),
+            controlar=False,
+        )
+
+    def servicios_de(self, reserva):
+        return servicios_de(reserva)
+
+
+class ModificarRecurrente(CambioDeMoldeEnServicios, reservas.ModificarRecurrente):
+    pass
+
+
+class CancelarRecurrente(CambioDeMoldeEnServicios, reservas.CancelarRecurrente):
+    pass
