@@ -210,8 +210,8 @@ class VersionQuerySet(models.QuerySet):
 class Version(models.Model):
     """La hoja de ruta publicada de un día, numerada (RF4.11).
 
-    Guarda la foto de cada servicio publicado y cuáles cambió esta versión. Solo
-    agregado: un trigger de la base impide modificarla y borrarla (ADR 0014).
+    Guarda la foto de cada servicio publicado, como se publicó por última vez (decisión
+    413). Solo agregado: un trigger de la base impide modificarla y borrarla (ADR 0014).
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
