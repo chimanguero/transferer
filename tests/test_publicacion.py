@@ -19,6 +19,7 @@ from tests.test_despacho import (
     armado,
     asignar,
     editar,
+    en,
     modificar,
     parte,
     reserva,
@@ -57,9 +58,9 @@ def publicar_dia(manager, dia=DIA):
     return manager.post(url("despacho:publicar", dia))
 
 
-def cambios(manager, servicios_, accion="publicar"):
+def cambios(manager, servicios_, accion="publicar", dia=DIA):
     return manager.post(
-        url("despacho:cambios"),
+        url("despacho:cambios", dia),
         {"servicios": [s.pk for s in servicios_], "accion": accion},
     )
 
@@ -415,6 +416,41 @@ def test_si_uno_del_grupo_no_se_puede_publicar_no_sale_ninguno(manager, datos, f
     assert resumen.context["por_grupo"] == [ida]
     cambios(manager, [ida])
     assert Version.objects.count() == 1
+
+
+def test_la_ida_y_la_vuelta_de_dias_distintos_se_publican_cada_una_con_su_dia(
+    manager, datos, flota
+):
+    """Se publican juntas solo si son del mismo día (decisión 413)."""
+    lunes = DIA + timedelta(days=-DIA.weekday() % 7)
+    viernes = lunes + timedelta(days=4)
+    r = reserva(datos, "Familia Ríos", sentido="ida_y_vuelta")
+    for cual, hora, dia in (("ida", "10:30", lunes), ("vuelta", "16:00", viernes)):
+        p = parte(r, cual)
+        p.fecha_hora = en(hora, dia)
+        p.save()
+    ida = armado(manager, [parte(r, "ida")], dia=lunes)
+    vuelta = armado(
+        manager, [parte(r, "vuelta")], inicio="15:00", fin="17:00", dia=viernes
+    )
+    asignar(manager, ida, flota["marta"], flota["combi"])
+    asignar(manager, vuelta, flota["ruben"], flota["auto"])
+    publicar_dia(manager, lunes)
+    publicar_dia(manager, viernes)
+    editar(manager, r, observaciones="Silla de ruedas")
+    # El viernes deja de estar listo: con la regla entre días bloquearía al lunes
+    asignar(manager, vuelta)
+
+    pendientes = manager.get(url("despacho:cambios", lunes)).context["pendientes"]
+    assert [s.pk for s in pendientes] == [ida.pk]
+    cambios(manager, [ida], dia=lunes)
+    del_lunes = Version.objects.ultima(lunes)
+    assert del_lunes.numero == 2
+    assert del_lunes.foto(ida)["reservas"][0]["observaciones"] == "Silla de ruedas"
+
+    assert Version.objects.ultima(viernes).numero == 1
+    pendientes = manager.get(url("despacho:cambios", viernes)).context["pendientes"]
+    assert [s.pk for s in pendientes] == [vuelta.pk]
 
 
 def test_un_conflicto_que_viene_del_catalogo_pone_la_marca(manager, datos, flota):

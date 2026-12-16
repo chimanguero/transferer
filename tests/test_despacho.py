@@ -33,8 +33,8 @@ def en(hora, dia=DIA):
     )
 
 
-def local(hora):
-    return f"{DIA.isoformat()}T{hora}"
+def local(hora, dia=DIA):
+    return f"{dia.isoformat()}T{hora}"
 
 
 def lugar(nombre, tipo="Hotel"):
@@ -127,8 +127,8 @@ def armar(cliente, partes, inicio="10:00", fin="12:00", ordenes=None, dia=DIA):
     datos = {
         "partes": [p.pk for p in partes],
         "clave": [p.clave for p in form.propuestas],
-        "inicio_estimado": local(inicio),
-        "fin_estimado": local(fin),
+        "inicio_estimado": local(inicio, dia),
+        "fin_estimado": local(fin, dia),
         "accion": "guardar",
     }
     for orden, propuesta in enumerate(form.propuestas, start=1):
