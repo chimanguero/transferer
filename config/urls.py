@@ -22,6 +22,7 @@ urlpatterns = [
     path("reservas/", include("transferer.despacho.urls_reservas")),
     path("catalogos/", include("transferer.catalogos.urls")),
     path("cuentas/", include("transferer.cuentas.urls")),
+    path("registro/", include("transferer.transversales.urls")),
     path("acceso/", include("allauth.urls")),
     path("admin/", admin.site.urls),
 ]

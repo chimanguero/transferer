@@ -113,6 +113,11 @@
                 <p class="mt-2 rounded-lg border border-linea bg-chapa p-4 text-tinta-suave">Sin reservas ni paradas.</p>
             {% endif %}
         </section>
+        {% if perms.transversales.view_registrocambio %}
+            <p class="mt-3 text-sm">
+                <a href="{% url 'transversales:registro' %}?entidad=despacho.servicio&amp;id={{ servicio.pk }}">Historial de cambios</a>
+            </p>
+        {% endif %}
         {% if perms.despacho.change_servicio and not servicio.cancelado %}
             <div class="mt-5 flex flex-wrap gap-2">
                 <a href="{% url 'despacho:asignar' servicio.pk %}"

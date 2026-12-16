@@ -31,6 +31,12 @@
                                    {% if 'chofer' in request.resolver_match.url_name %}aria-current="page" class="font-extrabold underline decoration-2 underline-offset-8"{% else %}class="text-ruta-filete no-underline hover:text-chapa"{% endif %}>Choferes</a>
                             </li>
                         {% endif %}
+                        {% if perms.transversales.view_registrocambio %}
+                            <li>
+                                <a href="{% url 'transversales:registro' %}"
+                                   {% if request.resolver_match.app_name == 'transversales' %}aria-current="page" class="font-extrabold underline decoration-2 underline-offset-8"{% else %}class="text-ruta-filete no-underline hover:text-chapa"{% endif %}>Cambios</a>
+                            </li>
+                        {% endif %}
                         {% if perms.cuentas.restablecer_contrasena %}
                             <li>
                                 <a href="{% url 'cuentas:usuario_lista' %}"
