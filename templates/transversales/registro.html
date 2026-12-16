@@ -1,0 +1,113 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Registro de cambios - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-5xl p-6">
+        <h1 class="text-2xl font-extrabold tracking-tight">Registro de cambios</h1>
+        {% if de %}
+            <p class="mt-1">
+                Historial de <strong>{{ de }}</strong>. <a href="{% url 'transversales:registro' %}">Ver todos</a>
+            </p>
+        {% endif %}
+        <form method="get"
+              class="mt-4 flex flex-wrap items-end gap-4 rounded-lg border border-linea bg-chapa p-4 text-sm">
+            {% if filtro.id %}
+                <input type="hidden" name="entidad" value="{{ filtro.entidad }}">
+                <input type="hidden" name="id" value="{{ filtro.id }}">
+            {% endif %}
+            <label class="flex flex-col gap-1 font-bold">
+                Desde
+                <input type="date" name="desde" value="{{ filtro.desde }}">
+            </label>
+            <label class="flex flex-col gap-1 font-bold">
+                Hasta
+                <input type="date" name="hasta" value="{{ filtro.hasta }}">
+            </label>
+            <label class="flex flex-col gap-1 font-bold">
+                Quién
+                <select name="usuario">
+                    <option value="">Todos</option>
+                    {% for usuario in usuarios %}
+                        <option value="{{ usuario.pk }}"
+                                {% if filtro.usuario == usuario.pk|stringformat:'s' %}selected{% endif %}>
+                            {{ usuario.get_full_name|default:usuario.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            {% if not filtro.id %}
+                <label class="flex flex-col gap-1 font-bold">
+                    Tipo de registro
+                    <select name="entidad">
+                        <option value="">Todos</option>
+                        {% for valor, nombre in entidades %}
+                            <option value="{{ valor }}"
+                                    {% if filtro.entidad == valor %}selected{% endif %}>{{ nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% endif %}
+            <button type="submit"
+                    class="rounded-md bg-ruta px-4 pt-2.5 pb-2 font-bold text-chapa hover:bg-ruta-oscuro">
+                Filtrar
+            </button>
+        </form>
+        {% if cambios %}
+            <ul class="mt-4 flex flex-col gap-3">
+                {% for cambio in cambios %}
+                    <li class="rounded-lg border border-linea bg-chapa">
+                        <p class="flex flex-wrap gap-x-3 border-b border-linea px-4 pt-3 pb-2.5 text-sm">
+                            <span class="numeros font-bold">{{ cambio.momento|date:"d/m/Y H:i" }}</span>
+                            <span>{{ cambio.usuario.get_full_name|default:"El sistema" }}</span>
+                            <span class="font-bold">{{ cambio.get_accion_display }}</span>
+                            <span>{{ cambio.nombre_entidad }}: {{ cambio.nombre }}</span>
+                        </p>
+                        {% if cambio.filas %}
+                            <table class="w-full border-collapse text-left text-sm">
+                                <thead class="text-xs font-bold text-tinta-suave">
+                                    <tr>
+                                        <th scope="col" class="w-1/4 px-4 pt-2 pb-1">Dato</th>
+                                        {% if cambio.accion != "alta" %}
+                                            <th scope="col" class="px-4 pt-2 pb-1">Antes</th>
+                                        {% endif %}
+                                        {% if cambio.accion != "borrado" %}
+                                            <th scope="col" class="px-4 pt-2 pb-1">Después</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-linea">
+                                    {% for dato, antes, despues in cambio.filas %}
+                                        <tr>
+                                            <th scope="row"
+                                                class="px-4 py-1.5 align-top font-bold">{{ dato }}</th>
+                                            {% if cambio.accion != "alta" %}
+                                                <td class="px-4 py-1.5 align-top text-tinta-suave">{{ antes|default:"-" }}</td>
+                                            {% endif %}
+                                            {% if cambio.accion != "borrado" %}
+                                                <td class="px-4 py-1.5 align-top">{{ despues|default:"-" }}</td>
+                                            {% endif %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if is_paginated %}
+                <nav aria-label="Páginas" class="mt-4 flex gap-4 text-sm">
+                    {% if page_obj.has_previous %}
+                        <a href="?{{ parametros }}&amp;page={{ page_obj.previous_page_number }}">Anteriores</a>
+                    {% endif %}
+                    <span>Página <span class="numeros">{{ page_obj.number }}</span> de <span class="numeros">{{ page_obj.paginator.num_pages }}</span></span>
+                    {% if page_obj.has_next %}
+                        <a href="?{{ parametros }}&amp;page={{ page_obj.next_page_number }}">Siguientes</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        {% else %}
+            <p class="mt-4 rounded-lg border border-linea bg-chapa p-4 text-tinta-suave">No hay cambios con estos filtros.</p>
+        {% endif %}
+    </main>
+{% endblock pagina %}

@@ -599,7 +599,8 @@ erDiagram
         uuid id PK
         uuid usuario_id FK "nulo si lo hizo el sistema"
         texto entidad
-        uuid entidad_id
+        texto entidad_id
+        texto accion "alta, cambio o borrado"
         json antes
         json despues
         fechahora momento
@@ -629,7 +630,7 @@ erDiagram
 | Entidad | Reglas en la base | Notas |
 |---|---|---|
 | **Aviso** | CHECK: `destinatario` en la lista. | Nunca cambia reservas, asignaciones ni servicios. La parada evita repetir el aviso de llegada (CU-06.04). |
-| **RegistroCambio** | Solo agregado. | La entidad se guarda por nombre, sin clave foránea, para registrar cualquier tabla. |
+| **RegistroCambio** | Solo agregado. CHECK: `accion` en la lista. | La entidad se guarda por nombre, sin clave foránea, para registrar cualquier tabla. `antes` y `despues` guardan los datos como se muestran, el nombre del registro y las claves de sus relaciones, para el historial. Los secretos figuran sin valor (R23). |
 | **Parametro** | CHECK por parámetro: valores mayores que cero (CU-10.04). | |
 | **ElementoLista** | Único por `lista` y `nombre`. | Las listas configurables de CU-10.04. Un elemento se desactiva y nunca se borra. |
 | **EjecucionTarea** | CHECK: `resultado` en la lista. | Cada corrida de una tarea automática. La última copia nocturna correcta es la que se le confirma a la tablet (CU-05.13). Una tarea que no corrió a su hora cuenta como falla (CU-10.05). |

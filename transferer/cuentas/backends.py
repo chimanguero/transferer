@@ -24,6 +24,7 @@ CONSULTA = _permisos("catalogos", CATALOGOS, ["view"]) | {
     "cuentas.view_chofer",
     "reservas.view_reserva",
     "despacho.view_servicio",
+    "transversales.view_registrocambio",
 }
 
 PERMISOS = {

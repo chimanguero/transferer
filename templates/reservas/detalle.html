@@ -103,6 +103,11 @@
         </dl>
         {% block servicios %}
         {% endblock servicios %}
+        {% if perms.transversales.view_registrocambio %}
+            <p class="mt-3 text-sm">
+                <a href="{% url 'transversales:registro' %}?entidad=reservas.reserva&amp;id={{ reserva.pk }}">Historial de cambios</a>
+            </p>
+        {% endif %}
         {% if perms.reservas.change_reserva or perms.reservas.add_reserva %}
             <div class="mt-5 flex flex-wrap gap-2">
                 {% if perms.reservas.change_reserva and not reserva.cancelada %}
