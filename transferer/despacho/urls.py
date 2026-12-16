@@ -15,6 +15,7 @@ urlpatterns = [
     path("servicios/<uuid:pk>/", views.Detalle.as_view(), name="servicio"),
     path("servicios/<uuid:pk>/editar/", views.Modificar.as_view(), name="modificar"),
     path("servicios/<uuid:pk>/asignar/", views.Asignar.as_view(), name="asignar"),
+    path("partes/<uuid:pk>/repartir/", views.Repartir.as_view(), name="repartir"),
     path(
         "servicios/<uuid:pk>/tercerizar/",
         views.Tercerizar.as_view(),

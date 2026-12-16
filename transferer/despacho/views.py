@@ -35,6 +35,7 @@ from .forms import (
     AsignarForm,
     CancelarServicioForm,
     ItinerarioForm,
+    RepartirForm,
     TercerizarForm,
 )
 from .models import ReservaEnServicio, Servicio, Version
@@ -83,9 +84,7 @@ def con_itinerario(servicio):
     servicio.paradas_en_orden = list(zip(servicio.itinerario, cargas, strict=True))
     servicio.maximo_a_bordo = max(cargas, default=0)
     servicio.pasajeros = sum(
-        p.reserva.cantidad_pasajeros
-        for parada in servicio.itinerario
-        for p in parada.suben
+        servicios.cantidad(p) for parada in servicio.itinerario for p in parada.suben
     )
     servicio.motivos_conflicto = servicios.conflictos(servicio, servicio.itinerario)
     servicio.advertencias = list(
@@ -347,6 +346,63 @@ class Tercerizar(NoCanceladoMixin, ServicioMixin, UpdateView):
         publicacion.actualizar_revision(self.object)
         messages.success(self.request, f"Tercerizado a {self.object.proveedor}.")
         return redirect("despacho:servicio", self.object.pk)
+
+
+class Repartir(ServicioMixin, FormView):
+    """CU-04.05: camino principal, 3A, 3C, 4A, 4B, 5A a 5C, 7A a 7D, 8A y 8B. Afuera:
+    iniciado o finalizado (3B, entrega 3) y qué pasajeros van (4C, con CU-03.03)."""
+
+    permission_required = "despacho.change_servicio"
+    form_class = RepartirForm
+    template_name = "despacho/repartir.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.parte = get_object_or_404(
+            ParteReserva.objects.select_related(
+                "reserva__origen", "reserva__destino", "reserva__cliente"
+            ),
+            pk=kwargs["pk"],
+        )
+        if request.user.has_perm(self.permission_required) and self.parte.cancelada:
+            messages.error(request, "Está cancelada y no se reparte.")
+            return redirect("reservas:detalle", self.parte.reserva_id)
+        self.dia = timezone.localdate(self.parte.fecha_hora)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        return {
+            **super().get_form_kwargs(),
+            "parte": self.parte,
+            "servicios_del_dia": list(
+                Servicio.objects.vigentes()
+                .filter(dia=self.dia)
+                .select_related("vehiculo", "chofer__usuario", "proveedor")
+            ),
+        }
+
+    def get_context_data(self, **kwargs):
+        ubicados = sum(
+            f.cantidad_pasajeros for f in servicios.reparto(self.parte).values()
+        )
+        return super().get_context_data(
+            parte=self.parte,
+            reserva=self.parte.reserva,
+            dia=self.dia,
+            sin_ubicar=self.parte.reserva.cantidad_pasajeros - ubicados,
+            **kwargs,
+        )
+
+    def form_valid(self, form):
+        try:
+            cambiados = servicios.repartir(self.parte, form.cantidades(), form.montos())
+        except ValidationError as error:
+            for mensaje in error.messages:
+                form.add_error(None, mensaje)
+            return self.form_invalid(form)
+        for servicio in cambiados:
+            publicacion.actualizar_revision(servicio)
+        messages.success(self.request, "Reparto guardado.")
+        return redirect("reservas:detalle", self.parte.reserva_id)
 
 
 class Cancelar(NoCanceladoMixin, ServicioMixin, FormView):
@@ -739,6 +795,13 @@ class AjusteDeServicios:
         (CU-03.02, 6A, 6B y 6E)."""
         with transaction.atomic():
             cubiertas = list(servicios.cubren(reserva.partes.all()))
+            # La cantidad guardada, antes del cambio (CU-03.02, 6B.1)
+            anterior = type(reserva).objects.get(pk=reserva.pk).cantidad_pasajeros
+            enteras = {
+                r.parte_reserva_id
+                for r in cubiertas
+                if servicios.entera(r.parte_reserva, anterior)
+            }
             afectados = {r.servicio for r in cubiertas}
             antes = {
                 s.pk: (actual, servicios.problemas(s, actual))
@@ -751,13 +814,15 @@ class AjusteDeServicios:
             resultado = guardar()
             for servicio in afectados:
                 actual, problemas_antes = antes[servicio.pk]
-                partes = [
-                    r.parte_reserva
-                    for r in servicio.reservas.select_related(
-                        "parte_reserva__reserva__origen",
-                        "parte_reserva__reserva__destino",
-                    )
-                ]
+                partes = []
+                for r in servicio.reservas.select_related(
+                    "parte_reserva__reserva__origen",
+                    "parte_reserva__reserva__destino",
+                ):
+                    parte = r.parte_reserva
+                    if parte.pk in enteras:
+                        parte.cantidad_en_servicio = parte.reserva.cantidad_pasajeros
+                    partes.append(servicios.en_servicio(parte, servicio))
                 if not partes:
                     continue
                 propuestas = servicios.proponer(partes, actual)
@@ -779,6 +844,19 @@ class ReservaModificacion(AjusteDeServicios, reservas.Modificacion):
 
     def form_valid(self, form):
         sentido = form.cleaned_data["sentido"]
+        nueva = form.cleaned_data["cantidad_pasajeros"]
+        anterior = type(self.object).objects.get(pk=self.object.pk).cantidad_pasajeros
+        for parte in self.object.partes.filter(cancelada__isnull=True):
+            filas = servicios.reparto(parte).values()
+            repartidos = sum(f.cantidad_pasajeros for f in filas)
+            if not servicios.entera(parte, anterior) and nueva < repartidos:
+                # Primero se ajusta el reparto (CU-03.02, 6B)
+                form.add_error(
+                    "cantidad_pasajeros",
+                    f"La {parte.get_parte_display().lower()} está repartida entre "
+                    f"servicios con {repartidos} pasajeros. Primero ajustá el reparto.",
+                )
+                return self.form_invalid(form)
         try:
             self.object = self.ajustar(self.object, PARTES[sentido], form.save)
         except ValidationError as error:

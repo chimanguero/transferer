@@ -88,12 +88,19 @@
                                 {% for parte in parada.suben %}
                                     <span class="block text-sm">Sube
                                         <a href="{% url 'reservas:detalle' parte.reserva.pk %}">{{ parte.reserva }}</a>,
-                                        <span class="numeros">{{ parte.reserva.cantidad_pasajeros }}</span> pax</span>
+                                        <span class="numeros">{{ parte.cantidad_en_servicio }}</span> pax
+                                        {% if parte.cantidad_en_servicio != parte.reserva.cantidad_pasajeros %}
+                                            de <span class="numeros">{{ parte.reserva.cantidad_pasajeros }}</span>
+                                        {% endif %}
+                                        {% if perms.despacho.change_servicio and not servicio.cancelado %}
+                                            <span class="separador">·</span> <a href="{% url 'despacho:repartir' parte.pk %}">Repartir</a>
+                                        {% endif %}
+                                    </span>
                                 {% endfor %}
                                 {% for parte in parada.bajan %}
                                     <span class="block text-sm">Baja
                                         <a href="{% url 'reservas:detalle' parte.reserva.pk %}">{{ parte.reserva }}</a>,
-                                        <span class="numeros">{{ parte.reserva.cantidad_pasajeros }}</span> pax</span>
+                                        <span class="numeros">{{ parte.cantidad_en_servicio }}</span> pax</span>
                                 {% endfor %}
                             </div>
                             {% if not forloop.last %}

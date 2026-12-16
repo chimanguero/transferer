@@ -54,7 +54,7 @@
                 {% with elegidas=form.partes.value %}
                     {% if form.fields.partes.queryset %}
                         <ul class="divide-y divide-linea rounded-lg border border-linea bg-chapa">
-                            {% for parte in form.fields.partes.queryset %}
+                            {% for parte in form.candidatas %}
                                 <li>
                                     <label class="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-banquina/50">
                                         <input type="checkbox" name="partes" value="{{ parte.pk }}" class="mt-1 size-5 accent-ruta" {% for elegida in elegidas %}{% if elegida|stringformat:'s' == parte.pk|stringformat:'s' %}checked{% endif %}{% endfor %}>
@@ -66,7 +66,11 @@
                                             <span class="block text-sm text-tinta-suave">
                                                 <span class="numeros">{{ parte.fecha_hora|time:"H:i" }}</span>
                                                 <span class="separador">·</span> {{ parte.subida }} a {{ parte.bajada }}
-                                                <span class="separador">·</span> <span class="numeros">{{ parte.reserva.cantidad_pasajeros }}</span> pax
+                                                <span class="separador">·</span>
+                                                {% if parte.sin_ubicar %}
+                                                    sin ubicar <span class="numeros">{{ parte.sin_ubicar }}</span> de
+                                                {% endif %}
+                                                <span class="numeros">{{ parte.reserva.cantidad_pasajeros }}</span> pax
                                                 <span class="separador">·</span> {{ parte.reserva.get_tipo_traslado_display }}, {{ parte.reserva.get_modalidad_display|lower }}
                                             </span>
                                         </span>

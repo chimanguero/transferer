@@ -7,6 +7,7 @@ cambios los vea (ADR 0003).
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta
 
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import F, Prefetch, Q, Sum
 from django.db.models.functions import Coalesce
@@ -60,15 +61,83 @@ class ParadaPropuesta:
         return None
 
 
-def _cantidad(parte):
-    # Sin reparto (1a), la parte va entera en un servicio (decisión 408)
-    return parte.reserva.cantidad_pasajeros
+def cantidad(parte):
+    """Los pasajeros de la parte en el servicio: los anotados con `en_servicio()`, o la
+    reserva entera."""
+    anotada = getattr(parte, "cantidad_en_servicio", None)
+    return parte.reserva.cantidad_pasajeros if anotada is None else anotada
+
+
+def _en_otros(parte, servicio):
+    """Lo que llevan de la parte los otros servicios vigentes."""
+    otros = ReservaEnServicio.objects.filter(
+        parte_reserva=parte, servicio__cancelado__isnull=True
+    )
+    if servicio is not None and not servicio._state.adding:
+        otros = otros.exclude(servicio=servicio)
+    return list(otros.select_related("servicio"))
+
+
+def _propia(parte, servicio):
+    if servicio is None or servicio._state.adding:
+        return None
+    return ReservaEnServicio.objects.filter(
+        servicio=servicio, parte_reserva=parte
+    ).first()
+
+
+def en_servicio(parte, servicio):
+    """Anota en la parte cuántos pasajeros lleva el servicio (CU-04.05, CU-03.02 6B).
+
+    Lo que ya llevaba el servicio se conserva: lo fijó el armado o el reparto. Si entra
+    ahora, la reserva entera o, si está cubierta en parte, los pasajeros sin ubicar
+    (decisión 451). Cuando cambia la cantidad de la reserva, `ajustar` anota antes las
+    que iban enteras (6B.1)."""
+    if getattr(parte, "cantidad_en_servicio", None) is not None:
+        return parte
+    propia = _propia(parte, servicio)
+    if propia is not None:
+        parte.cantidad_en_servicio = propia.cantidad_pasajeros
+        return parte
+    otros = sum(r.cantidad_pasajeros for r in _en_otros(parte, servicio))
+    parte.cantidad_en_servicio = max(parte.reserva.cantidad_pasajeros - otros, 1)
+    return parte
+
+
+def entera(parte, cantidad_de_la_reserva):
+    """La parte va entera en un solo servicio: sigue entera si cambia la cantidad de la
+    reserva (CU-03.02, 6B.1)."""
+    filas = list(reparto(parte).values())
+    return len(filas) == 1 and filas[0].cantidad_pasajeros == cantidad_de_la_reserva
+
+
+def lleva_monto(parte):
+    """Cobra el chofer y no es la vuelta de una ida y vuelta (decisión 412)."""
+    return monto_a_cobrar(parte)[0] is not None
+
+
+def monto_en_servicio(parte, servicio):
+    """Lo que cobra el chofer de la parte en el servicio. Sin reparto, el monto entero.
+    Repartida, el que fijó el reparto; si no lo tiene, ninguno, y el servicio queda en
+    conflicto hasta repartirlo (CU-03.02, 6D)."""
+    monto, moneda = monto_a_cobrar(parte, servicio)
+    if monto is None:
+        return None, ""
+    if hasattr(parte, "monto_en_servicio"):
+        fijado = parte.monto_en_servicio
+        return (fijado, moneda) if fijado is not None else (None, "")
+    if not _en_otros(parte, servicio):
+        return monto, moneda
+    propia = _propia(parte, servicio)
+    if propia and propia.monto_a_cobrar is not None:
+        return propia.monto_a_cobrar, propia.moneda_a_cobrar
+    return None, ""
 
 
 def monto_a_cobrar(parte, servicio=None):
     """Cuando cobra el chofer, el monto entero va en el servicio de la ida; el de la
-    vuelta va sin monto (decisión 412). El reparto llega con CU-04.05. En un servicio
-    tercerizado cobra la oficina (CU-04.07, 3B)."""
+    vuelta va sin monto (decisión 412). Repartida, el monto de cada servicio lo fija el
+    reparto (CU-04.05). En un servicio tercerizado cobra la oficina (CU-04.07, 3B)."""
     reserva = parte.reserva
     vuelta = reserva.sentido == Sentido.IDA_Y_VUELTA and parte.parte == Parte.VUELTA
     tercerizado = servicio is not None and servicio.proveedor_id
@@ -82,14 +151,20 @@ def actualizar_montos(servicio):
     tercerizarlo o al volver a la flota propia (CU-04.07, 3B; CU-04.06, 3B). Devuelve
     las reservas que cambiaron."""
     cambiaron = []
-    for en_servicio in servicio.reservas.select_related("parte_reserva__reserva"):
-        monto, moneda = monto_a_cobrar(en_servicio.parte_reserva, servicio)
-        if (en_servicio.monto_a_cobrar, en_servicio.moneda_a_cobrar) != (monto, moneda):
-            en_servicio.monto_a_cobrar = monto
-            en_servicio.moneda_a_cobrar = moneda
-            en_servicio.save()
-            cambiaron.append(en_servicio.parte_reserva.reserva)
+    for fila in servicio.reservas.select_related("parte_reserva__reserva"):
+        monto, moneda = monto_en_servicio(fila.parte_reserva, servicio)
+        if (fila.monto_a_cobrar, fila.moneda_a_cobrar) != (monto, moneda):
+            fila.monto_a_cobrar = monto
+            fila.moneda_a_cobrar = moneda
+            fila.save()
+            cambiaron.append(fila.parte_reserva.reserva)
     return cambiaron
+
+
+def _con_cantidad(fila):
+    parte = fila.parte_reserva
+    parte.cantidad_en_servicio = fila.cantidad_pasajeros
+    return parte
 
 
 def itinerario_actual(servicio):
@@ -116,8 +191,8 @@ def itinerario_actual(servicio):
     )
     itinerario = []
     for parada in paradas:
-        suben = [r.parte_reserva for r in parada.suben.all()]
-        bajan = [r.parte_reserva for r in parada.bajan.all()]
+        suben = [_con_cantidad(r) for r in parada.suben.all()]
+        bajan = [_con_cantidad(r) for r in parada.bajan.all()]
         if suben:
             clave, tipo = clave_subida(suben[0]), SUBIDA
         elif bajan:
@@ -197,8 +272,8 @@ def a_bordo(propuestas):
     """Pasajeros a bordo al salir de cada parada, según el orden."""
     cargas, carga = [], 0
     for parada in propuestas:
-        carga += sum(_cantidad(p) for p in parada.suben)
-        carga -= sum(_cantidad(p) for p in parada.bajan)
+        carga += sum(cantidad(p) for p in parada.suben)
+        carga -= sum(cantidad(p) for p in parada.bajan)
         cargas.append(carga)
     return cargas
 
@@ -296,11 +371,40 @@ def conflictos(servicio, propuestas=None):
         return []
     propuestas = itinerario_actual(servicio) if propuestas is None else propuestas
     lista = [] if propuestas else ["No tiene reservas."]
-    return lista + [
-        mensaje
-        for tipo, _, mensaje in problemas(servicio, propuestas)
-        if tipo in CONFLICTOS
-    ]
+    return (
+        lista
+        + [
+            mensaje
+            for tipo, _, mensaje in problemas(servicio, propuestas)
+            if tipo in CONFLICTOS
+        ]
+        + monto_por_repartir(servicio)
+    )
+
+
+def monto_por_repartir(servicio):
+    """Las reservas repartidas que cobra el chofer cuyos montos no suman el de la
+    reserva (CU-03.02, 6D). Con un servicio tercerizado en el reparto no se controla
+    (decisión 450)."""
+    if servicio._state.adding or servicio.proveedor_id:
+        return []
+    mensajes = []
+    for fila in servicio.reservas.select_related("parte_reserva__reserva"):
+        parte = fila.parte_reserva
+        if not lleva_monto(parte):
+            continue
+        filas = [fila, *_en_otros(parte, servicio)]
+        if len(filas) < 2 or any(f.servicio.proveedor_id for f in filas[1:]):
+            continue
+        reserva = parte.reserva
+        montos = [f.monto_a_cobrar for f in filas]
+        if (
+            None in montos
+            or any(f.moneda_a_cobrar != reserva.moneda for f in filas)
+            or sum(montos) != reserva.monto
+        ):
+            mensajes.append(f"Hay que volver a repartir el monto de {reserva}.")
+    return mensajes
 
 
 def nombre(servicio):
@@ -356,12 +460,13 @@ def guardar_itinerario(servicio, propuestas):
         if reserva_en_servicio.parte_reserva_id not in partes:
             reserva_en_servicio.delete()
     for parte, subida, bajada in partes.values():
-        monto, moneda = monto_a_cobrar(parte, servicio)
+        en_servicio(parte, servicio)
+        monto, moneda = monto_en_servicio(parte, servicio)
         ReservaEnServicio.objects.update_or_create(
             servicio=servicio,
             parte_reserva=parte,
             defaults={
-                "cantidad_pasajeros": _cantidad(parte),
+                "cantidad_pasajeros": cantidad(parte),
                 "monto_a_cobrar": monto,
                 "moneda_a_cobrar": moneda,
                 "parada_subida": subida,
@@ -508,3 +613,57 @@ PARTES_CON_SERVICIOS = Prefetch(
         )
     ),
 )
+
+
+# Reparto (CU-04.05)
+
+
+def reparto(parte):
+    """Lo que lleva cada servicio vigente de la parte: {servicio: fila}."""
+    return {
+        f.servicio: f
+        for f in ReservaEnServicio.objects.filter(
+            parte_reserva=parte, servicio__cancelado__isnull=True
+        ).select_related("servicio")
+    }
+
+
+@transaction.atomic
+def repartir(parte, cantidades, montos):
+    """Guarda el reparto de la parte: {servicio: pasajeros} y {servicio: monto}. Cada
+    servicio que cambia vuelve a armar sus paradas (decisión 449). Si alguno rompe
+    RF4.10, no guarda nada (7C); lo que ya rompía no impide guardar (7D). Devuelve los
+    servicios que cambiaron."""
+    actuales = reparto(parte)
+    cambiados, errores = [], []
+    for servicio, cantidad_nueva in cantidades.items():
+        fila = actuales.get(servicio)
+        monto = montos.get(servicio)
+        if fila is None and not cantidad_nueva:
+            continue
+        if fila is not None and (fila.cantidad_pasajeros, fila.monto_a_cobrar) == (
+            cantidad_nueva,
+            monto,
+        ):
+            continue
+        actual = itinerario_actual(servicio)
+        partes = [p for parada in actual for p in parada.suben if p.pk != parte.pk]
+        if cantidad_nueva:
+            nueva = ParteReserva.objects.select_related(
+                "reserva__origen", "reserva__destino"
+            ).get(pk=parte.pk)
+            nueva.cantidad_en_servicio = cantidad_nueva
+            nueva.monto_en_servicio = monto
+            partes.append(nueva)
+        propuestas = proponer(partes, actual)
+        errores += [
+            f"{nombre(servicio)}: {e}"
+            for e in nuevos(
+                problemas(servicio, actual), problemas(servicio, propuestas)
+            )
+        ]
+        guardar_itinerario(servicio, propuestas)
+        cambiados.append(servicio)
+    if errores:
+        raise ValidationError(errores)
+    return cambiados
