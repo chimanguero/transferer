@@ -215,8 +215,13 @@ class PasajeroEnServicio(models.Model):
     pasajero = models.ForeignKey(
         Pasajero, on_delete=models.CASCADE, related_name="en_servicios"
     )
+    # Nula cuando la fila diga solo qué pasajeros van, con el reparto (CU-04.05, 4C)
     parada_propia = models.ForeignKey(
-        Parada, on_delete=models.PROTECT, related_name="pasajeros_propios"
+        Parada,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="pasajeros_propios",
     )
 
     class Meta:
