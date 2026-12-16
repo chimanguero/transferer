@@ -643,6 +643,6 @@ erDiagram
 | **Aviso** | CHECK: `destinatario` y `tipo` en la lista. | Nunca cambia reservas, asignaciones ni servicios. La parada evita repetir el aviso de llegada (CU-06.04). |
 | **SuscripcionNotificaciones** | `endpoint` único. | La suscripción a Web Push de un celular, atada a la sesión que la activó (ADR 0011). Se borra al cerrar esa sesión, cuando la sesión vence o se cierra desde otro lado, cuando el usuario se desactiva o cuando el navegador la da de baja. |
 | **RegistroCambio** | Solo agregado. CHECK: `accion` en la lista. | La entidad se guarda por nombre, sin clave foránea, para registrar cualquier tabla. `antes` y `despues` guardan los datos como se muestran, el nombre del registro y las claves de sus relaciones, para el historial. Los secretos figuran sin valor (R23). |
-| **Parametro** | CHECK por parámetro: valores mayores que cero (CU-10.04). | |
+| **Parametro** | CHECK por parámetro: valores mayores que cero (CU-10.04). CHECK: `clave` en la lista de parámetros. | Una fila por parámetro desde la instalación, con su unidad fija. La hora del cierre va como HH:MM; los demás, enteros. |
 | **ElementoLista** | Único por `lista` y `nombre`. | Las listas configurables de CU-10.04. Un elemento se desactiva y nunca se borra. |
 | **EjecucionTarea** | CHECK: `resultado` en la lista. | Cada corrida de una tarea automática. La última copia nocturna correcta es la que se le confirma a la tablet (CU-05.13). Una tarea que no corrió a su hora cuenta como falla (CU-10.05). |

@@ -10,7 +10,6 @@ from io import StringIO
 from unittest import mock
 
 import pytest
-from django.conf import settings
 from django.contrib.gis.geos import Point
 from django.contrib.sessions.models import Session
 from django.core import mail
@@ -24,6 +23,7 @@ from pywebpush import WebPushException
 from tests import test_despacho
 from tests.conftest import nuevo_usuario
 from tests.test_publicacion import listo
+from transferer.configuracion import parametros
 from transferer.cuentas.models import Rol
 from transferer.despacho.models import Servicio
 from transferer.transversales import avisos
@@ -141,7 +141,7 @@ def test_el_mas_reciente_primero_y_solo_los_del_dia(manager):
 def test_la_madrugada_es_del_dia_anterior(manager):
     """El día va hasta el cierre de los turnos de la madrugada siguiente (CU-10.02)."""
     hoy = avisos.dia_en_curso()
-    cierre = settings.CIERRE_DE_TURNOS
+    cierre = parametros.cierre_de_turnos()
     antes_del_cierre = datetime.combine(
         hoy + timedelta(days=1), cierre, tzinfo=timezone.get_current_timezone()
     ) - timedelta(minutes=5)

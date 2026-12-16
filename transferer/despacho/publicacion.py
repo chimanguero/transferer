@@ -7,10 +7,10 @@ comparar la foto actual de cada servicio con la de la última versión (modelo d
 
 from datetime import datetime, timedelta
 
-from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from transferer.configuracion import parametros
 from transferer.reservas.models import ParteReserva
 
 from . import reversion, servicios
@@ -20,7 +20,7 @@ from .models import Version
 def dia_terminado(dia):
     """Después del cierre automático de los turnos de la madrugada siguiente."""
     cierre = timezone.make_aware(
-        datetime.combine(dia + timedelta(days=1), settings.CIERRE_DE_TURNOS)
+        datetime.combine(dia + timedelta(days=1), parametros.cierre_de_turnos())
     )
     return timezone.now() >= cierre
 
