@@ -24,14 +24,18 @@ CAMBIO_OCULTO = "Sin mostrar (cambió)"
 REGISTRADOS = {
     "reservas.reserva": ((), ()),
     "reservas.partereserva": ((), ()),
-    "reservas.pasajero": (("orden",), ()),
+    "reservas.reservarecurrente": ((), ()),
+    # Datos personales: el registro es de solo agregado y no se podrían borrar si el
+    # titular lo pide (Ley 25.326). Figura que cambiaron y quién, sin el valor.
+    "reservas.pasajero": (("orden",), ("documento", "telefono")),
     # La marca de revisión y el día se derivan; las paradas se ven en las versiones
     "despacho.servicio": (("en_revision_desde", "dia"), ()),
     "despacho.reservaenservicio": (("parada_subida", "parada_bajada"), ()),
     "despacho.version": (("hoja_de_ruta",), ()),
     "catalogos.cliente": ((), ()),
-    "catalogos.contacto": ((), ()),
-    "catalogos.proveedor": ((), ()),
+    "catalogos.contacto": ((), ("telefono",)),
+    # Puede ser un chofer independiente: una persona
+    "catalogos.proveedor": ((), ("telefono", "email")),
     "catalogos.lugar": ((), ()),
     "catalogos.vehiculo": ((), ()),
     "catalogos.periodonodisponible": ((), ()),

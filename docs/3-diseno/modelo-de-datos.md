@@ -141,7 +141,6 @@ erDiagram
         uuid usuario_id FK
         texto equipo
         texto navegador
-        texto suscripcion_notificaciones "nula si no las activó"
         fechahora inicio
         fechahora ultimo_uso
         fechahora cierre
@@ -326,6 +325,7 @@ erDiagram
         fecha desde
         fecha hasta
         texto dias_semana
+        fecha cancelado_desde
     }
 ```
 
@@ -335,7 +335,7 @@ erDiagram
 | **ParteReserva** | Única por reserva y `parte`. CHECK: `parte` en ida o vuelta. CHECK: `motivo_cancelacion` y `cancelada_por` presentes si está cancelada. | Una reserva de ida o de vuelta tiene una parte, y una de ida y vuelta, dos. Cada parte tiene su fecha y hora, su vuelo y su cancelación (CU-03.04, 2A). La reserva queda cancelada cuando lo están todas sus partes. La vuelta posterior a la ida se valida en la aplicación. |
 | **Pasajero** | FK a Reserva. | Todos sus datos son opcionales (RF3.7). |
 | **PasajeroEnParte** | Única por pasajero y parte. CHECK: `lugar_es` en subida o bajada si hay lugar propio. | El lugar y el vuelo propios de un pasajero en cada parte, si difieren de los de la reserva (CU-03.03, 3D). Un lugar propio por parte. |
-| **ReservaRecurrente** | CHECK: `hasta` posterior o igual a `desde`. Los datos del molde se validan en la aplicación al generar cada reserva, con las reglas de la reserva. | Es la única excepción a las FK y a los CHECK de los montos: los datos se guardan en JSON. Cada reserva generada se edita por separado y conserva el vínculo con el molde (RF3.12, RF3.13). |
+| **ReservaRecurrente** | CHECK: `hasta` posterior o igual a `desde`. Los datos del molde se validan en la aplicación al generar cada reserva, con las reglas de la reserva. | Es la única excepción a las FK y a los CHECK de los montos: los datos se guardan en JSON. Cada reserva generada se edita por separado y conserva el vínculo con el molde (RF3.12, RF3.13). `cancelado_desde` es el día desde el que el molde no genera más reservas (CU-03.06, 5A). |
 
 ## Módulo 4. Despacho
 
@@ -580,7 +580,17 @@ erDiagram
     Parada |o--o{ Aviso : "sobre"
     Vehiculo |o--o{ Aviso : "sobre"
     Chofer |o--o{ Aviso : "sobre"
+    Usuario ||--o{ SuscripcionNotificaciones : "en cada celular"
 
+    SuscripcionNotificaciones {
+        uuid id PK
+        uuid usuario_id FK
+        texto sesion "la sesión que la activó"
+        texto endpoint
+        texto p256dh
+        texto auth
+        fechahora creada
+    }
     Aviso {
         uuid id PK
         texto tipo
@@ -630,7 +640,8 @@ erDiagram
 
 | Entidad | Reglas en la base | Notas |
 |---|---|---|
-| **Aviso** | CHECK: `destinatario` en la lista. | Nunca cambia reservas, asignaciones ni servicios. La parada evita repetir el aviso de llegada (CU-06.04). |
+| **Aviso** | CHECK: `destinatario` y `tipo` en la lista. | Nunca cambia reservas, asignaciones ni servicios. La parada evita repetir el aviso de llegada (CU-06.04). |
+| **SuscripcionNotificaciones** | `endpoint` único. | La suscripción a Web Push de un celular, atada a la sesión que la activó (ADR 0011). Se borra al cerrar esa sesión, cuando la sesión vence o se cierra desde otro lado, cuando el usuario se desactiva o cuando el navegador la da de baja. |
 | **RegistroCambio** | Solo agregado. CHECK: `accion` en la lista. | La entidad se guarda por nombre, sin clave foránea, para registrar cualquier tabla. `antes` y `despues` guardan los datos como se muestran, el nombre del registro y las claves de sus relaciones, para el historial. Los secretos figuran sin valor (R23). |
 | **Parametro** | CHECK por parámetro: valores mayores que cero (CU-10.04). | |
 | **ElementoLista** | Único por `lista` y `nombre`. | Las listas configurables de CU-10.04. Un elemento se desactiva y nunca se borra. |

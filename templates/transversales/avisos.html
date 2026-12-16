@@ -1,0 +1,54 @@
+{% extends "app.html" %}
+{% block titulo %}
+    Avisos del {{ dia|date:"d/m/Y" }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-3xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'despacho:dia' %}?dia={{ dia|date:'Y-m-d' }}"
+               class="text-tinta-suave">Despacho del {{ dia|date:"d/m/Y" }}</a>
+        </p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight">Avisos del {{ dia|date:"d/m/Y" }}</h1>
+        <form method="get" class="mt-3 flex items-end gap-2">
+            <div class="campo">
+                <label for="dia" class="block text-sm font-bold">Otro día</label>
+                <input type="date" id="dia" name="dia" value="{{ dia|date:'Y-m-d' }}">
+            </div>
+            <button type="submit"
+                    class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta hover:bg-banquina">
+                Ver
+            </button>
+        </form>
+        <div class="mt-5">{% include "transversales/_avisos.html" %}</div>
+        {% if perms.transversales.add_suscripcionnotificaciones %}
+            <section aria-labelledby="titulo-notificaciones"
+                     class="mt-6 rounded-lg border border-linea bg-chapa p-5">
+                <h2 id="titulo-notificaciones"
+                    class="text-lg font-extrabold">Notificaciones en este celular</h2>
+                {% if vapid %}
+                    <p class="mt-1 text-sm text-tinta-suave">
+                        Los avisos llegan también como notificación. En iPhone, con la aplicación instalada en la pantalla de inicio. Cerrar la sesión las corta.
+                    </p>
+                    <div class="mt-3 flex flex-wrap gap-2"
+                         data-notificaciones
+                         data-vapid="{{ vapid }}"
+                         data-url="{% url 'transversales:notificaciones' %}">
+                        <button type="button"
+                                data-activar
+                                class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa hover:bg-ruta-oscuro">
+                            Activar
+                        </button>
+                        <button type="button"
+                                data-desactivar
+                                class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta hover:bg-banquina">
+                            Desactivar
+                        </button>
+                        <p data-estado class="w-full text-sm" role="status"></p>
+                    </div>
+                {% else %}
+                    <p class="mt-1 text-sm text-tinta-suave">Las notificaciones no están configuradas en esta instalación.</p>
+                {% endif %}
+            </section>
+        {% endif %}
+    </main>
+{% endblock pagina %}

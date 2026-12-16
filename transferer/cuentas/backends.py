@@ -25,6 +25,7 @@ CONSULTA = _permisos("catalogos", CATALOGOS, ["view"]) | {
     "reservas.view_reserva",
     "despacho.view_servicio",
     "transversales.view_registrocambio",
+    "transversales.view_aviso",
 }
 
 PERMISOS = {
@@ -41,6 +42,8 @@ PERMISOS = {
         "despacho.add_servicio",
         "despacho.change_servicio",
         "despacho.add_version",
+        # Las notificaciones de los avisos, solo la manager (CU-10.01)
+        "transversales.add_suscripcionnotificaciones",
     },
     Rol.CHOFER: set(),
 }

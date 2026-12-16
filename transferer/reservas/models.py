@@ -1,3 +1,4 @@
+import datetime
 import uuid
 
 from django.conf import settings
@@ -102,6 +103,14 @@ class Reserva(models.Model):
         related_name="reservas",
     )
     observaciones = models.TextField(blank=True)
+    # El molde que la generó (CU-03.05). Se edita por separado y conserva el vínculo
+    recurrente = models.ForeignKey(
+        "ReservaRecurrente",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="reservas",
+    )
 
     objects = ReservaQuerySet.as_manager()
 
@@ -171,6 +180,14 @@ class Reserva(models.Model):
     @property
     def advertencias(self):
         """Advertencias que nunca impiden guardar ni publicar (RF3.8, RF3.18)."""
+        lista = self.advertencias_de_la_lista
+        if self.quien_cobra == QuienCobra.OFICINA and self.monto is None:
+            lista.append("Cobra la oficina y falta el monto.")
+        return lista
+
+    @property
+    def advertencias_de_la_lista(self):
+        """Las de la lista de pasajeros (CU-03.03, 5A y 5C; CU-09.05)."""
         lista = []
         pasajeros = list(self.pasajeros.all())
         completos = [p for p in pasajeros if p.completo]
@@ -182,8 +199,6 @@ class Reserva(models.Model):
                 f"La lista tiene {len(pasajeros)} pasajeros y la reserva, "
                 f"{self.cantidad_pasajeros}."
             )
-        if self.quien_cobra == QuienCobra.OFICINA and self.monto is None:
-            lista.append("Cobra la oficina y falta el monto.")
         return lista
 
     @transaction.atomic
@@ -296,3 +311,63 @@ class Pasajero(models.Model):
     def completo(self):
         """Con los datos que pide cruzar a Chile (CU-03.03, 5A)."""
         return all([self.nombre, self.apellido, self.nacionalidad, self.documento])
+
+
+DIAS_SEMANA = [
+    (0, "Lunes"),
+    (1, "Martes"),
+    (2, "Miércoles"),
+    (3, "Jueves"),
+    (4, "Viernes"),
+    (5, "Sábado"),
+    (6, "Domingo"),
+]
+
+
+def fechas(desde, hasta, dias):
+    """Los días del rango que caen en los días de la semana elegidos."""
+    cantidad = (hasta - desde).days + 1
+    todas = (desde + datetime.timedelta(days=n) for n in range(max(cantidad, 0)))
+    return [f for f in todas if f.weekday() in dias]
+
+
+class ReservaRecurrente(models.Model):
+    """El molde de una reserva que se repite (CU-03.05). `datos` guarda los de una
+    reserva, con la hora de cada parte y sin fecha, como los carga el formulario."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    cliente = models.ForeignKey(
+        Cliente, on_delete=models.PROTECT, related_name="recurrentes"
+    )
+    datos = models.JSONField()
+    desde = models.DateField()
+    hasta = models.DateField()
+    # Los días de la semana, de 0 (lunes) a 6 (domingo), separados por comas
+    dias_semana = models.CharField("días de la semana", max_length=13)
+    # Desde qué día no genera más reservas (CU-03.06, 5A)
+    cancelado_desde = models.DateField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "reserva recurrente"
+        verbose_name_plural = "reservas recurrentes"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(hasta__gte=models.F("desde")),
+                name="recurrente_hasta_desde",
+            ),
+        ]
+
+    def __str__(self):
+        return self.datos.get("nombre_referencia", "Reserva recurrente")
+
+    @property
+    def dias(self):
+        return [int(d) for d in self.dias_semana.split(",") if d]
+
+    @property
+    def vigente(self):
+        return self.cancelado_desde is None
+
+    def get_dias_display(self):
+        nombres = dict(DIAS_SEMANA)
+        return ", ".join(nombres[d].lower() for d in self.dias)

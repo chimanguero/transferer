@@ -25,12 +25,12 @@ from django.views.generic import (
     UpdateView,
 )
 
-from transferer.catalogos.models import Vehiculo
+from transferer.catalogos.models import Proveedor, Vehiculo
 from transferer.cuentas.models import Chofer
 from transferer.reservas import views as reservas
 from transferer.reservas.models import PARTES, ParteReserva
 
-from . import publicacion, servicios
+from . import publicacion, reversion, servicios
 from .forms import (
     AsignarForm,
     CancelarServicioForm,
@@ -130,6 +130,10 @@ class Dia(ServicioMixin, TemplateView):
             servicios=lista,
             sin_cubrir=sin_cubrir,
             agenda=agenda(dia, lista) if vista == "agenda" else None,
+            # Para exportar los tercerizados de un proveedor (CU-09.04)
+            proveedores=Proveedor.objects.filter(
+                pk__in=Servicio.objects.exclude(proveedor=None).values("proveedor")
+            ),
             **exportar(lista, version),
             **kwargs,
         )
@@ -222,7 +226,12 @@ class Detalle(ServicioMixin, DetailView):
         servicio = con_itinerario(super().get_object(queryset))
         version = Version.objects.ultima(servicio.dia)
         terminado = publicacion.dia_terminado(servicio.dia)
-        return publicacion.marcar([servicio], version, terminado)[0]
+        servicio = publicacion.marcar([servicio], version, terminado)[0]
+        # Para exportar la lista de la frontera (CU-09.05)
+        servicio.cruzan, servicio.advertencias_frontera = servicios.para_la_frontera(
+            servicio
+        )
+        return servicio
 
 
 class Itinerario(ServicioMixin):
@@ -564,6 +573,49 @@ class Mes(Periodo):
         }
 
 
+def _revertir_en(cambios, elegidos, confirmado):
+    """CU-04.10, 3A: muestra cómo vuelve cada servicio y, confirmado, lo revierte. El
+    servicio que nunca se publicó no tiene nada que revertir (3D)."""
+    request = cambios.request
+    revertibles = [s for s in elegidos if s.publicada]
+    if not revertibles:
+        messages.error(request, "Ningún servicio elegido estaba publicado.")
+        return al_dia("despacho:cambios", cambios.dia)
+    if not confirmado:
+        return cambios.render_to_response(
+            cambios.get_context_data(
+                reversion=True,
+                elegidos=revertibles,
+                nuevos=[s for s in elegidos if not s.publicada],
+            )
+        )
+    try:
+        revertidos = reversion.revertir(cambios.version, revertibles)
+    except reversion.NoSeRevierte as error:
+        messages.error(request, f"No se revirtió nada. {error}")
+        return al_dia("despacho:cambios", cambios.dia)
+    en_conflicto = []
+    for servicio in revertidos:
+        # Con los datos revertidos: la marca sale o queda (3C, 3F.2)
+        publicacion.actualizar_revision(servicio, cambios.version)
+        if servicios.conflictos(servicio):
+            en_conflicto.append(servicio)
+    messages.success(
+        request,
+        "Revertido a la versión publicada: "
+        + ", ".join(servicios.texto(s) for s in revertibles)
+        + ".",
+    )
+    for servicio in en_conflicto:
+        motivos = " ".join(servicios.conflictos(servicio))
+        messages.error(
+            request,
+            f"{servicios.nombre(servicio)} quedó en conflicto: {motivos} "
+            "No se publica hasta resolverlo.",
+        )
+    return al_dia("despacho:dia", cambios.dia)
+
+
 def separar(lista):
     """Los que se publican, los que quedan afuera en conflicto y los incompletos."""
     vigentes = [s for s in lista if not s.cancelado]
@@ -617,8 +669,7 @@ class Publicar(ServicioMixin, TemplateView):
 
 
 class Cambios(ServicioMixin, TemplateView):
-    """CU-04.10, camino principal: elegir, ver el resumen y publicar los cambios.
-    Revertir llega con la 1b (decisión 408)."""
+    """CU-04.10: elegir, ver el resumen y publicar los cambios, o revertirlos (3A)."""
 
     permission_required = "despacho.add_version"
     template_name = "despacho/cambios.html"
@@ -650,6 +701,9 @@ class Cambios(ServicioMixin, TemplateView):
             **kwargs,
         )
 
+    def revertir(self, elegidos, confirmado):
+        return _revertir_en(self, elegidos, confirmado)
+
     def post(self, request, *args, **kwargs):
         pedidos = set(request.POST.getlist("servicios"))
         # Se suman los otros servicios que toca el mismo cambio de una reserva (3E)
@@ -662,7 +716,10 @@ class Cambios(ServicioMixin, TemplateView):
         if not elegidos:
             messages.error(request, "Elegí al menos un servicio.")
             return self.get(request, *args, **kwargs)
-        if request.POST.get("accion") != "publicar":
+        accion = request.POST.get("accion")
+        if accion in ("ver_reversion", "revertir"):
+            return self.revertir(elegidos, accion == "revertir")
+        if accion != "publicar":
             grupos = separar(elegidos)
             juntos = publicacion.juntos(elegidos)
             # Con las cancelaciones pendientes, que separar() no cuenta (CU-04.08, 5A)
@@ -839,24 +896,30 @@ class AjusteDeServicios:
             return resultado
 
 
+def reparto_excedido(reserva, nueva):
+    """Con menos pasajeros que los repartidos, primero se ajusta el reparto (CU-03.02,
+    6B)."""
+    anterior = type(reserva).objects.get(pk=reserva.pk).cantidad_pasajeros
+    for parte in reserva.partes.filter(cancelada__isnull=True):
+        filas = servicios.reparto(parte).values()
+        repartidos = sum(f.cantidad_pasajeros for f in filas)
+        if not servicios.entera(parte, anterior) and nueva < repartidos:
+            return (
+                f"La {parte.get_parte_display().lower()} está repartida entre "
+                f"servicios con {repartidos} pasajeros. Primero ajustá el reparto."
+            )
+    return None
+
+
 class ReservaModificacion(AjusteDeServicios, reservas.Modificacion):
     template_name = "despacho/reserva_formulario.html"
 
     def form_valid(self, form):
         sentido = form.cleaned_data["sentido"]
-        nueva = form.cleaned_data["cantidad_pasajeros"]
-        anterior = type(self.object).objects.get(pk=self.object.pk).cantidad_pasajeros
-        for parte in self.object.partes.filter(cancelada__isnull=True):
-            filas = servicios.reparto(parte).values()
-            repartidos = sum(f.cantidad_pasajeros for f in filas)
-            if not servicios.entera(parte, anterior) and nueva < repartidos:
-                # Primero se ajusta el reparto (CU-03.02, 6B)
-                form.add_error(
-                    "cantidad_pasajeros",
-                    f"La {parte.get_parte_display().lower()} está repartida entre "
-                    f"servicios con {repartidos} pasajeros. Primero ajustá el reparto.",
-                )
-                return self.form_invalid(form)
+        error = reparto_excedido(self.object, form.cleaned_data["cantidad_pasajeros"])
+        if error:
+            form.add_error("cantidad_pasajeros", error)
+            return self.form_invalid(form)
         try:
             self.object = self.ajustar(self.object, PARTES[sentido], form.save)
         except ValidationError as error:
@@ -916,3 +979,40 @@ class ReservaCancelar(AjusteDeServicios, reservas.Cancelar):
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(servicios=servicios_de(self.reserva), **kwargs)
+
+
+class CambioDeMoldeEnServicios(AjusteDeServicios, reservas.CambioDeMolde):
+    """El cambio del molde en cada reserva sigue las reglas de CU-03.02 y CU-03.04 en
+    sus servicios (CU-03.06, 7 y 5A)."""
+
+    def guardar_reserva(self, form, fecha):
+        reserva = form.instance
+        error = reparto_excedido(reserva, form.cleaned_data["cantidad_pasajeros"])
+        if error:
+            raise ValidationError(f"{fecha:%d/%m/%Y}: {error}")
+        try:
+            self.ajustar(reserva, PARTES[form.cleaned_data["sentido"]], form.save)
+        except ValidationError as error:
+            raise ValidationError(
+                [f"{fecha:%d/%m/%Y}: {m}" for m in error.messages]
+            ) from error
+
+    def cancelar_reserva(self, reserva, motivo):
+        # Se guarda siempre (CU-03.04, 4)
+        self.ajustar(
+            reserva,
+            [],
+            lambda: reserva.cancelar(self.request.user, motivo),
+            controlar=False,
+        )
+
+    def servicios_de(self, reserva):
+        return servicios_de(reserva)
+
+
+class ModificarRecurrente(CambioDeMoldeEnServicios, reservas.ModificarRecurrente):
+    pass
+
+
+class CancelarRecurrente(CambioDeMoldeEnServicios, reservas.CancelarRecurrente):
+    pass

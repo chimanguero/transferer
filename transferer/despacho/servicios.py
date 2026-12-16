@@ -280,7 +280,8 @@ def a_bordo(propuestas):
 
 # Reglas (RF4.10) y conflictos (RF4.19)
 
-CONFLICTOS = {"capacidad", "no_disponible"}
+# RF4.10 impide guardar los demás; solo una reversión los deja (CU-04.10, 3F.2)
+CONFLICTOS = {"capacidad", "no_disponible", "superpuesto", "fuera", "orden", "horario"}
 
 
 def problemas(servicio, propuestas):
@@ -667,3 +668,27 @@ def repartir(parte, cantidades, montos):
     if errores:
         raise ValidationError(errores)
     return cambiados
+
+
+# La lista para la frontera (CU-09.05)
+
+
+def para_la_frontera(servicio):
+    """Las reservas del servicio que cruzan a Chile (R4) y las advertencias de su lista.
+    Ninguna advertencia impide exportar."""
+    reservas, advertencias = [], []
+    for fila in servicio.reservas.select_related(
+        "parte_reserva__reserva__origen", "parte_reserva__reserva__destino"
+    ).prefetch_related("parte_reserva__reserva__pasajeros"):
+        parte = fila.parte_reserva
+        reserva = parte.reserva
+        if not reserva.cruza_frontera or reserva in reservas:
+            continue
+        reservas.append(reserva)
+        advertencias += [f"{reserva}: {a}" for a in reserva.advertencias_de_la_lista]
+        if _en_otros(parte, servicio):
+            advertencias.append(
+                f"{reserva} está repartida y el reparto no indica qué pasajeros van en "
+                "cada servicio: va la lista completa."
+            )
+    return reservas, advertencias

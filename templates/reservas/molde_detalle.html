@@ -1,0 +1,80 @@
+{% extends "app.html" %}
+{% block titulo %}
+    {{ molde }} - Transferer
+{% endblock titulo %}
+{% block pagina %}
+    <main class="max-w-3xl p-6">
+        <p class="text-sm">
+            <a href="{% url 'reservas:lista' %}" class="text-tinta-suave">Reservas</a>
+        </p>
+        <div class="mt-1 flex flex-wrap items-center gap-3">
+            <h1 class="text-2xl font-extrabold tracking-tight">{{ molde }}</h1>
+            <span class="inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">Recurrente</span>
+        </div>
+        {% if not molde.vigente %}
+            <p class="mt-4 rounded-md border-2 border-tinta bg-banquina px-4 pt-2.5 pb-2 text-sm">
+                <strong>Cancelada</strong> desde el <span class="numeros">{{ molde.cancelado_desde|date:"d/m/Y" }}</span>. No genera más reservas.
+            </p>
+        {% endif %}
+        <dl class="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 rounded-lg border border-linea bg-chapa p-5">
+            <dt class="text-sm font-bold text-tinta-suave">Cliente</dt>
+            <dd>
+                {{ molde.cliente }}
+            </dd>
+            <dt class="text-sm font-bold text-tinta-suave">Rango</dt>
+            <dd class="numeros">
+                {{ molde.desde|date:"d/m/Y" }} a {{ molde.hasta|date:"d/m/Y" }}
+            </dd>
+            <dt class="text-sm font-bold text-tinta-suave">Días</dt>
+            <dd>
+                {{ molde.get_dias_display|capfirst }}
+            </dd>
+            {% if horas.ida %}
+                <dt class="text-sm font-bold text-tinta-suave">Hora de la ida</dt>
+                <dd class="numeros">
+                    {{ horas.ida }}
+                </dd>
+            {% endif %}
+            {% if horas.vuelta %}
+                <dt class="text-sm font-bold text-tinta-suave">Hora de la vuelta</dt>
+                <dd class="numeros">
+                    {{ horas.vuelta }}
+                </dd>
+            {% endif %}
+        </dl>
+        <section aria-labelledby="titulo-generadas"
+                 class="mt-4 rounded-lg border border-linea bg-chapa">
+            <h2 id="titulo-generadas"
+                class="border-b border-linea px-4 pt-3 pb-2.5 text-base font-extrabold">
+                Reservas generadas
+            </h2>
+            <ul class="divide-y divide-linea">
+                {% for fecha, reserva in generadas %}
+                    <li class="flex flex-wrap items-center gap-3 px-4 py-2.5">
+                        <span class="numeros">{{ fecha|date:"D d/m/Y" }}</span>
+                        <a href="{% url 'reservas:detalle' reserva.pk %}"
+                           class="font-bold text-tinta">{{ reserva }}</a>
+                        {% if reserva.cancelada %}
+                            <span class="inline-block rounded-sm bg-banquina px-2 pt-1 pb-0.5 text-xs font-bold">Cancelada</span>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li class="px-4 py-3 text-tinta-suave">Sin reservas generadas.</li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% if perms.transversales.view_registrocambio %}
+            <p class="mt-3 text-sm">
+                <a href="{% url 'transversales:registro' %}?entidad=reservas.reservarecurrente&amp;id={{ molde.pk }}">Historial de cambios</a>
+            </p>
+        {% endif %}
+        {% if perms.reservas.change_reserva and molde.vigente %}
+            <div class="mt-5 flex flex-wrap gap-2">
+                <a href="{% url 'reservas:editar_recurrente' molde.pk %}"
+                   class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Modificar</a>
+                <a href="{% url 'reservas:cancelar_recurrente' molde.pk %}"
+                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Cancelar desde una fecha</a>
+            </div>
+        {% endif %}
+    </main>
+{% endblock pagina %}

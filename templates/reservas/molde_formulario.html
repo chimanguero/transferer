@@ -1,0 +1,63 @@
+{% extends "reservas/formulario.html" %}
+{% block titulo %}
+    {% if molde %}
+        Modificar {{ molde }}
+    {% else %}
+        Nueva reserva recurrente
+    {% endif %}
+    - Transferer
+{% endblock titulo %}
+{% block encabezado %}
+    <h1 class="mt-1 text-2xl font-extrabold tracking-tight">
+        {% if molde %}
+            Modificar la reserva recurrente {{ molde }}
+        {% else %}
+            Nueva reserva recurrente
+        {% endif %}
+    </h1>
+    <p class="mt-1">
+        {% if molde %}
+            El cambio se aplica a las reservas generadas desde la fecha elegida, también a las modificadas a mano: en esas cambia solo lo que cambia en el molde. Las anteriores no cambian.
+        {% else %}
+            Se genera una reserva por cada día del rango que cae en los días elegidos. Cada una se edita por separado.
+        {% endif %}
+    </p>
+{% endblock encabezado %}
+{% block servicios %}
+    {% if molde %}
+        {% include "reservas/_desde_la_fecha.html" %}
+    {% endif %}
+{% endblock servicios %}
+{% block desde_cuando %}
+    {% if form.rige_desde %}
+        <fieldset class="grid gap-4 sm:grid-cols-2">
+            <legend class="sr-only">Desde cuándo</legend>
+            {% with campo=form.rige_desde %}
+                {% include "campo.html" %}
+            {% endwith %}
+        </fieldset>
+    {% endif %}
+{% endblock desde_cuando %}
+{% block recurrencia %}
+    <fieldset class="grid gap-4 border-t border-linea pt-4 sm:grid-cols-2">
+        <legend class="float-left mb-1 w-full text-base font-extrabold sm:col-span-2">Repetición</legend>
+        {% with campo=form.desde %}
+            {% include "campo.html" %}
+        {% endwith %}
+        {% with campo=form.hasta %}
+            {% include "campo.html" %}
+        {% endwith %}
+        <div class="sm:col-span-2">
+            {% with campo=form.dias %}
+                {% include "campo.html" %}
+            {% endwith %}
+        </div>
+        {% if form.motivo %}
+            <div class="sm:col-span-2">
+                {% with campo=form.motivo %}
+                    {% include "campo.html" with sin_optativo=True %}
+                {% endwith %}
+            </div>
+        {% endif %}
+    </fieldset>
+{% endblock recurrencia %}
