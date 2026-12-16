@@ -3,9 +3,10 @@ FROM python:3.14-slim-trixie
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# GDAL, GEOS y PROJ para GeoDjango (ADR 0009)
+# GDAL, GEOS y PROJ para GeoDjango (ADR 0009); Pango y fuentes para WeasyPrint (ADR 0022)
 RUN apt-get update \
     && apt-get install -y --no-install-recommends gdal-bin curl \
+        libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 # Tailwind sin Node: el ejecutable oficial, verificado con su suma (ADR 0002)
