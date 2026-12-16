@@ -222,6 +222,22 @@ def test_un_cambio_de_la_reserva_deja_pendiente_su_servicio(manager, datos, flot
     ) in pendiente.diferencias
 
 
+def test_cambiar_la_hora_del_vuelo_deja_pendiente_su_servicio(manager, datos, flota):
+    """La hora del vuelo va en la foto de la versión (decisión 436)."""
+    servicio = listo(manager, datos, flota)
+    publicar_dia(manager)
+    editar(
+        manager,
+        reserva_de(servicio),
+        tipo_traslado="transfer_in",
+        ida_vuelo="AR 1234",
+        ida_hora_vuelo="10:35",
+    )
+    [pendiente] = manager.get(url("despacho:cambios")).context["pendientes"]
+    assert pendiente == servicio
+    assert ("Familia Ríos: hora del vuelo", "-", "10:35") in pendiente.diferencias
+
+
 def reserva_de(servicio):
     return servicio.reservas.get().parte_reserva.reserva
 

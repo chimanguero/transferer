@@ -40,6 +40,10 @@ def _id(objeto):
     return str(objeto.pk) if objeto else None
 
 
+def _hora_del_dia(valor):
+    return valor.strftime("%H:%M") if valor else None
+
+
 def foto(servicio, itinerario=None):
     """La hoja de ruta de un servicio, la misma que baja a las tablets (CU-04.09, R13).
 
@@ -68,11 +72,13 @@ def foto(servicio, itinerario=None):
                     "tipo_traslado": reserva.get_tipo_traslado_display(),
                     "modalidad": reserva.get_modalidad_display(),
                     "barco": reserva.barco,
+                    "hora_barco": _hora_del_dia(reserva.hora_barco),
                     "cantidad_pasajeros": en.cantidad_pasajeros,
                     "subida": str(parte.subida),
                     "bajada": str(parte.bajada),
                     "fecha_hora": _momento(parte.fecha_hora),
                     "vuelo": parte.vuelo,
+                    "hora_vuelo": _hora_del_dia(parte.hora_vuelo),
                     "contacto": _texto(reserva.contacto),
                     "telefono": reserva.contacto.telefono if reserva.contacto else None,
                     "observaciones": reserva.observaciones,
@@ -257,10 +263,12 @@ CAMPOS_RESERVA = {
     "bajada": "baja en",
     "fecha_hora": "fecha y hora",
     "vuelo": "vuelo",
+    "hora_vuelo": "hora del vuelo",
     "cliente": "cliente",
     "tipo_traslado": "tipo de traslado",
     "modalidad": "modalidad",
     "barco": "barco",
+    "hora_barco": "hora del barco",
     "contacto": "contacto",
     "telefono": "teléfono del contacto",
     "observaciones": "observaciones",

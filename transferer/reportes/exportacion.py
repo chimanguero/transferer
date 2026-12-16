@@ -101,8 +101,24 @@ def _en_comun(valores):
     return distintos.pop() if len(distintos) == 1 else None
 
 
+def _con_hora(dato, hora):
+    """El vuelo o el barco con su hora (CU-03.01, 4). Las versiones publicadas antes de
+    sumar la hora no la tienen."""
+    if not dato:
+        return ""
+    return f"{dato}, {hora}" if hora else dato
+
+
+def _vuelo(r):
+    return _con_hora(r["vuelo"], r.get("hora_vuelo"))
+
+
+def _barco(r):
+    return _con_hora(r["barco"], r.get("hora_barco"))
+
+
 def _cliente_o_barco(r):
-    return r["barco"] or r["cliente"]
+    return _barco(r) or r["cliente"]
 
 
 def _fila_hoja(r, comun):
@@ -113,7 +129,7 @@ def _fila_hoja(r, comun):
         str(r["cantidad_pasajeros"]),
         r["subida"],
         r["bajada"],
-        r["vuelo"] or "",
+        _vuelo(r),
         r["observaciones"] or "",
     ]
 
@@ -122,8 +138,8 @@ def _fila_agenda(r):
     return [
         r["nombre_referencia"],
         r["tipo_traslado"],
-        r["barco"] or "",
-        r["vuelo"] or "",
+        _barco(r),
+        _vuelo(r),
         r["modalidad"],
         str(r["cantidad_pasajeros"]),
         r["subida"],

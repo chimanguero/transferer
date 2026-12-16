@@ -4,6 +4,7 @@ chofer, en PDF y Excel. Entrega 1a, tajada 4c (decisiones 414 a 417, ADR 0022).
 Datos inventados.
 """
 
+from datetime import time
 from io import BytesIO
 
 import pytest
@@ -355,3 +356,41 @@ def test_una_fecha_que_no_existe_no_rompe(manager, datos, flota):
     )
     respuesta = manager.get(reverse("reportes:hoja_de_ruta"), {"dia": "2026-02-30"})
     assert respuesta.status_code == 302
+
+
+def test_el_vuelo_y_el_barco_van_con_su_hora(manager, datos, flota):
+    """CU-03.01, 4: los datos propios del traslado, con su hora (decisión 436)."""
+    con_vuelo = reserva(datos, "Familia Ríos")
+    ida = parte(con_vuelo)
+    ida.vuelo = "AR 1234"
+    ida.hora_vuelo = time(10, 35)
+    ida.save()
+    con_barco = reserva(datos, "Pareja Méndez", pasajeros=2)
+    con_barco.barco = "Crucero de prueba"
+    con_barco.hora_barco = time(7, 0)
+    con_barco.save()
+    servicio = armado(manager, [ida, parte(con_barco)])
+    asignar(manager, servicio, flota["marta"], flota["combi"])
+    publicar_dia(manager)
+    for nombre in ("hoja_de_ruta", "agenda"):
+        texto = textos(exportar(manager, nombre))
+        assert "AR 1234, 10:35" in texto
+        assert "Crucero de prueba, 07:00" in texto
+
+
+def test_una_version_sin_las_horas_se_exporta_igual(manager, datos, flota):
+    """Las versiones publicadas antes de la decisión 436 no tienen las horas."""
+    listo(manager, datos, flota)
+    publicar_dia(manager)
+    version = Version.objects.ultima(DIA)
+    fotos = version.hoja_de_ruta["servicios"]
+    for foto in fotos.values():
+        for r in foto["reservas"]:
+            del r["hora_vuelo"], r["hora_barco"]
+    Version.objects.create(
+        dia=DIA,
+        numero=2,
+        hoja_de_ruta={"servicios": fotos},
+        publicada_por=version.publicada_por,
+    )
+    assert "Familia Ríos" in textos(exportar(manager, "agenda"))
