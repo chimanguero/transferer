@@ -325,6 +325,7 @@ erDiagram
         fecha desde
         fecha hasta
         texto dias_semana
+        fecha cancelado_desde
     }
 ```
 

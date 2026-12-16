@@ -2,6 +2,8 @@
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -18,17 +20,20 @@ from django.views.generic import (
 
 from transferer.catalogos.models import Cliente, Lugar
 
-from . import planilla
+from . import planilla, recurrentes
 from .forms import (
     DATOS_PASAJERO,
     CancelarForm,
+    CancelarMoldeForm,
     ImportarForm,
+    ModificarMoldeForm,
+    MoldeForm,
     PasajerosFormSet,
     ReservaForm,
     contactos_para,
     guardar_pasajeros,
 )
-from .models import Parte, ParteReserva, Reserva
+from .models import Parte, ParteReserva, Reserva, ReservaRecurrente
 
 
 def con_parte(**filtro):
@@ -338,3 +343,197 @@ class Contactos(ReservaMixin, TemplateView):
             elegido=pedido.get("contacto", ""),
             **kwargs,
         )
+
+
+# Reservas recurrentes (CU-03.05 y CU-03.06)
+
+
+def _guardar_molde(molde, form):
+    datos = form.cleaned_data
+    molde.cliente = datos["cliente"]
+    molde.datos = recurrentes.datos_del_formulario(form)
+    molde.desde, molde.hasta = datos["desde"], datos["hasta"]
+    molde.dias_semana = ",".join(str(d) for d in sorted(datos["dias"]))
+    molde.save()
+
+
+class AltaRecurrente(ReservaMixin, FormView):
+    """CU-03.05."""
+
+    permission_required = "reservas.add_reserva"
+    form_class = MoldeForm
+    template_name = "reservas/molde_formulario.html"
+
+    def form_valid(self, form):
+        try:
+            with transaction.atomic():
+                self.molde = ReservaRecurrente()
+                _guardar_molde(self.molde, form)
+                generadas = recurrentes.generar(self.molde, form.fechas())
+        except ValidationError as error:
+            for mensaje in error.messages:
+                form.add_error(None, mensaje)
+            return self.form_invalid(form)
+        messages.success(self.request, f"Reservas generadas: {len(generadas)}.")
+        return redirect("reservas:recurrente", self.molde.pk)
+
+
+class MoldeMixin(ReservaMixin):
+    def dispatch(self, request, *args, **kwargs):
+        self.molde = get_object_or_404(ReservaRecurrente, pk=kwargs["pk"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(molde=self.molde, **kwargs)
+
+
+class DetalleRecurrente(MoldeMixin, TemplateView):
+    """Las reservas que generó el molde (CU-03.05, paso 8)."""
+
+    permission_required = "reservas.view_reserva"
+    template_name = "reservas/molde_detalle.html"
+
+    def get_context_data(self, **kwargs):
+        generadas = sorted(
+            self.molde.reservas.prefetch_related("partes"), key=recurrentes.dia
+        )
+        return super().get_context_data(
+            generadas=[(recurrentes.dia(r), r) for r in generadas],
+            horas={p: self.molde.datos.get(f"{p}_fecha_hora") for p in Parte.values},
+            **kwargs,
+        )
+
+
+class VigenteMixin:
+    """El molde cancelado no se modifica ni se vuelve a cancelar."""
+
+    def dispatch(self, request, *args, **kwargs):
+        molde = get_object_or_404(ReservaRecurrente, pk=kwargs["pk"])
+        if request.user.has_perm("reservas.change_reserva") and not molde.vigente:
+            messages.error(request, "El molde está cancelado y no se puede cambiar.")
+            return redirect("reservas:recurrente", molde.pk)
+        return super().dispatch(request, *args, **kwargs)
+
+
+class CambioDeMolde:
+    """Lo que el cambio del molde hace en cada reserva. Despacho lo extiende para los
+    servicios que la cubren (ADR 0003)."""
+
+    def guardar_reserva(self, form, fecha):
+        form.save()
+
+    def cancelar_reserva(self, reserva, motivo):
+        reserva.cancelar(self.request.user, motivo)
+
+    def servicios_de(self, reserva):
+        return []
+
+    def rige_desde(self):
+        fecha = parse_date(self.request.GET.get("rige_desde") or "")
+        return max(fecha or timezone.localdate(), timezone.localdate())
+
+    def desde_la_fecha(self):
+        """Las reservas del molde desde la fecha, con sus servicios (paso 4)."""
+        return [
+            (fecha, reserva, self.servicios_de(reserva))
+            for fecha, reserva in recurrentes.generadas_desde(
+                self.molde, self.rige_desde()
+            ).items()
+            if not reserva.cancelada
+        ]
+
+
+class ModificarRecurrente(CambioDeMolde, VigenteMixin, MoldeMixin, FormView):
+    """CU-03.06."""
+
+    permission_required = "reservas.change_reserva"
+    form_class = ModificarMoldeForm
+    template_name = "reservas/molde_formulario.html"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["molde"] = self.molde
+        kwargs["initial"] = {
+            **self.molde.datos,
+            "desde": self.molde.desde,
+            "hasta": self.molde.hasta,
+            "dias": self.molde.dias,
+            "rige_desde": self.rige_desde(),
+        }
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            desde_la_fecha=self.desde_la_fecha(),
+            volver=reverse("reservas:recurrente", args=[self.molde.pk]),
+            **kwargs,
+        )
+
+    def form_valid(self, form):
+        datos = form.cleaned_data
+        plan = recurrentes.planear(
+            self.molde,
+            recurrentes.datos_del_formulario(form),
+            datos["rige_desde"],
+            datos["desde"],
+            datos["hasta"],
+            datos["dias"],
+        )
+        if plan.salen and not datos["motivo"]:
+            form.add_error(
+                "motivo",
+                f"Salen {len(plan.salen)} días y se cancelan sus reservas: "
+                "el motivo es obligatorio.",
+            )
+            return self.form_invalid(form)
+        try:
+            # Todo o nada (7C)
+            with transaction.atomic():
+                for reserva, fecha, nuevos in plan.cambian:
+                    form_reserva = ReservaForm(data=nuevos, instance=reserva)
+                    if not form_reserva.is_valid():
+                        raise ValidationError(recurrentes.errores(fecha, form_reserva))
+                    self.guardar_reserva(form_reserva, fecha)
+                for reserva in plan.salen:
+                    self.cancelar_reserva(reserva, datos["motivo"])
+                _guardar_molde(self.molde, form)
+                recurrentes.generar(self.molde, plan.entran)
+        except ValidationError as error:
+            for mensaje in error.messages:
+                form.add_error(None, mensaje)
+            return self.form_invalid(form)
+        messages.success(
+            self.request,
+            f"Reservas modificadas: {len(plan.cambian)}. Generadas: "
+            f"{len(plan.entran)}. Canceladas: {len(plan.salen)}.",
+        )
+        return redirect("reservas:recurrente", self.molde.pk)
+
+
+class CancelarRecurrente(CambioDeMolde, VigenteMixin, MoldeMixin, FormView):
+    """CU-03.06, 5A."""
+
+    permission_required = "reservas.change_reserva"
+    form_class = CancelarMoldeForm
+    template_name = "reservas/molde_cancelar.html"
+
+    def get_initial(self):
+        return {"rige_desde": self.rige_desde()}
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(desde_la_fecha=self.desde_la_fecha(), **kwargs)
+
+    def form_valid(self, form):
+        fecha, motivo = form.cleaned_data["rige_desde"], form.cleaned_data["motivo"]
+        canceladas = 0
+        with transaction.atomic():
+            for reserva in recurrentes.generadas_desde(self.molde, fecha).values():
+                if not reserva.cancelada:
+                    self.cancelar_reserva(reserva, motivo)
+                    canceladas += 1
+            self.molde.cancelado_desde = fecha
+            self.molde.save()
+        messages.success(
+            self.request, f"Molde cancelado. Reservas canceladas: {canceladas}."
+        )
+        return redirect("reservas:recurrente", self.molde.pk)

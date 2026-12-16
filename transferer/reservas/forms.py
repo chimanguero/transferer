@@ -2,6 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import transaction
+from django.utils import timezone
 
 from transferer.catalogos.forms import Formulario, activos_mas_actual
 from transferer.catalogos.models import Cliente, Contacto, Lugar
@@ -9,11 +10,13 @@ from transferer.catalogos.models import Cliente, Contacto, Lugar
 from .models import (
     CON_BARCO,
     CON_VUELO,
+    DIAS_SEMANA,
     PARTES,
     Parte,
     ParteReserva,
     Pasajero,
     Reserva,
+    fechas,
 )
 
 FECHA_HORA = forms.DateTimeInput(
@@ -164,6 +167,106 @@ class ReservaForm(Formulario):
                 },
             )
         return reserva
+
+
+# Un año como máximo, para no generar miles de reservas de un error de tipeo
+DIAS_MAXIMOS = 366
+FECHA = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+
+
+class MoldeForm(ReservaForm):
+    """CU-03.05. Los datos de CU-03.01 con la hora de cada parte, sin fecha, más el
+    rango y los días de la semana. Los campos de las partes conservan el nombre, así
+    valen las reglas y la plantilla de la reserva."""
+
+    ida_fecha_hora = forms.TimeField(
+        label="Hora de la ida", required=False, widget=HORA
+    )
+    vuelta_fecha_hora = forms.TimeField(
+        label="Hora de la vuelta", required=False, widget=HORA
+    )
+    desde = forms.DateField(label="Desde", widget=FECHA)
+    hasta = forms.DateField(label="Hasta", widget=FECHA)
+    dias = forms.TypedMultipleChoiceField(
+        label="Días de la semana",
+        choices=DIAS_SEMANA,
+        coerce=int,
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={"required": "Elegí al menos un día."},
+    )
+
+    exige_dias = True
+
+    def __init__(self, *args, molde=None, **kwargs):
+        if molde is not None:
+            kwargs.setdefault(
+                "initial",
+                {
+                    **molde.datos,
+                    "desde": molde.desde,
+                    "hasta": molde.hasta,
+                    "dias": molde.dias,
+                },
+            )
+        super().__init__(*args, **kwargs)
+        self.molde = molde
+
+    def clean(self):
+        datos = super().clean()
+        # La vuelta, el mismo día que la ida y después (3A): lo controla la reserva
+        desde, hasta = datos.get("desde"), datos.get("hasta")
+        if desde and hasta:
+            if hasta < desde:
+                self.add_error("hasta", "Tiene que ser igual o posterior a desde.")
+            elif (hasta - desde).days >= DIAS_MAXIMOS:
+                self.add_error("hasta", "El rango no puede pasar de un año.")
+            elif self.exige_dias and datos.get("dias") and not self.fechas():
+                # 7A
+                self.add_error("dias", "Ningún día del rango cae en los días elegidos.")
+        return datos
+
+    def fechas(self):
+        datos = self.cleaned_data
+        return fechas(datos["desde"], datos["hasta"], datos["dias"])
+
+    def save(self, commit=True):
+        raise NotImplementedError("El molde se guarda con recurrentes.crear().")
+
+
+class ModificarMoldeForm(MoldeForm):
+    """CU-03.06. Los datos del molde, la fecha desde la que rige el cambio y el motivo
+    para los días que salen (5B)."""
+
+    rige_desde = forms.DateField(label="Rige desde", widget=FECHA)
+    motivo = forms.CharField(
+        label="Motivo, si salen días", max_length=200, required=False
+    )
+    # Desde la fecha, el rango puede quedar sin días: salen todos
+    exige_dias = False
+
+    def clean_rige_desde(self):
+        fecha = self.cleaned_data["rige_desde"]
+        if fecha < timezone.localdate():
+            # 3A
+            raise ValidationError("No puede ser una fecha pasada.")
+        return fecha
+
+
+class CancelarMoldeForm(forms.Form):
+    """CU-03.06, 5A."""
+
+    rige_desde = forms.DateField(label="Desde", widget=FECHA)
+    motivo = forms.CharField(
+        label="Motivo",
+        max_length=200,
+        error_messages={"required": "El motivo es obligatorio."},
+    )
+
+    def clean_rige_desde(self):
+        fecha = self.cleaned_data["rige_desde"]
+        if fecha < timezone.localdate():
+            raise ValidationError("No puede ser una fecha pasada.")
+        return fecha
 
 
 def contactos_para(cliente_id, actual_id=None):

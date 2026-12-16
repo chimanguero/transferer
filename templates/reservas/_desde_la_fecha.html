@@ -1,0 +1,42 @@
+<section aria-labelledby="titulo-desde"
+         class="mt-4 rounded-lg border border-linea bg-chapa">
+    <h2 id="titulo-desde"
+        class="border-b border-linea px-4 pt-3 pb-2.5 text-base font-extrabold">
+        Reservas desde la fecha
+    </h2>
+    {% if desde_la_fecha %}
+        <ul class="divide-y divide-linea">
+            {% for fecha, reserva, servicios in desde_la_fecha %}
+                <li class="px-4 py-3">
+                    <span class="numeros">{{ fecha|date:"D d/m/Y" }}</span>
+                    <a href="{% url 'reservas:detalle' reserva.pk %}"
+                       class="font-bold text-tinta">{{ reserva }}</a>
+                    {% if servicios %}
+                        <span class="block text-sm text-tinta-suave">
+                            {% for servicio in servicios %}
+                                <a href="{% url 'despacho:servicio' servicio.pk %}">{{ servicio }}</a>
+                                {% if not forloop.last %}<span class="separador">·</span>{% endif %}
+                            {% endfor %}
+                        </span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="px-4 py-3 text-tinta-suave">Ninguna reserva vigente desde la fecha.</p>
+    {% endif %}
+    <form method="get"
+          class="flex flex-wrap items-end gap-3 border-t border-linea px-4 py-3">
+        <div class="campo">
+            <label for="ver_desde" class="block text-sm font-bold">Ver desde</label>
+            <input type="date"
+                   id="ver_desde"
+                   name="rige_desde"
+                   value="{{ form.rige_desde.value|date:'Y-m-d'|default:form.rige_desde.value }}">
+        </div>
+        <button type="submit"
+                class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta hover:bg-banquina">
+            Ver
+        </button>
+    </form>
+</section>
