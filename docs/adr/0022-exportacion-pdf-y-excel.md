@@ -55,8 +55,9 @@ Reglas operativas:
 
 ## Consecuencias
 
-- **Imagen.** El Dockerfile suma `libpango-1.0-0`, `libpangoft2-1.0-0` y
-  `fonts-dejavu-core` al `apt-get`. La imagen crece del orden de 40 a 60 MB.
+- **Imagen.** El Dockerfile suma `libpango-1.0-0`, `libpangoft2-1.0-0`,
+  `libharfbuzz-subset0` y `fonts-dejavu-core` al `apt-get`. La imagen crece del orden de
+  40 a 60 MB.
 - **Dependencias.** Suma WeasyPrint y openpyxl, que Dependabot actualiza (ADR 0017).
 - **Gunicorn.** Una exportación a PDF ocupa un worker unos instantes. Por eso el paso 2.5
   corre Gunicorn con 3 workers.
