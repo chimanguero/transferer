@@ -122,6 +122,14 @@ def listo(servicio):
     )
 
 
+def publicable(servicio):
+    """Listo, o publicado y cancelado después: la cancelación se publica siempre
+    (CU-04.08, 5A)."""
+    return listo(servicio) or bool(
+        servicio.cancelado and servicio.publicada is not None
+    )
+
+
 def pendiente(servicio, version, terminado=False, itinerario=None):
     """Cambió después de publicado, o quedó afuera o se armó después y ya está listo
     (estados.md). En un día terminado nada queda pendiente (CU-04.10, *A)."""
@@ -145,6 +153,8 @@ def marcar(servicios_del_dia, version, terminado):
         servicio.pendiente = pendiente(
             servicio, version, terminado, getattr(servicio, "itinerario", None)
         )
+        # Sigue publicado hasta que se publique la cancelación (CU-04.08, 5A)
+        servicio.cancelacion_pendiente = bool(servicio.cancelado and servicio.pendiente)
         if publicada is None or terminado or servicio.cancelado:
             continue
         motivos = getattr(servicio, "motivos_conflicto", None)
@@ -187,7 +197,7 @@ def juntos(elegidos):
     return [
         servicio
         for grupo in grupos(elegidos)
-        if all(listo(s) for s in grupo)
+        if all(publicable(s) for s in grupo)
         for servicio in grupo
     ]
 
@@ -304,6 +314,8 @@ def diferencias(antes, ahora):
     if antes is None:
         return []
     filas = []
+    if ahora["cancelado"] and not antes["cancelado"]:
+        filas.append(("Estado", "Publicado", "Cancelado"))
     horario = [f"{_hora(f['inicio'])} a {_hora(f['fin'])}" for f in (antes, ahora)]
     if horario[0] != horario[1]:
         filas.append(("Horario", *horario))

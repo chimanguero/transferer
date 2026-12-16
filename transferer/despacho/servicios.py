@@ -365,6 +365,23 @@ def sacar(reserva_en_servicio):
             parada.save()
 
 
+@transaction.atomic
+def cancelar(servicio, usuario, motivo=""):
+    """CU-04.08: guarda quién, cuándo y el motivo, y saca sus reservas. El vehículo y el
+    chofer quedan anotados para la notificación y libres, porque un servicio cancelado
+    no ocupa su horario."""
+    servicio = Servicio.objects.select_for_update().get(pk=servicio.pk)
+    if servicio.cancelado:
+        return servicio
+    for reserva_en_servicio in servicio.reservas.all():
+        sacar(reserva_en_servicio)
+    servicio.cancelado = timezone.now()
+    servicio.cancelado_por = usuario
+    servicio.motivo_cancelacion = motivo
+    servicio.save()
+    return servicio
+
+
 def cubren(partes):
     """Las partes en servicios vigentes."""
     return ReservaEnServicio.objects.filter(

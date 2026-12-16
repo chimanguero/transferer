@@ -16,6 +16,9 @@
         </div>
         {% if servicio.cancelado %}
             <p class="mt-4 rounded-md border-2 border-tinta bg-banquina px-4 pt-2.5 pb-2 text-sm">
+                {% if servicio.cancelacion_pendiente %}
+                    <strong>Cancelación pendiente de publicar.</strong> El chofer sigue viendo el servicio hasta que se publiquen los cambios del día.
+                {% endif %}
                 <strong>Cancelado</strong> el <span class="numeros">{{ servicio.cancelado|date:"d/m/Y H:i" }}</span>
                 por {{ servicio.cancelado_por.get_full_name }}.
                 {% if servicio.motivo_cancelacion %}Motivo: {{ servicio.motivo_cancelacion }}{% endif %}
@@ -109,6 +112,8 @@
                    class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Asignar vehículo y chofer</a>
                 <a href="{% url 'despacho:modificar' servicio.pk %}"
                    class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Modificar</a>
+                <a href="{% url 'despacho:cancelar' servicio.pk %}"
+                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Cancelar el servicio</a>
             </div>
         {% endif %}
     </main>

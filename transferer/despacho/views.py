@@ -17,7 +17,13 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateformat import format as formato
 from django.utils.dateparse import parse_date, parse_datetime
-from django.views.generic import CreateView, DetailView, TemplateView, UpdateView
+from django.views.generic import (
+    CreateView,
+    DetailView,
+    FormView,
+    TemplateView,
+    UpdateView,
+)
 
 from transferer.catalogos.models import Vehiculo
 from transferer.cuentas.models import Chofer
@@ -25,7 +31,7 @@ from transferer.reservas import views as reservas
 from transferer.reservas.models import PARTES, ParteReserva
 
 from . import publicacion, servicios
-from .forms import AsignarForm, ItinerarioForm
+from .forms import AsignarForm, CancelarServicioForm, ItinerarioForm
 from .models import ReservaEnServicio, Servicio, Version
 
 VISTAS = {"agenda": "Por chofer", "lista": "Lista"}
@@ -293,6 +299,52 @@ class Asignar(NoCanceladoMixin, ServicioMixin, UpdateView):
         return redirect("despacho:servicio", self.object.pk)
 
 
+class Cancelar(NoCanceladoMixin, ServicioMixin, FormView):
+    """CU-04.08, camino principal. Publicado y de un día que no terminó, la cancelación
+    queda pendiente de publicar (5A); de un día terminado, no se publica (2C). Revertir
+    llega con la 1b (decisión 444)."""
+
+    permission_required = "despacho.change_servicio"
+    form_class = CancelarServicioForm
+    template_name = "despacho/servicio_cancelar.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        self.servicio = get_object_or_404(Servicio, pk=kwargs["pk"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        con_itinerario(self.servicio)
+        reservas_ = list(
+            dict.fromkeys(
+                parte.reserva
+                for parada in self.servicio.itinerario
+                for parte in parada.suben
+            )
+        )
+        return super().get_context_data(
+            servicio=self.servicio,
+            reservas=reservas_,
+            queda_pendiente=self.servicio.publicada is not None
+            and not publicacion.dia_terminado(self.servicio.dia),
+            **kwargs,
+        )
+
+    def form_valid(self, form):
+        servicio = servicios.cancelar(
+            self.servicio, self.request.user, form.cleaned_data["motivo"]
+        )
+        version = Version.objects.ultima(servicio.dia)
+        terminado = publicacion.dia_terminado(servicio.dia)
+        if publicacion.pendiente(servicio, version, terminado):
+            messages.success(
+                self.request,
+                "Servicio cancelado. La cancelación queda pendiente de publicar.",
+            )
+        else:
+            messages.success(self.request, "Servicio cancelado.")
+        return redirect("despacho:servicio", servicio.pk)
+
+
 class Disponibilidad(ServicioMixin, TemplateView):
     """CU-04.02. Vehículos y choferes libres en un horario."""
 
@@ -507,7 +559,10 @@ class Cambios(ServicioMixin, TemplateView):
         if request.POST.get("accion") != "publicar":
             grupos = separar(elegidos)
             juntos = publicacion.juntos(elegidos)
-            grupos["por_grupo"] = [s for s in grupos["listos"] if s not in juntos]
+            # Con las cancelaciones pendientes, que separar() no cuenta (CU-04.08, 5A)
+            grupos["por_grupo"] = [
+                s for s in elegidos if publicacion.publicable(s) and s not in juntos
+            ]
             grupos["listos"] = juntos
             for s in grupos["listos"]:
                 s.notificados = publicacion.choferes_notificados(s, s.publicada)
@@ -694,14 +749,21 @@ class ReservaCancelar(AjusteDeServicios, reservas.Cancelar):
 
     def form_valid(self, form):
         motivo = form.cleaned_data["motivo"]
+        partes = form.partes()
+        # La parte que no se cancela sigue en sus servicios (2A)
+        quedan = [
+            p.parte
+            for p in self.reserva.partes_vigentes
+            if partes is not None and p.parte not in partes
+        ]
         # Cancelar se guarda siempre: no se controla RF4.10 (CU-03.04, 4)
         self.ajustar(
             self.reserva,
-            [],
-            lambda: self.reserva.cancelar(self.request.user, motivo),
+            quedan,
+            lambda: self.reserva.cancelar(self.request.user, motivo, partes),
             controlar=False,
         )
-        messages.success(self.request, "Reserva cancelada.")
+        messages.success(self.request, reservas.cancelado(partes))
         return redirect("reservas:detalle", self.reserva.pk)
 
     def get_context_data(self, **kwargs):

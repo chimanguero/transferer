@@ -164,3 +164,9 @@ class AsignarForm(forms.ModelForm):
         ):
             self.add_error(None, mensaje)
         return datos
+
+
+class CancelarServicioForm(forms.Form):
+    """CU-04.08. El motivo es optativo."""
+
+    motivo = forms.CharField(label="Motivo", max_length=200, required=False)

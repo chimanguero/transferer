@@ -64,7 +64,10 @@
                     {% if parte.vuelo %}
                         <span class="separador">vuelo {{ parte.vuelo }}, <span class="numeros">{{ parte.hora_vuelo|time:"H:i" }}</span></span>
                     {% endif %}
-                    {% if parte.cancelada and not reserva.cancelada %}<span class="font-bold">Cancelada</span>{% endif %}
+                    {% if parte.cancelada and not reserva.cancelada %}
+                        <span class="block text-sm"><strong>Cancelada</strong> el <span class="numeros">{{ parte.cancelada|date:"d/m/Y H:i" }}</span>
+                        por {{ parte.cancelada_por.get_full_name }}. Motivo: {{ parte.motivo_cancelacion }}</span>
+                    {% endif %}
                 </dd>
             {% endfor %}
             {% if reserva.barco %}
@@ -100,12 +103,20 @@
         </dl>
         {% block servicios %}
         {% endblock servicios %}
-        {% if perms.reservas.change_reserva and not reserva.cancelada %}
+        {% if perms.reservas.change_reserva or perms.reservas.add_reserva %}
             <div class="mt-5 flex flex-wrap gap-2">
-                <a href="{% url 'reservas:editar' reserva.pk %}"
-                   class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Modificar</a>
-                <a href="{% url 'reservas:cancelar' reserva.pk %}"
-                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Cancelar la reserva</a>
+                {% if perms.reservas.change_reserva and not reserva.cancelada %}
+                    <a href="{% url 'reservas:editar' reserva.pk %}"
+                       class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Modificar</a>
+                {% endif %}
+                {% if perms.reservas.add_reserva %}
+                    <a href="{% url 'reservas:copiar' reserva.pk %}"
+                       class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Copiar</a>
+                {% endif %}
+                {% if perms.reservas.change_reserva and not reserva.cancelada %}
+                    <a href="{% url 'reservas:cancelar' reserva.pk %}"
+                       class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Cancelar la reserva</a>
+                {% endif %}
             </div>
         {% endif %}
     </main>

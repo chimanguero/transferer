@@ -180,13 +180,17 @@ class Reserva(models.Model):
         return lista
 
     @transaction.atomic
-    def cancelar(self, usuario, motivo):
-        """Cancela sus partes vigentes con el motivo, quién y cuándo (CU-03.04).
+    def cancelar(self, usuario, motivo, partes=None):
+        """Cancela sus partes vigentes, o solo las pedidas (2A), con el motivo, quién y
+        cuándo (CU-03.04).
 
         Parte por parte con save(), para que el registro de cambios lo vea (ADR 0003).
         """
         ahora = timezone.now()
-        for parte in self.partes.filter(cancelada__isnull=True):
+        vigentes = self.partes.filter(cancelada__isnull=True)
+        if partes is not None:
+            vigentes = vigentes.filter(parte__in=partes)
+        for parte in vigentes:
             parte.cancelada = ahora
             parte.cancelada_por = usuario
             parte.motivo_cancelacion = motivo
