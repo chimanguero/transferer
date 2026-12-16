@@ -152,6 +152,9 @@ def _fila_agenda(r):
 
 
 def _quien(foto):
+    # Tercerizado, el proveedor en lugar del chofer y el vehículo (CU-09.01, CU-09.02)
+    if foto.get("proveedor"):
+        return [f"Tercerizado a {foto['proveedor']}"]
     return [foto["chofer"] or "Sin chofer", foto["vehiculo"] or "Sin vehículo"]
 
 

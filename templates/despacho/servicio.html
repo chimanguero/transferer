@@ -112,6 +112,14 @@
                    class="rounded-md bg-ruta px-4 pt-2.5 pb-2 text-sm font-bold text-chapa no-underline hover:bg-ruta-oscuro">Asignar vehículo y chofer</a>
                 <a href="{% url 'despacho:modificar' servicio.pk %}"
                    class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Modificar</a>
+                <a href="{% url 'despacho:tercerizar' servicio.pk %}"
+                   class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">
+                    {% if servicio.proveedor %}
+                        Cambiar el proveedor
+                    {% else %}
+                        Tercerizar
+                    {% endif %}
+                </a>
                 <a href="{% url 'despacho:cancelar' servicio.pk %}"
                    class="rounded-md border border-linea bg-chapa px-4 pt-2.5 pb-2 text-sm font-bold text-tinta no-underline hover:bg-banquina">Cancelar el servicio</a>
             </div>
