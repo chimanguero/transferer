@@ -25,7 +25,7 @@ from django.views.generic import (
     UpdateView,
 )
 
-from transferer.catalogos.models import Vehiculo
+from transferer.catalogos.models import Proveedor, Vehiculo
 from transferer.cuentas.models import Chofer
 from transferer.reservas import views as reservas
 from transferer.reservas.models import PARTES, ParteReserva
@@ -130,6 +130,10 @@ class Dia(ServicioMixin, TemplateView):
             servicios=lista,
             sin_cubrir=sin_cubrir,
             agenda=agenda(dia, lista) if vista == "agenda" else None,
+            # Para exportar los tercerizados de un proveedor (CU-09.04)
+            proveedores=Proveedor.objects.filter(
+                pk__in=Servicio.objects.exclude(proveedor=None).values("proveedor")
+            ),
             **exportar(lista, version),
             **kwargs,
         )
@@ -222,7 +226,12 @@ class Detalle(ServicioMixin, DetailView):
         servicio = con_itinerario(super().get_object(queryset))
         version = Version.objects.ultima(servicio.dia)
         terminado = publicacion.dia_terminado(servicio.dia)
-        return publicacion.marcar([servicio], version, terminado)[0]
+        servicio = publicacion.marcar([servicio], version, terminado)[0]
+        # Para exportar la lista de la frontera (CU-09.05)
+        servicio.cruzan, servicio.advertencias_frontera = servicios.para_la_frontera(
+            servicio
+        )
+        return servicio
 
 
 class Itinerario(ServicioMixin):

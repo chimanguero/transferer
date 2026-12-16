@@ -10,6 +10,7 @@ from decimal import Decimal
 
 from django.utils import formats, timezone
 
+from transferer.despacho import publicacion
 from transferer.despacho.models import Servicio, Version
 
 AGREGADO = "Agregado"
@@ -283,5 +284,115 @@ def agenda_de_chofer(version, chofer, nombre_archivo):
         subtitulo=_subtitulo(version),
         columnas=COLUMNAS_AGENDA,
         servicios=servicios,
+        pie=PEDIDO_DE_BORRADO,
+    )
+
+
+# CU-09.04 y CU-09.05. Salen de los datos actuales, publicados o no
+
+
+# Sin montos ni documentos ni teléfonos de pasajeros (RF9.4)
+COLUMNAS_TERCERIZADOS = [
+    "Reserva",
+    "Tipo de traslado",
+    "Barco",
+    "Vuelo",
+    "Modalidad",
+    "Pasajeros",
+    "Sube",
+    "Baja",
+    "Contacto",
+    "Teléfono",
+    "Observaciones",
+    "Nombres de los pasajeros",
+]
+COLUMNAS_FRONTERA = ["Reserva", "Nombre", "Apellido", "Nacionalidad", "Documento"]
+
+
+def _fila_tercerizado(r):
+    return [
+        r["nombre_referencia"],
+        r["tipo_traslado"],
+        _barco(r),
+        _vuelo(r),
+        r["modalidad"],
+        str(r["cantidad_pasajeros"]),
+        r["subida"],
+        r["bajada"],
+        r["contacto"] or "",
+        r["telefono"] or "",
+        r["observaciones"] or "",
+        _lista(r, completa=False),
+    ]
+
+
+def _periodo(desde, hasta):
+    if desde == hasta:
+        return f"del {_fecha(desde)}"
+    return f"del {desde:%d/%m/%Y} al {hasta:%d/%m/%Y}"
+
+
+def tercerizados(proveedor, servicios_, desde, hasta, nombre_archivo):
+    """CU-09.04. Los servicios vigentes tercerizados al proveedor; None si no hay."""
+    lista = []
+    for servicio in servicios_:
+        foto = publicacion.foto(servicio)
+        lista.append(
+            ServicioExportado(
+                inicio=foto["inicio"],
+                encabezado=[
+                    f"{servicio.dia:%d/%m} {_hora(foto['inicio'])} a "
+                    f"{_hora(foto['fin'])}"
+                ],
+                marcas=[],
+                paradas=[
+                    f"{_hora(p['hora'])} {p['lugar']}".strip() for p in foto["paradas"]
+                ],
+                filas=[_fila_tercerizado(r) for r in foto["reservas"]],
+            )
+        )
+    if not lista:
+        return None
+    return Archivo(
+        nombre=f"tercerizados-{nombre_archivo}-{desde.isoformat()}"
+        + ("" if desde == hasta else f"-{hasta.isoformat()}"),
+        titulo=f"Servicios para {proveedor} {_periodo(desde, hasta)}",
+        subtitulo="Datos al "
+        f"{timezone.localtime():%d/%m/%Y %H:%M}. Sin el valor de las reservas.",
+        columnas=COLUMNAS_TERCERIZADOS,
+        servicios=sorted(lista, key=lambda s: s.inicio),
+    )
+
+
+def frontera(servicio, reservas_):
+    """CU-09.05. Nombre, apellido, nacionalidad y documento de los pasajeros de las
+    reservas del servicio que cruzan a Chile."""
+    if servicio.proveedor:
+        quien = [f"Tercerizado a {servicio.proveedor}"]
+    else:
+        quien = [
+            servicio.vehiculo.patente if servicio.vehiculo else "Sin vehículo",
+            str(servicio.chofer) if servicio.chofer else "Sin chofer",
+        ]
+    filas = [
+        [str(reserva), p.nombre, p.apellido, p.nacionalidad, p.documento]
+        for reserva in reservas_
+        for p in reserva.pasajeros.all()
+    ]
+    inicio = timezone.localtime(servicio.inicio_estimado)
+    fin = timezone.localtime(servicio.fin_estimado)
+    return Archivo(
+        nombre=f"frontera-{servicio.dia.isoformat()}-{inicio:%H%M}",
+        titulo=f"Lista de pasajeros para la frontera del {_fecha(servicio.dia)}",
+        subtitulo=f"Datos al {timezone.localtime():%d/%m/%Y %H:%M}.",
+        columnas=COLUMNAS_FRONTERA,
+        servicios=[
+            ServicioExportado(
+                inicio=servicio.inicio_estimado.isoformat(),
+                encabezado=[f"{inicio:%H:%M} a {fin:%H:%M}", *quien],
+                marcas=[],
+                filas=filas,
+            )
+        ],
         pie=PEDIDO_DE_BORRADO,
     )
