@@ -685,7 +685,7 @@ def para_la_frontera(servicio):
         if not reserva.cruza_frontera or reserva in reservas:
             continue
         reservas.append(reserva)
-        advertencias += [f"{reserva}: {a}" for a in reserva.advertencias]
+        advertencias += [f"{reserva}: {a}" for a in reserva.advertencias_de_la_lista]
         if _en_otros(parte, servicio):
             advertencias.append(
                 f"{reserva} está repartida y el reparto no indica qué pasajeros van en "

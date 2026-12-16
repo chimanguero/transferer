@@ -171,6 +171,14 @@ class Reserva(models.Model):
     @property
     def advertencias(self):
         """Advertencias que nunca impiden guardar ni publicar (RF3.8, RF3.18)."""
+        lista = self.advertencias_de_la_lista
+        if self.quien_cobra == QuienCobra.OFICINA and self.monto is None:
+            lista.append("Cobra la oficina y falta el monto.")
+        return lista
+
+    @property
+    def advertencias_de_la_lista(self):
+        """Las de la lista de pasajeros (CU-03.03, 5A y 5C; CU-09.05)."""
         lista = []
         pasajeros = list(self.pasajeros.all())
         completos = [p for p in pasajeros if p.completo]
@@ -182,8 +190,6 @@ class Reserva(models.Model):
                 f"La lista tiene {len(pasajeros)} pasajeros y la reserva, "
                 f"{self.cantidad_pasajeros}."
             )
-        if self.quien_cobra == QuienCobra.OFICINA and self.monto is None:
-            lista.append("Cobra la oficina y falta el monto.")
         return lista
 
     @transaction.atomic
