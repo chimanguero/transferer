@@ -1,0 +1,71 @@
+{# CU-09.01 a 09.03, decisión 417: los archivos de la última versión publicada #}
+<section aria-labelledby="titulo-exportar"
+         class="rounded-lg border border-linea bg-chapa">
+    <h2 id="titulo-exportar"
+        class="flex items-center border-b border-linea px-4 pt-3 pb-2.5 text-base font-extrabold">
+        Exportar <span class="ml-auto text-sm font-bold text-tinta-suave">Versión <span class="numeros">{{ version.numero }}</span></span>
+    </h2>
+    <div class="flex flex-col gap-4 px-4 py-3 text-sm">
+        {% if pendientes %}
+            <p class="flex items-start">
+                <span class="rombo mt-1" aria-hidden="true"></span>
+                <span>Los cambios sin publicar de <span class="numeros">{{ pendientes }}</span> servicio{{ pendientes|pluralize }} no figuran.</span>
+            </p>
+        {% endif %}
+        {% if afuera %}
+            <p class="flex items-start">
+                <span class="rombo mt-1" aria-hidden="true"></span>
+                <span><span class="numeros">{{ afuera }}</span> servicio{{ afuera|pluralize }} afuera de la publicación no figura{{ afuera|pluralize:"n" }}.</span>
+            </p>
+        {% endif %}
+        {% with dia_texto=dia|date:"Y-m-d" %}
+            <div>
+                <p class="font-bold">Hoja de ruta</p>
+                <p class="text-tinta-suave">Sin montos ni contactos.</p>
+                <div class="mt-2 flex gap-2">
+                    <a href="{% url 'reportes:hoja_de_ruta' %}?dia={{ dia_texto }}&amp;formato=pdf"
+                       class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold text-tinta no-underline hover:bg-banquina">PDF</a>
+                    <a href="{% url 'reportes:hoja_de_ruta' %}?dia={{ dia_texto }}&amp;formato=xlsx"
+                       class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold text-tinta no-underline hover:bg-banquina">Excel</a>
+                </div>
+            </div>
+            {% if perms.despacho.add_version %}
+                <div>
+                    <p class="font-bold">Agenda del día</p>
+                    <p class="text-tinta-suave">Todos los servicios, con montos y contactos.</p>
+                    <div class="mt-2 flex gap-2">
+                        <a href="{% url 'reportes:agenda' %}?dia={{ dia_texto }}&amp;formato=pdf"
+                           class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold text-tinta no-underline hover:bg-banquina">PDF</a>
+                        <a href="{% url 'reportes:agenda' %}?dia={{ dia_texto }}&amp;formato=xlsx"
+                           class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold text-tinta no-underline hover:bg-banquina">Excel</a>
+                    </div>
+                </div>
+                {% if choferes_publicados %}
+                    <form method="get"
+                          action="{% url 'reportes:agenda_chofer' %}"
+                          class="campo">
+                        <input type="hidden" name="dia" value="{{ dia_texto }}">
+                        <label for="exportar-chofer" class="font-bold">Agenda de un chofer</label>
+                        <select id="exportar-chofer" name="chofer" class="mt-1 w-full">
+                            {% for pk, nombre in choferes_publicados %}<option value="{{ pk }}">{{ nombre }}</option>{% endfor %}
+                        </select>
+                        <div class="mt-2 flex gap-2">
+                            <button type="submit"
+                                    name="formato"
+                                    value="pdf"
+                                    class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold hover:bg-banquina">
+                                PDF
+                            </button>
+                            <button type="submit"
+                                    name="formato"
+                                    value="xlsx"
+                                    class="rounded-md border border-linea px-3 pt-1.5 pb-1 font-bold hover:bg-banquina">
+                                Excel
+                            </button>
+                        </div>
+                    </form>
+                {% endif %}
+            {% endif %}
+        {% endwith %}
+    </div>
+</section>
