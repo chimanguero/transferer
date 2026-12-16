@@ -4,6 +4,7 @@ Los cambios se guardan objeto por objeto con save() o delete(), para que el regi
 cambios los vea (ADR 0003).
 """
 
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta
 
@@ -15,9 +16,15 @@ from django.utils import timezone
 
 from transferer.catalogos.models import PeriodoNoDisponible, Vehiculo
 from transferer.cuentas.models import Chofer
-from transferer.reservas.models import Parte, ParteReserva, QuienCobra, Sentido
+from transferer.reservas.models import (
+    Parte,
+    ParteReserva,
+    PasajeroEnParte,
+    QuienCobra,
+    Sentido,
+)
 
-from .models import Parada, ReservaEnServicio, Servicio
+from .models import Parada, PasajeroEnServicio, ReservaEnServicio, Servicio
 
 SUBIDA, BAJADA = "subida", "bajada"
 
@@ -34,14 +41,34 @@ def limites_del_dia(dia):
 # Itinerario
 
 
+def _clave(tipo, lugar, momento):
+    if tipo == SUBIDA:
+        return f"s-{lugar.pk}-{timezone.localtime(momento):%Y%m%d%H%M}"
+    return f"b-{lugar.pk}"
+
+
 def clave_subida(parte):
     """Comparten subida los del mismo lugar y la misma hora (CU-04.03, 4)."""
-    momento = timezone.localtime(parte.fecha_hora)
-    return f"s-{parte.subida.pk}-{momento:%Y%m%d%H%M}"
+    return _clave(SUBIDA, parte.subida, parte.fecha_hora)
 
 
 def clave_bajada(parte):
-    return f"b-{parte.bajada.pk}"
+    return _clave(BAJADA, parte.bajada, parte.fecha_hora)
+
+
+@dataclass
+class Propio:
+    """Un pasajero que sube o baja en su propio lugar (CU-03.03, 3D). Lo demás de su
+    viaje es el de su reserva."""
+
+    parte: object
+    pasajero: object
+    tipo: str
+    lugar: object
+
+    @property
+    def clave(self):
+        return _clave(self.tipo, self.lugar, self.parte.fecha_hora)
 
 
 @dataclass
@@ -52,13 +79,23 @@ class ParadaPropuesta:
     existente: Parada | None = None
     suben: list = field(default_factory=list)
     bajan: list = field(default_factory=list)
+    propios: list = field(default_factory=list)
 
     @property
     def hora(self):
         """La de sus reservas, en una subida. La de una bajada se deriva."""
         if self.suben:
             return self.suben[0].fecha_hora
-        return None
+        subidas = [p for p in self.propios if p.tipo == SUBIDA]
+        return subidas[0].parte.fecha_hora if subidas else None
+
+    @property
+    def suben_propios(self):
+        return [p for p in self.propios if p.tipo == SUBIDA]
+
+    @property
+    def bajan_propios(self):
+        return [p for p in self.propios if p.tipo == BAJADA]
 
 
 def cantidad(parte):
@@ -102,6 +139,30 @@ def en_servicio(parte, servicio):
     otros = sum(r.cantidad_pasajeros for r in _en_otros(parte, servicio))
     parte.cantidad_en_servicio = max(parte.reserva.cantidad_pasajeros - otros, 1)
     return parte
+
+
+def propios(partes):
+    """Los pasajeros con lugar propio de cada parte que va entera en el servicio. En
+    una parte repartida no se aplica: no se sabe qué pasajeros van en cada servicio
+    (decisión 462)."""
+    enteras = {p.pk: p for p in partes if cantidad(p) >= p.reserva.cantidad_pasajeros}
+    filas = (
+        PasajeroEnParte.objects.filter(
+            parte_reserva__in=list(enteras), lugar_propio__isnull=False
+        )
+        .select_related("pasajero", "lugar_propio")
+        .order_by("pasajero__orden")
+    )
+    por_parte = {}
+    for fila in filas:
+        parte = enteras[fila.parte_reserva_id]
+        de_la_reserva = parte.subida if fila.lugar_es == SUBIDA else parte.bajada
+        if fila.lugar_propio_id == de_la_reserva.pk:
+            continue
+        por_parte.setdefault(parte.pk, []).append(
+            Propio(parte, fila.pasajero, fila.lugar_es, fila.lugar_propio)
+        )
+    return por_parte
 
 
 def entera(parte, cantidad_de_la_reserva):
@@ -187,20 +248,42 @@ def itinerario_actual(servicio):
                     "parte_reserva__reserva__origen", "parte_reserva__reserva__destino"
                 ),
             ),
+            Prefetch(
+                "pasajeros_propios",
+                queryset=PasajeroEnServicio.objects.select_related(
+                    "pasajero",
+                    "reserva_en_servicio__parte_reserva__reserva__origen",
+                    "reserva_en_servicio__parte_reserva__reserva__destino",
+                ),
+            ),
         )
     )
+    tipos = {
+        (f.pasajero_id, f.parte_reserva_id): f.lugar_es
+        for f in PasajeroEnParte.objects.filter(
+            parte_reserva__servicios__servicio=servicio, lugar_propio__isnull=False
+        )
+    }
     itinerario = []
     for parada in paradas:
         suben = [_con_cantidad(r) for r in parada.suben.all()]
         bajan = [_con_cantidad(r) for r in parada.bajan.all()]
+        propios_ = []
+        for fila in parada.pasajeros_propios.all():
+            parte = _con_cantidad(fila.reserva_en_servicio)
+            tipo = tipos.get((fila.pasajero_id, parte.pk))
+            if tipo:
+                propios_.append(Propio(parte, fila.pasajero, tipo, parada.lugar))
         if suben:
             clave, tipo = clave_subida(suben[0]), SUBIDA
         elif bajan:
             clave, tipo = clave_bajada(bajan[0]), BAJADA
+        elif propios_:
+            clave, tipo = propios_[0].clave, propios_[0].tipo
         else:
             clave, tipo = f"x-{parada.pk}", BAJADA
         itinerario.append(
-            ParadaPropuesta(clave, tipo, parada.lugar, parada, suben, bajan)
+            ParadaPropuesta(clave, tipo, parada.lugar, parada, suben, bajan, propios_)
         )
     return itinerario
 
@@ -219,7 +302,12 @@ def proponer(partes, actual=(), ordenes=None):
             dejadas[(parte.pk, SUBIDA)] = (i, parada)
         for parte in parada.bajan:
             dejadas[(parte.pk, BAJADA)] = (i, parada)
-    necesarias = {clave_subida(p) for p in partes} | {clave_bajada(p) for p in partes}
+    con_propios = propios(partes)
+    necesarias = (
+        {clave_subida(p) for p in partes}
+        | {clave_bajada(p) for p in partes}
+        | {p.clave for lista in con_propios.values() for p in lista}
+    )
 
     propuestas = {}
     posiciones = {}
@@ -258,6 +346,27 @@ def proponer(partes, actual=(), ordenes=None):
                 propuestas[clave].suben if tipo == SUBIDA else propuestas[clave].bajan
             )
             lista.append(parte)
+    # Los pasajeros con lugar propio, en la parada de su lugar (CU-03.03, 3D.2)
+    for parte in sorted(partes, key=lambda p: p.fecha_hora):
+        for propio in con_propios.get(parte.pk, []):
+            clave = propio.clave
+            if clave not in propuestas:
+                existente = actuales[clave][1].existente if clave in actuales else None
+                propuestas[clave] = ParadaPropuesta(
+                    clave, propio.tipo, propio.lugar, existente
+                )
+                if clave in actuales:
+                    posiciones[clave] = (actuales[clave][0], 0, 0)
+                else:
+                    # Justo después de la parada de su reserva del mismo tipo
+                    ref = (
+                        clave_subida(parte)
+                        if propio.tipo == SUBIDA
+                        else (clave_bajada(parte))
+                    )
+                    a, b, c = posiciones[ref]
+                    posiciones[clave] = (a, b, c + 0.5)
+            propuestas[clave].propios.append(propio)
 
     orden = sorted(propuestas, key=lambda c: posiciones[c])
     if ordenes:
@@ -269,11 +378,15 @@ def proponer(partes, actual=(), ordenes=None):
 
 
 def a_bordo(propuestas):
-    """Pasajeros a bordo al salir de cada parada, según el orden."""
+    """Pasajeros a bordo al salir de cada parada, según el orden. El que tiene lugar
+    propio sube o baja en su parada y no en la de su reserva (CU-03.03, 3D)."""
+    aparte = Counter((p.parte.pk, p.tipo) for x in propuestas for p in x.propios)
     cargas, carga = [], 0
     for parada in propuestas:
-        carga += sum(cantidad(p) for p in parada.suben)
-        carga -= sum(cantidad(p) for p in parada.bajan)
+        carga += sum(max(cantidad(p) - aparte[(p.pk, SUBIDA)], 0) for p in parada.suben)
+        carga += len(parada.suben_propios)
+        carga -= sum(max(cantidad(p) - aparte[(p.pk, BAJADA)], 0) for p in parada.bajan)
+        carga -= len(parada.bajan_propios)
         cargas.append(carga)
     return cargas
 
@@ -305,6 +418,20 @@ def problemas(servicio, propuestas):
     for pk, (subida, bajada) in posicion.items():
         if subida is not None and bajada is not None and bajada < subida:
             lista.append(("orden", pk, f"{partes[pk].reserva} baja antes de subir."))
+    for i, parada in enumerate(propuestas):
+        for propio in parada.propios:
+            subida, bajada = posicion.get(propio.parte.pk, [None, None])
+            if (propio.tipo == SUBIDA and bajada is not None and bajada < i) or (
+                propio.tipo == BAJADA and subida is not None and i < subida
+            ):
+                lista.append(
+                    (
+                        "orden",
+                        (propio.parte.pk, propio.pasajero.pk),
+                        f"{propio.pasajero} de {propio.parte.reserva} baja antes de "
+                        "subir.",
+                    )
+                )
     for parte in partes.values():
         if inicio and fin and not inicio <= parte.fecha_hora <= fin:
             lista.append(
@@ -474,7 +601,26 @@ def guardar_itinerario(servicio, propuestas):
                 "parada_bajada": bajada,
             },
         )
+    # La parada propia de cada pasajero que la tiene (CU-03.03, 3D)
+    filas = {r.parte_reserva_id: r for r in servicio.reservas.all()}
+    PasajeroEnServicio.objects.filter(reserva_en_servicio__servicio=servicio).delete()
+    for propuesta in propuestas:
+        for propio in propuesta.propios:
+            PasajeroEnServicio.objects.create(
+                reserva_en_servicio=filas[propio.parte.pk],
+                pasajero=propio.pasajero,
+                parada_propia=paradas[propuesta.clave],
+            )
     return servicio
+
+
+def en_uso(parada):
+    """Sube o baja alguien: una reserva o un pasajero con lugar propio."""
+    return (
+        parada.suben.exists()
+        or parada.bajan.exists()
+        or parada.pasajeros_propios.exists()
+    )
 
 
 @transaction.atomic
@@ -483,7 +629,7 @@ def sacar(reserva_en_servicio):
     servicio = reserva_en_servicio.servicio
     reserva_en_servicio.delete()
     for parada in servicio.paradas.en_itinerario():
-        if not (parada.suben.exists() or parada.bajan.exists()):
+        if not en_uso(parada):
             parada.retirada = timezone.now()
             parada.save()
 

@@ -8,7 +8,7 @@ from django.utils.functional import cached_property
 
 from transferer.catalogos.models import Lugar, Proveedor, Vehiculo
 from transferer.cuentas.models import Chofer
-from transferer.reservas.models import ParteReserva
+from transferer.reservas.models import ParteReserva, Pasajero
 
 
 class EstadoServicio(models.TextChoices):
@@ -202,6 +202,35 @@ class ReservaEnServicio(models.Model):
 
     def __str__(self):
         return str(self.parte_reserva)
+
+
+class PasajeroEnServicio(models.Model):
+    """La parada propia, en el servicio, de un pasajero con lugar propio (CU-03.03,
+    3D). Se rearma con el itinerario."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    reserva_en_servicio = models.ForeignKey(
+        ReservaEnServicio, on_delete=models.CASCADE, related_name="pasajeros_propios"
+    )
+    pasajero = models.ForeignKey(
+        Pasajero, on_delete=models.CASCADE, related_name="en_servicios"
+    )
+    parada_propia = models.ForeignKey(
+        Parada, on_delete=models.PROTECT, related_name="pasajeros_propios"
+    )
+
+    class Meta:
+        verbose_name = "pasajero en servicio"
+        verbose_name_plural = "pasajeros en servicio"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["reserva_en_servicio", "pasajero"],
+                name="pasajero_unico_por_reserva_en_servicio",
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.pasajero)
 
 
 class VersionQuerySet(models.QuerySet):

@@ -102,6 +102,14 @@
                                         <a href="{% url 'reservas:detalle' parte.reserva.pk %}">{{ parte.reserva }}</a>,
                                         <span class="numeros">{{ parte.cantidad_en_servicio }}</span> pax</span>
                                 {% endfor %}
+                                {% for propio in parada.suben_propios %}
+                                    <span class="block text-sm">Sube {{ propio.pasajero }}, de
+                                        <a href="{% url 'reservas:detalle' propio.parte.reserva.pk %}">{{ propio.parte.reserva }}</a>, en su lugar propio</span>
+                                {% endfor %}
+                                {% for propio in parada.bajan_propios %}
+                                    <span class="block text-sm">Baja {{ propio.pasajero }}, de
+                                        <a href="{% url 'reservas:detalle' propio.parte.reserva.pk %}">{{ propio.parte.reserva }}</a>, en su lugar propio</span>
+                                {% endfor %}
                             </div>
                             {% if not forloop.last %}
                                 <span class="text-right text-sm text-tinta-suave"><span class="numeros font-bold text-tinta">{{ carga }}</span> a bordo</span>
