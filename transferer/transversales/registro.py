@@ -42,6 +42,7 @@ REGISTRADOS = {
     "cuentas.usuario": (("last_login",), ("password",)),
     "cuentas.chofer": ((), ("pin",)),
     "configuracion.elementolista": ((), ()),
+    "configuracion.parametro": ((), ()),
     "mfa.authenticator": (("last_used_at",), ("data",)),
 }
 

@@ -1,7 +1,6 @@
 """Configuración común a desarrollo y producción (ADR 0002)."""
 
 import os
-from datetime import time
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -103,8 +102,6 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "es-ar"
 # R5: la zona horaria es un valor de cada instalación (ADR 0020)
 TIME_ZONE = env("ZONA_HORARIA")
-# Cierre automático de los turnos (CU-01.16): ahí termina el día anterior
-CIERRE_DE_TURNOS = time.fromisoformat(env("CIERRE_DE_TURNOS", "04:00"))
 USE_I18N = True
 USE_TZ = True
 

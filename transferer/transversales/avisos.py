@@ -19,6 +19,7 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
+from transferer.configuracion import parametros
 from transferer.cuentas.models import Rol
 
 from .models import Aviso, Destinatario, SuscripcionNotificaciones
@@ -213,14 +214,14 @@ def limites(dia):
     """Para el servidor, el día va hasta el cierre de turnos de la madrugada siguiente
     (CU-06.04)."""
     zona = timezone.get_current_timezone()
-    desde = datetime.combine(dia, settings.CIERRE_DE_TURNOS, tzinfo=zona)
+    desde = datetime.combine(dia, parametros.cierre_de_turnos(), tzinfo=zona)
     return desde, desde + timedelta(days=1)
 
 
 def dia_en_curso():
     ahora = timezone.localtime()
     dia = ahora.date()
-    if ahora.time() < settings.CIERRE_DE_TURNOS:
+    if ahora.time() < parametros.cierre_de_turnos():
         dia -= timedelta(days=1)
     return dia
 
