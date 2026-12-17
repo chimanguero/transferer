@@ -9,6 +9,10 @@ Type=oneshot
 # PRODUCCION y RESTIC_ENV; el archivo vive en el servidor (repositorio de la instalación)
 EnvironmentFile=/etc/transferer/copia.env
 ExecStart=/srv/transferer/producto/infra/tareas/copia-nocturna.sh
+# restic guarda su caché acá: la unidad no tiene HOME y, sin caché, cada copia baja
+# el índice entero del repositorio
+CacheDirectory=transferer-copia
+Environment=RESTIC_CACHE_DIR=/var/cache/transferer-copia
 NoNewPrivileges=yes
 PrivateTmp=yes
 UMask=0077
