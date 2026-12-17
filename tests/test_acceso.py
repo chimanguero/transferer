@@ -316,6 +316,31 @@ def test_el_bloqueo_por_ip_cuenta_al_cliente_y_no_al_proxy(client, settings):
     assert respuesta.url == reverse("mfa_authenticate")
 
 
+def test_detras_de_caddy_se_bloquea_la_ip_atacante_y_la_otra_sigue_entrando(settings):
+    """RNF9 sin CrowdSec: el límite por IP de allauth ve la IP real que pasa Caddy."""
+    settings.PROXIES_CONFIABLES = ["172.30.10.10"]
+    nuevo_usuario("manager", Rol.MANAGER)
+    nuevo_usuario("otra", Rol.MANAGER)
+    caddy = {"REMOTE_ADDR": "172.30.10.10"}
+    atacante = {"HTTP_X_FORWARDED_FOR": "200.1.1.1", **caddy}
+    legitima = {"HTTP_X_FORWARDED_FOR": "200.2.2.2", **caddy}
+    # Nombres distintos: el bloqueo que se prueba es el de la IP, no el del usuario
+    for n in range(10):
+        ingresar(Client(), f"nadie{n}", "x", **atacante)
+
+    # Con la contraseña buena, la IP atacante no pasa: allauth devuelve el formulario
+    bloqueada = ingresar(Client(), "manager", **atacante)
+    assert bloqueada.status_code == 200
+    assert "Demasiados intentos fallidos" in bloqueada.content.decode()
+
+    sigue = ingresar(Client(), "otra", **legitima)
+    assert sigue.url == reverse("mfa_authenticate")
+
+    # Un X-Forwarded-For que no viene de Caddy no se cree: no bloquea a otro
+    inventado = {"HTTP_X_FORWARDED_FOR": "200.2.2.2", "REMOTE_ADDR": "200.9.9.9"}
+    assert ingresar(Client(), "manager", **inventado).url == reverse("mfa_authenticate")
+
+
 @pytest.mark.parametrize(
     "ruta",
     [

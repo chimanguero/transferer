@@ -48,8 +48,8 @@ Reglas operativas:
   fijos (CU-01.06).
 - **Administrador.** Ingresa solo desde la red privada. Lo controla la aplicación, además
   de Caddy (R25, R26).
-- **Intentos fallidos.** allauth limita los intentos por usuario. CrowdSec (plan, paso
-  2.5) bloquea las direcciones atacantes (RNF9).
+- **Intentos fallidos.** allauth limita los intentos por usuario y por dirección, con la
+  dirección real que pasa Caddy (RNF9).
 - **Llaves de acceso.** Exigen HTTPS y un nombre de dominio. En desarrollo se usa
   `localhost`.
 

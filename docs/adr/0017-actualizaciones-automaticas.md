@@ -1,7 +1,10 @@
 # ADR 0017 - Actualizaciones automáticas: sistema operativo, imágenes y dependencias
 
-Estado: aceptado
+Estado: Reemplazado en parte por ADR 0025
 Fecha: 2026-12-08
+
+El ADR 0025 reemplaza el despliegue automático por uno manual. El sistema operativo y
+Dependabot siguen como acá.
 
 ## Contexto
 

@@ -23,10 +23,11 @@ NNNN".
 | [0014](0014-solo-agregado-en-la-base.md) | Solo agregado en la base de datos | aceptado | 2026-12-08 |
 | [0015](0015-tareas-programadas.md) | Tareas programadas con cron y comandos de Django | Reemplazado por ADR 0023 | 2026-12-08 |
 | [0016](0016-actualizacion-del-despacho.md) | Actualización del despacho y del mapa de la manager | aceptado | 2026-12-08 |
-| [0017](0017-actualizaciones-automaticas.md) | Actualizaciones automáticas: sistema operativo, imágenes y dependencias | aceptado | 2026-12-08 |
+| [0017](0017-actualizaciones-automaticas.md) | Actualizaciones automáticas: sistema operativo, imágenes y dependencias | Reemplazado en parte por ADR 0025 | 2026-12-08 |
 | [0018](0018-cotizaciones-del-bcra.md) | Cotizaciones del BCRA: API de Estadísticas Cambiarias | aceptado, para la expansión de finanzas | 2026-12-08 |
 | [0019](0019-canal-de-los-avisos-al-administrador.md) | Canal de los avisos al administrador: correo y control de latidos | aceptado | 2026-12-08 |
 | [0020](0020-repositorio-de-cada-instalacion.md) | Repositorio privado de cada instalación | aceptado | 2026-12-10 |
 | [0021](0021-ingreso-con-django-allauth.md) | Ingreso, segundo paso y sesiones con django-allauth | aceptado | 2026-12-11 |
 | [0022](0022-exportacion-pdf-y-excel.md) | Exportación a PDF con WeasyPrint y a Excel con openpyxl | aceptado | 2026-12-16 |
 | [0023](0023-tareas-programadas-y-copia-nocturna.md) | Tareas programadas y copia nocturna | aceptado | 2026-12-16 |
+| [0025](0025-despliegue-manual.md) | Despliegue manual de las actualizaciones | aceptado | 2026-12-17 |

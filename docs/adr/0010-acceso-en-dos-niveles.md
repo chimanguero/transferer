@@ -56,8 +56,8 @@ Reglas operativas:
 - **Panel de administración.** Responde solo por la red privada. Tiene un nombre propio
   que apunta a la dirección privada del servidor.
 - **Tablets.** Mantienen la VPN siempre activa (plan, paso 3.1). Sin VPN no sincronizan.
-- **Despliegue.** El paso 2.5 abre 80 y 443 y agrega CrowdSec para el bloqueo de
-  direcciones atacantes (RNF9).
+- **Despliegue.** El paso 2.5 abre 80 y 443. El bloqueo de direcciones atacantes lo hace
+  la aplicación (RNF9, ADR 0021).
 - **Más tablets que las previstas.** Hace falta ampliar el plan de direcciones.
 - **Documentos.** El repositorio de la instalación mantiene el plan de direcciones y el
   alta de equipos (ADR 0020).
