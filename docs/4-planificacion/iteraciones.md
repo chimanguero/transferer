@@ -122,7 +122,45 @@ para fechar el resto de la 1b es la del ciclo completo, de la primera prueba al 
 
 ### Qué falta de la 1b
 
-En el servidor: las notificaciones y el correo de los avisos, el contenedor de cron, la
-señal de vida y el timer de la copia nocturna (T4; los pasos están en el repositorio de la
-instalación). En el código: el reparto de pasajeros (CU-04.05 4C) y las extensiones de
-CU-04.02, CU-04.04 y CU-04.10, que en la 1a se hicieron en su camino principal.
+El reparto de pasajeros (CU-04.05 4C) y las extensiones de CU-04.02, CU-04.04 y CU-04.10,
+que en la 1a se hicieron en su camino principal. Quedan después de la puesta en marcha: el
+código se congela hasta entonces y solo se arregla lo que aparece al probar (decisión de
+la validación, 2026-12-16).
+
+## Paso 2.5, despliegue (en curso)
+
+Del 16 al 17 de diciembre de 2026, en la hora de la operación. Cada tajada con su
+procedimiento escrito antes, ejecutado por una persona en la terminal del servidor, bloque
+por bloque, y anotado en la bitácora de la instalación.
+
+### Qué se hizo
+
+| Tajada | Qué | Horas |
+|---|---|---|
+| T1, pasos 1 y 2 | Docker desde su repositorio, actualizaciones automáticas | 02:13 a 02:45 del 16 |
+| T1, pasos 3 a 8 | Base con los tres roles, migraciones con el dueño, web en la VPN | 00:37 a 01:05 del 17 |
+| T2 | Caddy con certificado por DNS-01, estáticos, Gunicorn sin publicar | 01:42 a 02:40 |
+| Despliegue de una versión | Primer despliegue manual, con su procedimiento | 03:00 a 03:20 |
+| T3 | Copia nocturna con su timer y ensayo de restauración | 03:22 a 03:45 |
+
+Cada tajada se preparó antes: procedimiento, configuración y una revisión de seguridad. La
+preparación de la T2 llevó una hora. Las de la T1 y la T3, menos.
+
+### Lo que enseñó
+
+- **El despliegue no se acelera con agentes.** Los comandos con `sudo` los corre una
+  persona, y cada bloque espera su salida. Una tajada lleva de media hora a una hora,
+  más la preparación.
+- **Los desvíos salen al ejecutar.** Un pegado que no entró en un archivo de entorno, una
+  máscara de permisos que dejó archivos sin lectura en la imagen (502 durante cinco
+  minutos) y una redirección fuera de `sudo` en la restauración. Ninguno tocó datos. Cada
+  uno corrigió su procedimiento.
+- **El recorrido de las páginas encuentra lo que las pruebas no ven.** La lista de llaves
+  de acceso, que usa una plantilla de allauth, daba error: le faltaba una librería de
+  Django. El arreglo trae una prueba que abre todas las pantallas de la cuenta.
+
+### Lo que sigue
+
+1. T4: correo de los avisos, contenedor de cron y señal de vida.
+2. La prueba en el navegador con el guion del circuito de la manager.
+3. T5: dominio público, con CrowdSec.
