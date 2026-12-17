@@ -64,7 +64,7 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   empaquetado con Capacitor (ADR 0004).
 - **2.4 Datos de demostración.** Un comando reproducible con datos inventados.
 - **2.5 Despliegue continuo.** Caddy con certificado por desafío DNS y Gunicorn; webapp en
-  internet, panel de administración y base solo en la VPN; CrowdSec; secretos con
+  internet, panel de administración y base solo en la VPN; secretos con
   `.env.example`; respaldo real de la base y primera prueba de restauración. Los tres
   roles de la base (ADR 0014), el contenedor de tareas programadas (ADR 0015), el correo
   saliente con msmtp y el control de latidos (ADR 0019).

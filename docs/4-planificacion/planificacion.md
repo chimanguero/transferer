@@ -115,17 +115,15 @@ siempre a mano.
 - **T4. Tareas y avisos.** Contenedor de tareas programadas (ADR 0015), correo saliente
   con msmtp y control de latidos (ADR 0019). Se verifica con un aviso de prueba que
   llega por correo y con un latido que falta a propósito.
-- **T5. Dominio público.** CrowdSec y el dominio público van juntos. Antes de abrir se
-  verifica:
+- **T5. Dominio público.** Antes de abrir se verifica:
   - el administrador entra desde la VPN y es rechazado desde internet;
   - el puerto de Django no se publica;
   - la manager entra con su llave.
 
   Después de abrir, se prueban los accesos desde internet.
 
-Si hay atraso, se recorta el despliegue automático del ADR 0017. En enero se despliega a
-mano por la VPN y se automatiza en febrero. Las copias, los roles de la base y CrowdSec
-no se recortan.
+El despliegue es manual, por la VPN (ADR 0025). Las copias y los roles de la base no se
+recortan.
 
 ## Tajada 1a+
 

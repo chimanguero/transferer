@@ -163,4 +163,4 @@ preparación de la T2 llevó una hora. Las de la T1 y la T3, menos.
 
 1. T4: correo de los avisos, contenedor de cron y señal de vida.
 2. La prueba en el navegador con el guion del circuito de la manager.
-3. T5: dominio público, con CrowdSec.
+3. T5: dominio público.

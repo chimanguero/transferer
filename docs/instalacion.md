@@ -20,7 +20,6 @@ guarda los valores de ninguna instalación.
 | Tiempo del aviso de detención | CU-06, Valores pendientes |
 | Horas de operación por día | CU-09.06 |
 | Sincronización de la tablet fuera del turno | ADR 0007 |
-| Ventana del despliegue automático | ADR 0017 |
 | Hora de la copia nocturna | ADR 0023 |
 | Dirección y frecuencia de la señal de vida (`LATIDO_URL`, `LATIDO_MINUTOS`) | ADR 0023, ADR 0024 |
 | Dirección del control de la copia nocturna | ADR 0024 |
