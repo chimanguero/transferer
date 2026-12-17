@@ -332,3 +332,15 @@ def test_el_panel_no_toca_llaves_sesiones_correo_ni_grupos(administrador, ruta):
 def test_el_cambio_de_contrasena_del_panel_va_al_propio(administrador):
     respuesta = administrador.get("/admin/password_change/", REMOTE_ADDR=DE_LA_VPN)
     assert respuesta.url == reverse("cuentas:contrasena")
+
+
+# La raíz del sitio
+
+
+def test_la_raiz_lleva_al_ingreso_sin_sesion(client):
+    assert client.get(reverse("inicio")).url == reverse("account_login")
+
+
+def test_la_raiz_lleva_al_dia_con_la_sesion_iniciada(client):
+    client.force_login(nuevo_usuario("manager", Rol.MANAGER))
+    assert client.get(reverse("inicio")).url == reverse("despacho:dia")
