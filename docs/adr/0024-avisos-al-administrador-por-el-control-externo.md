@@ -1,7 +1,7 @@
 # ADR 0024 - Avisos al administrador por el control externo de latidos
 
 Estado: aceptado
-Fecha: 2026-12-18
+Fecha: 2026-12-17
 Reemplaza: ADR 0019, en el canal de los avisos
 
 ## Contexto

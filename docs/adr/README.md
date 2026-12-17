@@ -30,4 +30,4 @@ NNNN".
 | [0021](0021-ingreso-con-django-allauth.md) | Ingreso, segundo paso y sesiones con django-allauth | aceptado | 2026-12-11 |
 | [0022](0022-exportacion-pdf-y-excel.md) | Exportación a PDF con WeasyPrint y a Excel con openpyxl | aceptado | 2026-12-16 |
 | [0023](0023-tareas-programadas-y-copia-nocturna.md) | Tareas programadas y copia nocturna | aceptado | 2026-12-16 |
-| [0024](0024-avisos-al-administrador-por-el-control-externo.md) | Avisos al administrador por el control externo de latidos | aceptado | 2026-12-18 |
+| [0024](0024-avisos-al-administrador-por-el-control-externo.md) | Avisos al administrador por el control externo de latidos | aceptado | 2026-12-17 |
