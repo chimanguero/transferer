@@ -57,7 +57,7 @@ administrador de la falla de una tarea automática.
   el aviso queda igual en el despacho (CU-10.02).
 - **Dirección.** No recibe notificaciones. Ve los avisos en el despacho (CU-10.02).
 - **Aviso al administrador.** Lleva la tarea, la hora de la falla y el error. No lleva
-  secretos (R23), montos ni datos de pasajeros y contactos. Llega por correo (ADR 0019).
+  secretos (R23), montos ni datos de pasajeros y contactos. Llega por correo (ADR 0024).
   No se muestra en el despacho.
 - **Sin efecto sobre la operación.** Un aviso no cambia reservas, asignaciones, servicios
   ni sus estados (R8). La manager decide qué hacer (R6).
@@ -251,7 +251,7 @@ falla.
 - **Certificados.** El certificado HTTPS de la aplicación web se renueva solo antes de
   vencer (R25).
 - **Falla.** Si una tarea falla, el sistema da un aviso al administrador con la tarea, la
-  hora y el error (CU-10.01, RF10.7). El aviso llega por el canal del ADR 0019. Una tarea
+  hora y el error (CU-10.01, RF10.7). El aviso llega por el canal del ADR 0024. Una tarea
   que no corrió a su hora cuenta como falla. Si el servidor deja de dar señales, el aviso
   lo da el control externo de ese ADR.
 - **Copia que falla.** La copia corre de nuevo la noche siguiente. Mientras tanto, las
