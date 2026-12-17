@@ -370,3 +370,13 @@ def test_las_pantallas_de_la_cuenta_se_abren(client, pantalla):
         assert respuesta.url.startswith(reverse("account_reauthenticate"))
     else:
         assert respuesta.status_code == 200
+
+
+def test_la_lista_de_llaves_habla_de_llaves_de_acceso(client):
+    usuario = nuevo_usuario("manager", Rol.MANAGER)
+    client.force_login(usuario)
+    html = client.get(reverse("mfa_list_webauthn")).content.decode()
+    assert "Llaves de acceso" in html
+    assert "Llave de prueba" in html
+    assert "Not used" not in html
+    assert "Security" not in html
