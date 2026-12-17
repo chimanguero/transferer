@@ -24,7 +24,7 @@ def test_las_bibliotecas_estan_en_el_repositorio(archivo):
 
 
 def test_la_base_carga_htmx_alpine_y_los_estilos(client):
-    html = client.get(reverse("inicio")).content.decode()
+    html = client.get(reverse("account_login")).content.decode()
     assert "vendor/htmx/htmx.min.js" in html
     assert "vendor/alpine/alpine.min.js" in html
     assert "css/app.css" in html
