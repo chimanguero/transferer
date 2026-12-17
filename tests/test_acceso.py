@@ -344,3 +344,29 @@ def test_la_raiz_lleva_al_ingreso_sin_sesion(client):
 def test_la_raiz_lleva_al_dia_con_la_sesion_iniciada(client):
     client.force_login(nuevo_usuario("manager", Rol.MANAGER))
     assert client.get(reverse("inicio")).url == reverse("despacho:dia")
+
+
+# Las pantallas de la cuenta (CU-01.02 a CU-01.05)
+
+PANTALLAS_DE_LA_CUENTA = [
+    "cuentas:contrasena",
+    "mfa_index",
+    "mfa_list_webauthn",
+    "mfa_add_webauthn",
+    "mfa_view_recovery_codes",
+    "mfa_generate_recovery_codes",
+    "usersessions_list",
+]
+
+
+@pytest.mark.parametrize("pantalla", PANTALLAS_DE_LA_CUENTA)
+def test_las_pantallas_de_la_cuenta_se_abren(client, pantalla):
+    usuario = nuevo_usuario("manager", Rol.MANAGER)
+    RecoveryCodes.activate(usuario)
+    client.force_login(usuario)
+    respuesta = client.get(reverse(pantalla))
+    # Las que cambian el segundo paso piden confirmar la identidad antes (CU-01.02)
+    if respuesta.status_code == 302:
+        assert respuesta.url.startswith(reverse("account_reauthenticate"))
+    else:
+        assert respuesta.status_code == 200

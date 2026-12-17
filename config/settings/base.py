@@ -20,6 +20,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Las plantillas de allauth que no se reemplazan lo usan (lista de llaves)
+    "django.contrib.humanize",
     "django.contrib.gis",
     "django.contrib.postgres",
     # Ingreso, segundo paso y sesiones (ADR 0021)
