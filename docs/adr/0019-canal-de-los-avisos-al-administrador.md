@@ -1,7 +1,10 @@
 # ADR 0019 - Canal de los avisos al administrador: correo y control de latidos
 
-Estado: aceptado
+Estado: Reemplazado en parte por ADR 0024
 Fecha: 2026-12-08
+
+El ADR 0024 reemplaza el correo con msmtp. El control externo de latidos queda como único
+canal de los avisos.
 
 ## Contexto
 
