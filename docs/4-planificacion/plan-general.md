@@ -57,17 +57,18 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
 - **2.2 Calidad automática.** ruff, djLint, pre-commit, pytest e integración continua en
   GitHub Actions con PostGIS y cobertura. La rama `main` pasa a exigir las pruebas en
   verde; desde ahí, cada cambio entra por una rama y un pull request. Dependabot semanal
-  (ADR 0017).
+  (ADR 0017 y 0025).
 - **2.3 Base de la interfaz.** Plantillas, Tailwind sin Node, HTMX, Alpine y MapLibre
   incluidos en el repo; webapp instalable (manifiesto y service worker). Las pantallas del
   chofer son la excepción: HTML estático con Alpine que lee los datos de la tablet,
   empaquetado con Capacitor (ADR 0004).
 - **2.4 Datos de demostración.** Un comando reproducible con datos inventados.
-- **2.5 Despliegue continuo.** Caddy con certificado por desafío DNS y Gunicorn; webapp en
+- **2.5 Despliegue.** Caddy con certificado por desafío DNS y Gunicorn; webapp en
   internet, panel de administración y base solo en la VPN; secretos con
   `.env.example`; respaldo real de la base y primera prueba de restauración. Los tres
-  roles de la base (ADR 0014), el contenedor de tareas programadas (ADR 0015), el correo
-  saliente con msmtp y el control de latidos (ADR 0019).
+  roles de la base (ADR 0014), el contenedor de tareas programadas (ADR 0023) y el
+  control externo de latidos como único canal de los avisos (ADR 0024). El despliegue es
+  manual (ADR 0025).
   La webapp queda solo dentro de la VPN hasta que el segundo paso (CU-01.02) esté
   integrado. Recién entonces se abre el dominio público (R25).
 

@@ -246,7 +246,8 @@ falla.
   las copias (RNF8). La hace el administrador, fuera de este caso. Los secretos para
   restaurar se guardan donde fija R23.
 - **Actualizaciones.** Las de seguridad del servidor se aplican dentro de la semana, en
-  forma automática donde se pueda (RNF10). Qué se actualiza solo lo fija el ADR 0017.
+  forma automática donde se pueda (RNF10). Qué se actualiza solo y qué se despliega a mano
+  lo fijan los ADR 0017 y 0025.
   Las de la tablet siguen RNF14 y no forman parte de este caso.
 - **Certificados.** El certificado HTTPS de la aplicación web se renueva solo antes de
   vencer (R25).

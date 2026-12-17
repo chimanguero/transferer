@@ -33,7 +33,7 @@ El desarrollo es iterativo, en espiral: cada entrega suma módulos que funcionan
 a punta, desde lo básico hacia lo específico.
 
 1. **Base técnica (fase 2).** Esqueleto, calidad automática, base de la interfaz, datos
-   de demostración y despliegue continuo.
+   de demostración y despliegue.
 2. **Entrega 1, oficina.** Gestión y despacho de la manager. Se divide en dos partes:
    - **1a.** El camino principal de los casos marcados "(1a)", sin sus extensiones. La
      manager carga reservas, arma y publica los servicios del día y exporta la hoja de
@@ -71,7 +71,7 @@ Algunos casos se reparten entre entregas. Sus puntos quedan en la entrega donde 
 | 2.2 Calidad automática | 3 |
 | 2.3 Base de la interfaz | 5 |
 | 2.4 Datos de demostración | 3 |
-| 2.5 Despliegue continuo | 6 |
+| 2.5 Despliegue | 6 |
 | **Fase 2** | **21** |
 | 3.2 Prototipo mínimo | 8 |
 | 3.3 Prueba de campo | 3 |
@@ -112,9 +112,9 @@ siempre a mano.
 - **T3. Copias.** Copia nocturna de la base con restic, con una retención máxima de 12
   meses (ADR 0013). Se verifica con una restauración sobre una base aparte, antes del
   primer dato real.
-- **T4. Tareas y avisos.** Contenedor de tareas programadas (ADR 0015), correo saliente
-  con msmtp y control de latidos (ADR 0019). Se verifica con un aviso de prueba que
-  llega por correo y con un latido que falta a propósito.
+- **T4. Tareas y avisos.** Contenedor de tareas programadas (ADR 0023) y control externo
+  de latidos con dos controles, cron y copia (ADR 0024). Se verifica con un latido que
+  falta a propósito y con una copia que falla a propósito.
 - **T5. Dominio público.** Antes de abrir se verifica:
   - el administrador entra desde la VPN y es rechazado desde internet;
   - el puerto de Django no se publica;
