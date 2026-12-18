@@ -91,14 +91,13 @@ AUTH_USER_MODEL = "cuentas.Usuario"
 # Los permisos salen del rol (ADR 0021)
 AUTHENTICATION_BACKENDS = ["transferer.cuentas.backends.RolBackend"]
 
+# Contraseña simple: 8 caracteres, letras y números. Lo fuerte es el segundo paso (R23).
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": f"django.contrib.auth.password_validation.{validador}"}
-    for validador in (
-        "UserAttributeSimilarityValidator",
-        "MinimumLengthValidator",
-        "CommonPasswordValidator",
-        "NumericPasswordValidator",
-    )
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 8},
+    },
+    {"NAME": "transferer.cuentas.validadores.LetrasYNumeros"},
 ]
 
 LANGUAGE_CODE = "es-ar"

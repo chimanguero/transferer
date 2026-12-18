@@ -271,6 +271,32 @@ def test_la_contrasena_nueva_cumple_las_reglas(client):
     assert "new_password2" in respuesta.context["form"].errors
 
 
+@pytest.mark.parametrize(
+    "clave, valida",
+    [
+        ("panchito22", True),  # común, pero con letras, números y 8 o más
+        ("nueva2026", True),  # parecida al usuario
+        ("abc12345", True),
+        ("abc1234", False),  # corta
+        ("panchitos", False),  # sin números
+        ("12345678", False),  # sin letras
+    ],
+)
+def test_la_contrasena_pide_8_caracteres_con_letras_y_numeros(client, clave, valida):
+    usuario = nuevo_usuario("nueva", Rol.MANAGER)
+    client.force_login(usuario)
+    client.post(
+        reverse("cuentas:contrasena"),
+        {
+            "old_password": "clave-de-prueba-larga",
+            "new_password1": clave,
+            "new_password2": clave,
+        },
+    )
+    usuario.refresh_from_db()
+    assert usuario.check_password(clave) is valida
+
+
 def test_cambiar_la_contrasena_cierra_las_otras_sesiones(client):
     from django.test import Client
 
