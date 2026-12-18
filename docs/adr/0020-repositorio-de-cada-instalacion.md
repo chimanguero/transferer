@@ -3,6 +3,9 @@
 Estado: aceptado
 Fecha: 2026-12-10
 
+El despliegue es manual desde el ADR 0025: no hay ventana ni cambios que lleguen solos al
+servidor. Lo demás de este ADR sigue.
+
 ## Contexto
 
 El repositorio del producto es público (R24) y genérico. Hasta ahora guardaba también lo
