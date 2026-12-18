@@ -1,4 +1,3 @@
-from allauth.mfa.models import Authenticator
 from django.contrib.auth import logout
 from django.http import Http404
 from django.shortcuts import redirect, render
@@ -7,36 +6,18 @@ from .models import Rol
 from .red import desde_red_privada
 
 # Las pantallas de allauth que se usan. El resto (registro libre, correo, recuperación
-# por correo, cambio de contraseña propio de allauth) no existe (ADR 0021).
+# por correo, cambio de contraseña propio de allauth, segundo paso) no existe (ADR 0021
+# y 0026).
 DE_ALLAUTH = {
     "account_login",
     "account_logout",
     "account_inactive",
     "account_reauthenticate",
-    "mfa_index",
-    "mfa_authenticate",
-    "mfa_reauthenticate",
-    "mfa_list_webauthn",
-    "mfa_add_webauthn",
-    "mfa_remove_webauthn",
-    "mfa_edit_webauthn",
-    "mfa_reauthenticate_webauthn",
-    "mfa_view_recovery_codes",
-    "mfa_generate_recovery_codes",
-    "mfa_download_recovery_codes",
     "usersessions_list",
 }
 
-# Mientras falta cambiar la contraseña provisional o registrar la llave
-AL_ENTRAR = {
-    "account_logout",
-    "account_reauthenticate",
-    "mfa_reauthenticate",
-    "mfa_reauthenticate_webauthn",
-    "mfa_add_webauthn",
-    "mfa_view_recovery_codes",
-    "mfa_download_recovery_codes",
-}
+# Mientras falta cambiar la contraseña provisional
+AL_ENTRAR = {"account_logout", "account_reauthenticate"}
 
 
 class AccesoMiddleware:
@@ -45,7 +26,6 @@ class AccesoMiddleware:
     1. Las pantallas de allauth que no se usan no existen.
     2. El panel y el administrador, solo desde la red privada (R25, R26).
     3. Con contraseña provisional, primero se cambia (CU-01.01, CU-01.03).
-    4. Sin segundo paso registrado, se registra una llave antes de entrar (CU-01.01).
     """
 
     def __init__(self, get_response):
@@ -77,8 +57,4 @@ class AccesoMiddleware:
             return None
         if usuario.contrasena_provisional:
             return redirect("cuentas:contrasena")
-        if not Authenticator.objects.filter(
-            user=usuario, type=Authenticator.Type.WEBAUTHN
-        ).exists():
-            return redirect("mfa_add_webauthn")
         return None

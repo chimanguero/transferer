@@ -5,9 +5,8 @@
 El sistema se organiza en diez módulos funcionales.
 
 **1. Cuentas, roles y dispositivos.**
-Ingreso al sistema con verificación en dos pasos (llave de acceso con la huella o el PIN
-del celular, o códigos de recuperación), cambio y restablecimiento de contraseñas, y roles
-con sus permisos. Alta y revocación de las tablets, y asociación de cada tablet a un
+Ingreso al sistema con usuario y contraseña, cambio y restablecimiento de contraseñas, y
+roles con sus permisos. Alta y revocación de las tablets, y asociación de cada tablet a un
 vehículo. Toma y cierre de turno del chofer en la tablet con un PIN personal, que funciona
 también sin señal. Cada chofer elige su PIN la primera vez y, al elegirlo, acepta los
 términos de uso y el registro de la ubicación del vehículo durante el turno. Un turno que

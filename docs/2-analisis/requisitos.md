@@ -24,15 +24,15 @@ Módulos 1 a 10 y requisitos no funcionales.
 
 | Código | Requisito | Usuarios | Prioridad | Origen |
 |---|---|---|---|---|
-| RF1.1 | Ingresar a la aplicación web con usuario y contraseña, y confirmar la identidad con un segundo paso. | Manager, Dirección | Alta | R23 |
-| RF1.2 | Registrar una llave de acceso como segundo paso, y obtener códigos de recuperación. | Manager, Dirección | Alta | R23 |
+| RF1.1 | Ingresar a la aplicación web con usuario y contraseña. | Manager, Dirección | Alta | R23 |
+| RF1.2 | Suspendido (ADR 0026). Registrar una llave de acceso como segundo paso, y obtener códigos de recuperación. | Manager, Dirección | Alta | R23 |
 | RF1.3 | Cambiar la contraseña propia. | Manager, Dirección | Alta | |
 | RF1.4 | Restablecer la contraseña de un usuario. La del administrador solo la restablece él. | Manager | Alta | |
 | RF1.5 | Cerrar la sesión, y ver y cerrar las otras sesiones abiertas del mismo usuario. | Manager, Dirección | Baja | |
 | RF1.6 | Dar de alta, modificar y desactivar usuarios con rol Manager, Dirección o Administrador. | Administrador | Alta | |
 | RF1.7 | Dar de alta, modificar y desactivar choferes, que son usuarios con rol Chofer. | Manager | Alta | |
 | RF1.8 | Asignar a cada usuario un rol, que define qué puede ver y hacer. | Administrador | Alta | R6 |
-| RF1.9 | Restablecer el segundo paso de un usuario. | Administrador | Alta | |
+| RF1.9 | Suspendido (ADR 0026). Restablecer el segundo paso de un usuario. | Administrador | Alta | |
 | RF1.10 | Registrar una tablet con una credencial propia, y revocarla. | Administrador | Alta | R23, R25 |
 | RF1.11 | Asociar cada tablet a un vehículo, y cambiar la asociación. | Manager | Alta | |
 | RF1.12 | Elegir el PIN propio la primera vez que se toma turno, y cambiarlo después. El chofer puede tomar turno cuando su PIN llega al servidor. | Chofer | Alta | R1 |

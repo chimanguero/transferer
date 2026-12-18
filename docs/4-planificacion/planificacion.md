@@ -141,7 +141,6 @@ deja a principios de febrero.
   VPN. El CSV nunca entra al repositorio y se borra después de importarlo (R24). De los
   lugares, se cargan con mapa los 30 a 50 más usados.
 - **Capacitación.** Dos sesiones presenciales de una hora, con una hoja de una página.
-  Las llaves se registran en persona y los códigos de recuperación se imprimen.
 - **Período en paralelo.** Dura dos semanas. La planilla se deja después de 5 días
   hábiles seguidos sin diferencias. En temporada alta, con presencia los tres primeros
   días y un paralelo liviano que se puede pausar.

@@ -43,8 +43,7 @@ Otras palabras que aparecen en el documento:
 ### Qué hace el sistema
 
 - **Ingreso a la web.** La manager y el dueño entran desde cualquier computadora o
-  celular, con usuario, contraseña y un segundo paso: la huella o el PIN del celular, o un
-  código de recuperación.
+  celular, con usuario y contraseña.
 - **Qué hace cada uno.** La manager arma y cambia todo. El dueño ve toda la operación y no
   cambia nada, salvo restablecer el PIN de un chofer. Si además maneja, tiene un acceso
   de chofer con su PIN, aparte de su usuario de la web.

@@ -49,7 +49,7 @@
             {% if user.is_authenticated %}
                 <form method="post" action="{% url 'account_logout' %}" class="ml-auto">
                     {% csrf_token %}
-                    <a href="{% url 'mfa_index' %}"
+                    <a href="{% url 'cuentas:contrasena' %}"
                        class="mr-3 text-sm text-ruta-filete hover:text-chapa">{{ user.get_full_name }}</a>
                     <button type="submit"
                             class="rounded-md border-2 border-chapa px-3 pt-1.5 pb-1 text-sm font-bold hover:bg-ruta-oscuro">
