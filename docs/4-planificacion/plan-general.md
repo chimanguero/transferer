@@ -69,8 +69,7 @@ La guía detallada de cada paso se escribe al llegar a cada fase.
   roles de la base (ADR 0014), el contenedor de tareas programadas (ADR 0023) y el
   control externo de latidos como único canal de los avisos (ADR 0024). El despliegue es
   manual (ADR 0025).
-  La webapp queda solo dentro de la VPN hasta que el segundo paso (CU-01.02) esté
-  integrado. Recién entonces se abre el dominio público (R25).
+  La webapp queda solo dentro de la VPN hasta la T5, que abre el dominio público (R25).
 
 ## Fase 3 - Prueba de riesgo: tablet y GPS
 
@@ -96,7 +95,7 @@ Cada caso de uso atraviesa modelo, lógica, interfaz y pruebas. Al cerrar cada e
 contrasta con la documentación y se registra en `docs/4-planificacion/iteraciones.md`.
 
 - **4.1 Entrega 1 - Oficina.** En dos partes. La 1a, el camino principal de la gestión
-  diaria: ingreso con verificación en dos pasos, usuarios y choferes, catálogos,
+  diaria: ingreso con usuario y contraseña, usuarios y choferes, catálogos,
   reservas, calendario, armado, asignación y publicación de servicios, y exportación de
   la hoja de ruta y las agendas. La 1b, las extensiones de la 1a y el resto: seguridad
   básica, auditoría y parámetros, avisos y Web Push, reservas recurrentes, reparto y
@@ -114,11 +113,11 @@ contrasta con la documentación y se registra en `docs/4-planificacion/iteracion
 
 - **5.1 Instalar las tablets** en los 6 vehículos, más la de repuesto.
 - **5.2 Cargar los datos reales.**
-- **5.3 Capacitar y dar de alta los equipos.** Webapp y llave de acceso de manager y
-  dueño; notificaciones en el celular de la manager (en iPhone, con la webapp instalada
-  en la pantalla de inicio); capacitación y explicación del GPS a los choferes; pedir a
-  los choferes que borren la agenda del celular después de usarla; procedimiento para un
-  cambio de teléfono.
+- **5.3 Capacitar y dar de alta los equipos.** Webapp de manager y dueño; notificaciones
+  en el celular de la manager (en iPhone, con la webapp instalada en la pantalla de
+  inicio); capacitación y explicación del GPS a los choferes; pedir a los choferes que
+  borren la agenda del celular después de usarla; procedimiento para un cambio de
+  teléfono.
 - **5.4 Marcha en paralelo** con la planilla.
 - **5.5 Salida a producción**, con una nueva prueba de restauración antes.
 

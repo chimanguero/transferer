@@ -133,9 +133,8 @@ chofer requiere interacción mientras el vehículo está en movimiento. Los cont
 grandes, legibles al sol y utilizables con guantes. La tablet no bloquea funciones según
 el movimiento del vehículo.
 
-**R23. Seguridad básica.** Contraseñas con hash, verificación en dos pasos obligatoria
-para la manager, el dueño y el administrador (llave de acceso o códigos de recuperación),
-límite de intentos de ingreso, bloqueo temporal de direcciones atacantes, HTTPS
+**R23. Seguridad básica.** Contraseñas con hash, ingreso con usuario y contraseña (ADR
+0026), límite de intentos de ingreso, bloqueo temporal de direcciones atacantes, HTTPS
 obligatorio, protección contra CSRF y XSS, y tablets autenticadas con una credencial
 propia que el administrador puede revocar. Los secretos (claves, contraseñas, tokens)
 viven solo en tres lugares:
@@ -154,13 +153,13 @@ empresa (clientes, tarifas, choferes, recorridos) nunca forman parte del reposit
 sistema. Las demostraciones y pruebas usan datos inventados.
 
 **R25. Acceso en dos niveles.** La aplicación web para la manager y el dueño se publica en
-internet, con dominio propio, certificado de Let's Encrypt y la verificación en dos pasos
-de R23, para que puedan entrar desde cualquier equipo sin configurar nada. Todo lo demás
-vive en una red privada virtual propia con WireGuard, administrada desde el mismo
-servidor. Ahí quedan las tablets (como candado adicional a su credencial), el panel de
-administración, la base de datos y el acceso SSH. Un equipo robado o dado de baja se
-excluye borrando su clave de la red privada y revocando su credencial en el sistema. Todo
-el software involucrado es libre.
+internet, con dominio propio, certificado de Let's Encrypt y el ingreso de R23, para que
+puedan entrar desde cualquier equipo sin configurar nada. Todo lo demás vive en una red
+privada virtual propia con WireGuard, administrada desde el mismo servidor. Ahí quedan las
+tablets (como candado adicional a su credencial), el panel de administración, la base de
+datos y el acceso SSH. Un equipo robado o dado de baja se excluye borrando su clave de la
+red privada y revocando su credencial en el sistema. Todo el software involucrado es
+libre.
 
 **R26. El acceso de administración nunca se pierde.** El administrador accede al servidor
 por SSH dentro de la red privada, solo con claves (una principal y una de respaldo

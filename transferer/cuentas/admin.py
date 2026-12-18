@@ -38,7 +38,7 @@ class UsuarioAdmin(admin.ModelAdmin):
     list_display = ["username", "nombre", "apellido", "rol", "is_active"]
     list_filter = ["rol", "is_active"]
     search_fields = ["username", "nombre", "apellido"]
-    actions = ["restablecer_contrasena", "restablecer_segundo_paso"]
+    actions = ["restablecer_contrasena"]
 
     def get_queryset(self, request):
         # Los choferes se gestionan en la web (CU-01.07)
@@ -68,15 +68,6 @@ class UsuarioAdmin(admin.ModelAdmin):
     def restablecer_contrasena(self, request, queryset):
         return self._mostrar(
             request, [(u, u.restablecer_contrasena()) for u in queryset]
-        )
-
-    @admin.action(description="Restablecer el segundo paso (CU-01.08)")
-    def restablecer_segundo_paso(self, request, queryset):
-        for usuario in queryset:
-            usuario.restablecer_segundo_paso()
-        self.message_user(
-            request,
-            "Segundo paso restablecido. En el próximo ingreso se registra una llave.",
         )
 
     def _mostrar(self, request, provisionales):

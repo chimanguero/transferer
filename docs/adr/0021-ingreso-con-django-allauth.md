@@ -1,7 +1,10 @@
 # ADR 0021 - Ingreso, segundo paso y sesiones con django-allauth
 
-Estado: aceptado
+Estado: Reemplazado en parte por ADR 0026
 Fecha: 2026-12-11
+
+El ADR 0026 saca el segundo paso: el ingreso es con usuario y contraseña. El resto de este
+ADR sigue.
 
 ## Contexto
 

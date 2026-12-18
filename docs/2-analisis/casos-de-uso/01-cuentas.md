@@ -10,10 +10,10 @@ CU-01.08 y CU-01.09 corren en el panel de administración. CU-01.11, CU-01.12 y 
 CU-01.16 corren en la tablet. CU-01.17 corre en el servidor. Donde figura la manager,
 también actúa el administrador.
 
-La manager y Dirección entran a la aplicación web por internet, con dos pasos (R23, R25).
-El administrador entra con dos pasos solo por la red privada, a la aplicación web y al
-panel de administración (R25, R26). Los choferes no tienen contraseña ni acceso a la web.
-Usan la tablet con su PIN.
+La manager y Dirección entran a la aplicación web por internet, con usuario y contraseña
+(R23, R25). El administrador entra igual, solo por la red privada, a la aplicación web y
+al panel de administración (R25, R26). Los choferes no tienen contraseña ni acceso a la
+web. Usan la tablet con su PIN.
 
 Cada usuario tiene un solo rol, que define qué ve y qué hace (RF1.8). Los permisos de cada
 rol son los de `docs/1-especificacion/03-descripcion-general.md`. Ningún caso de este
@@ -34,24 +34,17 @@ crearse. El registro de cambios los muestra sin sus valores (R23, CU-10.03).
 | Requisitos | RF1.1 |
 | Restricciones | R5, R23, R25, R26 |
 
-**Objetivo.** Entrar a la aplicación web con usuario y contraseña, y confirmar la
-identidad con un segundo paso.
+**Objetivo.** Entrar a la aplicación web con usuario y contraseña.
 
 **Reglas.**
 
 - **Acceso.** La manager y Dirección, por internet, desde cualquier equipo, con el
   dominio propio y HTTPS (R25).
-- **Administrador.** Ingresa igual, con dos pasos, solo desde la red privada. Desde
+- **Administrador.** Ingresa igual, solo desde la red privada. Desde
   internet, el sistema rechaza su ingreso (R25, R26).
 - **Choferes.** No tienen contraseña ni acceso a la web.
-- **Primer paso.** Usuario y contraseña. Si alguno no es correcto, el sistema no indica
-  cuál.
-- **Segundo paso.** Obligatorio para todos los roles de la web. Una llave de acceso, con
-  la huella o el PIN del equipo, o un código de recuperación (R23). Un código de
-  recuperación sirve una sola vez.
-- **Sin segundo paso registrado.** En el primer ingreso, o después de que el
-  administrador lo restablece (CU-01.08), el sistema pide registrarlo antes de entrar
-  (CU-01.02).
+- **Usuario y contraseña.** Si alguno no es correcto, el sistema no indica cuál. No hay
+  segundo paso (ADR 0026).
 - **Contraseña provisional.** Después del alta (CU-01.06, CU-01.07) o de un
   restablecimiento (CU-01.04), el sistema pide cambiarla antes de entrar (CU-01.03).
 - **Intentos fallidos.** Después de varios intentos fallidos, el ingreso de ese usuario
@@ -66,6 +59,8 @@ identidad con un segundo paso.
   ingreso (CU-10.02).
 
 ## CU-01.02. Registrar el segundo paso
+
+**Suspendido (ADR 0026).** El ingreso no tiene segundo paso.
 
 | Campo | Contenido |
 |---|---|
@@ -148,8 +143,6 @@ ingresar.
   próximo ingreso (CU-01.01, CU-01.03).
 - **Sesiones.** Se cierran las sesiones abiertas del usuario, con sus notificaciones
   (CU-01.05).
-- **Segundo paso.** No cambia. Si el usuario también lo perdió, lo restablece el
-  administrador (CU-01.08).
 - **Administrador sin acceso.** Restablece su propia contraseña desde el acceso al
   servidor (R26), fuera de la aplicación.
 - **Registro de cambios.** Guarda quién restableció la contraseña de quién y cuándo, sin
@@ -179,7 +172,7 @@ usuario.
 - **Notificaciones.** Las notificaciones al celular van atadas a la sesión del celular
   donde se activaron (CU-10.02). Cerrar esa sesión, por cualquier caso, corta sus
   notificaciones.
-- **Después del cierre.** Ese equipo pide de nuevo el ingreso en dos pasos (CU-01.01).
+- **Después del cierre.** Ese equipo pide de nuevo el ingreso (CU-01.01).
 
 ## CU-01.06. Gestionar usuarios
 
@@ -208,12 +201,12 @@ Administrador, y asignarles su rol.
   chofer, con dos accesos separados: la contraseña en la web y el PIN en la tablet.
 - **Alta.** El sistema genera una contraseña provisional y la muestra una sola vez al
   administrador, que se la pasa al usuario por fuera del sistema. En el primer ingreso,
-  el usuario la cambia y registra el segundo paso (CU-01.01).
+  el usuario la cambia (CU-01.01).
 - **Cambio de rol.** Rige desde el próximo pedido del usuario. Las notificaciones siguen
   el rol (CU-10.01).
 - **Desactivar.** El usuario no ingresa más. Se cierran sus sesiones, con sus
   notificaciones (CU-01.05). Lo que registró conserva su nombre.
-- **Volver a activar.** El usuario ingresa con la contraseña y el segundo paso que tenía.
+- **Volver a activar.** El usuario ingresa con la contraseña que tenía.
 - **Sin borrado.** Un usuario no se borra. Se desactiva.
 - **Acceso de administración.** El administrador no se desactiva a sí mismo, ni deja el
   sistema sin un administrador activo (R26).
@@ -268,6 +261,8 @@ Administrador, y asignarles su rol.
   CU-10.03).
 
 ## CU-01.08. Restablecer el segundo paso de un usuario
+
+**Suspendido (ADR 0026).** El ingreso no tiene segundo paso.
 
 | Campo | Contenido |
 |---|---|

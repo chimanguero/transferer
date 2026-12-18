@@ -106,7 +106,7 @@ recorridos de los choferes, montos). Esto condiciona la metodología de cinco ma
   los nombres de referencia y los datos de pasajeros y contactos de los días terminados.
   Esas reglas se verifican con pruebas automáticas.
 - **Servidor chico y expuesto:** la aplicación web de la manager y el dueño queda en
-  internet con verificación en dos pasos. Las tablets, la administración, la base de datos
+  internet con usuario y contraseña. Las tablets, la administración, la base de datos
   y el acceso SSH viven dentro de una red privada. Las copias se cifran antes de salir del
   servidor, y la restauración se ensaya al prepararlas (paso 0.8), al activarlas (paso
   2.5) y antes de la salida a producción (paso 5.5).

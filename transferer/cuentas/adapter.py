@@ -1,8 +1,8 @@
-"""Reglas propias del ingreso con allauth (ADR 0021, CU-01.01)."""
+"""Reglas propias del ingreso con allauth (ADR 0021 y 0026, CU-01.01)."""
 
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.account.internal.stagekit import clear_login
-from allauth.mfa.models import Authenticator
+from allauth.mfa.adapter import DefaultMFAAdapter
 from django.shortcuts import render
 
 from .models import Rol
@@ -26,18 +26,12 @@ class AdaptadorCuentas(DefaultAccountAdapter):
             return render(request, "cuentas/solo_red_privada.html", status=403)
         return super().pre_login(request, user, **kwargs)
 
-    def is_reauthentication_required(self, *, app):
-        # El primer registro de la llave, justo después del ingreso, no pide la
-        # contraseña de nuevo: sin llave el usuario todavía no usa el sistema.
-        # Con una llave registrada, cambiar el segundo paso la pide (CU-01.02).
-        usuario = getattr(self.request, "user", None)
-        if (
-            app == "allauth.mfa"
-            and usuario is not None
-            and usuario.is_authenticated
-            and not Authenticator.objects.filter(
-                user=usuario, type=Authenticator.Type.WEBAUTHN
-            ).exists()
-        ):
-            return False
-        return super().is_reauthentication_required(app=app)
+
+class SinSegundoPaso(DefaultMFAAdapter):
+    """El ingreso es con usuario y contraseña (ADR 0026).
+
+    Las llaves que ya estaban registradas quedan en la base, pero no se piden.
+    """
+
+    def is_mfa_enabled(self, user, types=None):
+        return False

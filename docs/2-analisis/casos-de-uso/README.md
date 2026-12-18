@@ -28,13 +28,13 @@ uno.
 | Código | Nombre | Actor | Nivel | Requisitos |
 |---|---|---|---|---|
 | CU-01.01 | Ingresar a la aplicación web | Manager, Dirección | Breve | RF1.1 |
-| CU-01.02 | Registrar el segundo paso | Manager, Dirección | Breve | RF1.2 |
+| CU-01.02 | Registrar el segundo paso (suspendido, ADR 0026) | Manager, Dirección | Breve | RF1.2 |
 | CU-01.03 | Cambiar la contraseña propia | Manager, Dirección | Breve | RF1.3 |
 | CU-01.04 | Restablecer la contraseña de un usuario | Manager | Breve | RF1.4 |
 | CU-01.05 | Gestionar las sesiones abiertas | Manager, Dirección | Breve | RF1.5 |
 | CU-01.06 | Gestionar usuarios | Administrador | Breve | RF1.6, RF1.8 |
 | CU-01.07 | Gestionar choferes | Manager | Breve | RF1.7 |
-| CU-01.08 | Restablecer el segundo paso de un usuario | Administrador | Breve | RF1.9 |
+| CU-01.08 | Restablecer el segundo paso de un usuario (suspendido, ADR 0026) | Administrador | Breve | RF1.9 |
 | CU-01.09 | Gestionar tablets | Administrador | Breve | RF1.10 |
 | CU-01.10 | Asociar una tablet a un vehículo | Manager | Breve | RF1.11 |
 | CU-01.11 | Elegir el PIN | Chofer | Completo | RF1.12, RF1.13 |

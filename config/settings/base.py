@@ -111,6 +111,8 @@ LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "despacho:dia"
 ACCOUNT_LOGOUT_REDIRECT_URL = "account_login"
 ACCOUNT_ADAPTER = "transferer.cuentas.adapter.AdaptadorCuentas"
+# Sin segundo paso: usuario y contraseña (ADR 0026)
+MFA_ADAPTER = "transferer.cuentas.adapter.SinSegundoPaso"
 ACCOUNT_LOGIN_METHODS = {"username"}
 ACCOUNT_SIGNUP_FIELDS = ["username*", "password1*"]
 ACCOUNT_USER_MODEL_EMAIL_FIELD = None

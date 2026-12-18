@@ -99,7 +99,7 @@ administrador de la falla de una tarea automática.
   instalada en la pantalla de inicio (RNF15). Las notificaciones van atadas a la sesión
   del celular. Cerrar esa sesión (CU-01.05) o desactivar al usuario (CU-01.06) las corta.
 - **Desde una notificación.** Al tocarla, se abre el aviso en la aplicación web. Sin una
-  sesión abierta, pide el ingreso en dos pasos (CU-01.01, R25).
+  sesión abierta, pide el ingreso (CU-01.01, R25).
 - **Dirección.** Ve los avisos en el despacho. No recibe notificaciones (CU-10.01). Solo
   consulta.
 - **Avisos al administrador.** No figuran en el despacho (CU-10.01).
