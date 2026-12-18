@@ -142,6 +142,7 @@ por bloque, y anotado en la bitácora de la instalación.
 | T2 | Caddy con certificado por DNS-01, estáticos, Gunicorn sin publicar | 01:42 a 02:40 |
 | Despliegue de una versión | Primer despliegue manual, con su procedimiento | 03:00 a 03:20 |
 | T3 | Copia nocturna con su timer y ensayo de restauración | 03:22 a 03:45 |
+| T4 | Señal de vida y aviso de la copia por un control externo | 18:20 a 18:50 |
 
 Cada tajada se preparó antes: procedimiento, configuración y una revisión de seguridad. La
 preparación de la T2 llevó una hora. Las de la T1 y la T3, menos.
@@ -158,9 +159,13 @@ preparación de la T2 llevó una hora. Las de la T1 y la T3, menos.
 - **El recorrido de las páginas encuentra lo que las pruebas no ven.** La lista de llaves
   de acceso, que usa una plantilla de allauth, daba error: le faltaba una librería de
   Django. El arreglo trae una prueba que abre todas las pantallas de la cuenta.
+- **Lo simple alcanza.** El correo saliente de los avisos pedía una cuenta con
+  contraseñas de aplicación que el proveedor no daba. Se reemplazó por el control externo
+  de latidos, que ya estaba (ADR 0024). Con el mismo criterio salieron CrowdSec, porque el
+  ingreso ya bloquea por dirección (con una prueba detrás de Caddy), y el despliegue
+  automático, porque el manual lleva diez minutos (ADR 0025).
 
 ### Lo que sigue
 
-1. T4: correo de los avisos, contenedor de cron y señal de vida.
-2. La prueba en el navegador con el guion del circuito de la manager.
-3. T5: dominio público.
+1. La prueba en el navegador con el guion del circuito de la manager.
+2. T5: dominio público.
