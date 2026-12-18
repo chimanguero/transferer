@@ -4,6 +4,9 @@ Estado: aceptado
 Fecha: 2026-12-16
 Reemplaza: ADR 0015
 
+El canal de los avisos al administrador es el del ADR 0024, que reemplaza al 0019 en esa
+parte.
+
 ## Contexto
 
 Varias tareas corren solas en el servidor, sin tareas rutinarias del administrador (R19,
